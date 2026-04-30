@@ -3,10 +3,28 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "colorwhirl": "./packages/cli/dist/index.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "package.json",
+    "packages/cli/dist/**/*",
+    "packages/core/dist/**/*",
+    "packages/core/package.json",
+    "packages/core/schema/**/*"
+  ],
   "scripts": {
     "dev": "pnpm -F @wallpaper-maker/web dev",
-    "build": "pnpm -F @wallpaper-maker/core build && pnpm -F colorwhirl build && pnpm -F @wallpaper-maker/web build",
+    "build:cli": "pnpm -F @wallpaper-maker/core build && pnpm -F colorwhirl build",
+    "build": "npm run build:cli && pnpm -F @wallpaper-maker/web build",
     "cli": "node packages/cli/dist/index.js"
+  },
+  "dependencies": {
+    "@wallpaper-maker/core": "file:packages/core",
+    "commander": "^11.1.0",
+    "puppeteer": "^21.6.0"
   },
   "devDependencies": {
     "typescript": "^5.4.0"

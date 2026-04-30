@@ -7,6 +7,16 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@wallpaper-maker/core':
+        specifier: file:packages/core
+        version: file:packages/core(xatlas-web@0.1.0)
+      commander:
+        specifier: ^11.1.0
+        version: 11.1.0
+      puppeteer:
+        specifier: ^21.6.0
+        version: 21.11.0(typescript@5.9.3)
     devDependencies:
       typescript:
         specifier: ^5.4.0
@@ -801,12 +811,12 @@ packages:
     resolution: {integrity: sha512-Uarfe6J91b9HAUXxjvSOdiO2UPOKLm07Q1oh0JHxoZ1y8HoqxDAu3gVrsrOHeiio0kSsoVBt4wFrKOm0dKxVPQ==}
     dependencies:
       undici-types: 6.21.0
+    dev: true
 
   /@types/node@22.19.17:
     resolution: {integrity: sha512-wGdMcf+vPYM6jikpS/qhg6WiqSV/OhG+jeeHT/KlVqxYfD40iYJf9/AE1uQxVWFvU7MipKRkRv8NSHiCGgPr8Q==}
     dependencies:
       undici-types: 6.21.0
-    dev: true
 
   /@types/pug@2.0.10:
     resolution: {integrity: sha512-Sk/uYFOBAB7mb74XcpizmH0KOR2Pv3D2Hmrh1Dmy5BmK3MpdSa5kqZcg6EKBdklU0bFXX9gCfzvpnyUehrPIuA==}
@@ -836,7 +846,7 @@ packages:
     resolution: {integrity: sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q==}
     requiresBuild: true
     dependencies:
-      '@types/node': 20.19.35
+      '@types/node': 22.19.17
     dev: false
     optional: true
 
@@ -1341,7 +1351,7 @@ packages:
     engines: {node: '>= 10.17.0'}
     hasBin: true
     dependencies:
-      debug: 4.3.4
+      debug: 4.4.3
       get-stream: 5.2.0
       yauzl: 2.10.0
     optionalDependencies:
@@ -1843,7 +1853,7 @@ packages:
     engines: {node: '>= 14'}
     dependencies:
       agent-base: 7.1.4
-      debug: 4.3.4
+      debug: 4.4.3
       http-proxy-agent: 7.0.2
       https-proxy-agent: 7.0.6
       lru-cache: 7.18.3
@@ -2511,3 +2521,15 @@ packages:
 
   /zimmerframe@1.1.4:
     resolution: {integrity: sha512-B58NGBEoc8Y9MWWCQGl/gq9xBCe4IiKM0a2x7GZdQKOW5Exr8S1W24J6OgM1njK8xCRGvAJIL/MxXHf6SkmQKQ==}
+
+  file:packages/core(xatlas-web@0.1.0):
+    resolution: {directory: packages/core, type: directory}
+    id: file:packages/core
+    name: '@wallpaper-maker/core'
+    dependencies:
+      three: 0.180.0
+      three-gpu-pathtracer: 0.0.24(three-mesh-bvh@0.9.8)(three@0.180.0)(xatlas-web@0.1.0)
+      three-mesh-bvh: 0.9.8(three@0.180.0)
+    transitivePeerDependencies:
+      - xatlas-web
+    dev: false

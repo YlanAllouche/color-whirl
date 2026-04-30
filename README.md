@@ -27,11 +27,12 @@ colorwhirl --config @config.json --output wallpaper.png
 
 ```bash
 pnpm install
-pnpm -F @wallpaper-maker/core build
-pnpm -F @wallpaper-maker/editor-core build
-pnpm -F @wallpaper-maker/cli build
-pnpm -F @wallpaper-maker/web dev
+pnpm build:cli
+npm i -g .
+colorwhirl --help
 ```
+
+If your npm global prefix is user-writable, the install works without `sudo`.
 
 ## CLI Config Input Modes
 

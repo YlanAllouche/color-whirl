@@ -2,6 +2,7 @@ import { WallpaperConfig, exportToSVG, encodeAppStateToBase64Url } from '@wallpa
 import puppeteer from 'puppeteer';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:path';
 
@@ -111,12 +112,13 @@ async function generateRaster(
 }
 
 async function startRendererServer(): Promise<{ url: string; close: () => Promise<void> }> {
-  const coreDistDirUrl = new URL('../../core/dist/', import.meta.url);
-  const coreDistDirPath = fileURLToPath(coreDistDirUrl);
-
-  const corePkgDirPath = resolve(join(coreDistDirPath, '..'));
-  const threeBuildDirPath = resolve(join(corePkgDirPath, 'node_modules', 'three', 'build'));
-  const threeExamplesJsmDirPath = resolve(join(corePkgDirPath, 'node_modules', 'three', 'examples', 'jsm'));
+  const coreEntryPath = fileURLToPath(import.meta.resolve('@wallpaper-maker/core'));
+  const coreDistDirPath = dirname(coreEntryPath);
+  const coreRequire = createRequire(coreEntryPath);
+  const threeEntryPath = coreRequire.resolve('three');
+  const threePackageDirPath = resolve(join(dirname(threeEntryPath), '..'));
+  const threeBuildDirPath = resolve(join(threePackageDirPath, 'build'));
+  const threeExamplesJsmDirPath = resolve(join(threePackageDirPath, 'examples', 'jsm'));
 
   const contentTypeByExt: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
