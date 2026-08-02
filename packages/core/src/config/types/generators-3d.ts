@@ -99,3 +99,43 @@ export interface Triangles3DConfig extends BaseWallpaperConfig {
     opacity: number;
   };
 }
+
+export interface Sheets3DConfig extends BaseWallpaperConfig {
+  type: 'sheets3d';
+  sheets: {
+    count: number;
+    /** Scene units */
+    spread: number;
+    /** Scene units */
+    depth: number;
+    layers: number;
+    /** 0..1: larger values bias sheets toward the center */
+    centerBias: number;
+    /** 0..1: controls radial flow around the composition center */
+    radialFlow: number;
+    /** 0..1: controls orientation staggering and overlap variance */
+    stagger: number;
+    /** Base tilt around X in degrees */
+    tiltDeg: number;
+    /** Scene units */
+    widthMin: number;
+    /** Scene units */
+    widthMax: number;
+    /** Scene units */
+    lengthMin: number;
+    /** Scene units */
+    lengthMax: number;
+    /** 0..1 */
+    bendStrength: number;
+    /** 0..1 */
+    curlStrength: number;
+    /** Degrees */
+    twistDeg: number;
+    /** 0..1 */
+    jitter: number;
+    paletteMode: PaletteAssignMode;
+    colorWeights: number[];
+    /** 0..1 */
+    opacity: number;
+  };
+}

@@ -91,7 +91,8 @@ function renderBasic3DOnce(
   try {
     const type = effective.type as Basic3DType;
     const p = ensureBasic3DPreview(ctx.refs, canvasHost, type);
-    p.setMode(ctx.getRenderMode());
+    const requestedMode = ctx.getRenderMode();
+    p.setMode(type === 'sheets3d' && requestedMode === 'path' ? 'raster' : requestedMode);
     p.renderOnce(effective as any, quality, {
       cameraOnly: !!opts?.cameraOnly,
       renderSize: { width: previewWidth, height: previewHeight }
@@ -181,7 +182,7 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
     return;
   }
 
-  if (config.type === 'spheres3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
+  if (config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
     ctx.refs.fallbackCanvas = null;
     renderBasic3DOnce(ctx, quality, opts);
     return;

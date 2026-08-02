@@ -17,6 +17,7 @@ import {
   renderWallpaperToCanvas,
   createPopsicleScene,
   createSpheres3DScene,
+  createSheets3DScene,
   createTriangles3DScene,
   createSvg3DScene,
   type WallpaperAppStateV1,
@@ -73,7 +74,19 @@ import {
   type PerfState
 } from '$lib/app/perf/metrics';
 
-type WeightTarget = 'spheres' | 'circles' | 'polygons' | 'triangles2d' | 'prisms' | 'hexgrid' | 'ridges' | 'svg' | 'bands' | 'flowlines' | 'diamondgrid';
+type WeightTarget =
+  | 'spheres'
+  | 'sheets'
+  | 'circles'
+  | 'polygons'
+  | 'triangles2d'
+  | 'prisms'
+  | 'hexgrid'
+  | 'ridges'
+  | 'svg'
+  | 'bands'
+  | 'flowlines'
+  | 'diamondgrid';
 type ExportFormat = 'png' | 'jpg' | 'webp' | 'svg';
 type RandomizationProfile = 'safe' | 'exploratory';
 type PaletteRandomizeScheme = 'auto' | 'analogous' | 'triadic' | 'complementary' | 'split-complementary' | 'hue-between';
@@ -201,7 +214,13 @@ export function createPageState() {
   const selectedColorPreset = $derived(COLOR_PRESETS.find((p) => p.id === state.selectedColorPresetId) ?? null);
 
   const aspectRatio = $derived(state.config.width / state.config.height);
-  const is3DType = $derived(state.config.type === 'popsicle' || state.config.type === 'spheres3d' || state.config.type === 'triangles3d' || state.config.type === 'svg3d');
+  const is3DType = $derived(
+    state.config.type === 'popsicle' ||
+      state.config.type === 'spheres3d' ||
+      state.config.type === 'sheets3d' ||
+      state.config.type === 'triangles3d' ||
+      state.config.type === 'svg3d'
+  );
   const supportsOutlineOnly = $derived(state.config.type === 'spheres3d' || state.config.type === 'triangles3d' || state.config.type === 'svg3d');
   const supportsBloom = $derived(
     state.config.type !== 'hexgrid2d' &&
@@ -221,6 +240,7 @@ export function createPageState() {
   const supportsEmission = $derived(
     state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
+      state.config.type === 'sheets3d' ||
       state.config.type === 'triangles3d' ||
       state.config.type === 'svg3d' ||
       state.config.type === 'circles2d' ||
@@ -555,6 +575,7 @@ export function createPageState() {
     const w = Array.from({ length: n }, () => 1);
 
     if (target === 'spheres' && state.config.type === 'spheres3d') state.config.spheres.colorWeights = w;
+    if (target === 'sheets' && state.config.type === 'sheets3d') state.config.sheets.colorWeights = w;
     if (target === 'circles' && state.config.type === 'circles2d') state.config.circles.colorWeights = w;
     if (target === 'polygons' && state.config.type === 'polygon2d') state.config.polygons.colorWeights = w;
     if (target === 'triangles2d' && state.config.type === 'triangles2d') state.config.triangles.colorWeights = w;
@@ -586,6 +607,7 @@ export function createPageState() {
     const w = Array.from({ length: n }, (_, i) => Number(Math.max(0.01, rand01(i)).toFixed(3)));
 
     if (target === 'spheres' && state.config.type === 'spheres3d') state.config.spheres.colorWeights = w;
+    if (target === 'sheets' && state.config.type === 'sheets3d') state.config.sheets.colorWeights = w;
     if (target === 'circles' && state.config.type === 'circles2d') state.config.circles.colorWeights = w;
     if (target === 'polygons' && state.config.type === 'polygon2d') state.config.polygons.colorWeights = w;
     if (target === 'triangles2d' && state.config.type === 'triangles2d') state.config.triangles.colorWeights = w;
@@ -606,6 +628,12 @@ export function createPageState() {
       const a = [...(state.config.spheres.colorWeights ?? [])];
       a[i] = v;
       state.config.spheres.colorWeights = a;
+    }
+
+    if (target === 'sheets' && state.config.type === 'sheets3d') {
+      const a = [...(state.config.sheets.colorWeights ?? [])];
+      a[i] = v;
+      state.config.sheets.colorWeights = a;
     }
 
     if (target === 'circles' && state.config.type === 'circles2d') {
@@ -704,6 +732,7 @@ export function createPageState() {
     const types: WallpaperType[] = [
       'popsicle',
       'spheres3d',
+      'sheets3d',
       'svg3d',
       'bands2d',
       'flowlines2d',
@@ -851,7 +880,14 @@ export function createPageState() {
   function fitManualCamera() {
     const startedAt = performance.now();
     const current = state.config;
-    if (current.type !== 'popsicle' && current.type !== 'spheres3d' && current.type !== 'triangles3d' && current.type !== 'svg3d') return;
+    if (
+      current.type !== 'popsicle' &&
+      current.type !== 'spheres3d' &&
+      current.type !== 'sheets3d' &&
+      current.type !== 'triangles3d' &&
+      current.type !== 'svg3d'
+    )
+      return;
 
     const source = cloneConfigDeep(current as any) as any;
     source.camera = {
@@ -867,6 +903,8 @@ export function createPageState() {
         built = createPopsicleScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'spheres3d') {
         built = createSpheres3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
+      } else if (current.type === 'sheets3d') {
+        built = createSheets3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'triangles3d') {
         built = createTriangles3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'svg3d') {
@@ -1006,7 +1044,13 @@ export function createPageState() {
 
   $effect(() => {
     if (!previewRefs.basic3dPreview) return;
-    if (state.config.type !== 'spheres3d' && state.config.type !== 'triangles3d' && state.config.type !== 'svg3d') return;
+    if (
+      state.config.type !== 'spheres3d' &&
+      state.config.type !== 'sheets3d' &&
+      state.config.type !== 'triangles3d' &&
+      state.config.type !== 'svg3d'
+    )
+      return;
     previewRefs.basic3dPreview.setMode(state.renderMode);
     schedulePreviewRender();
   });

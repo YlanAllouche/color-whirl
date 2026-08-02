@@ -51,6 +51,7 @@ function remapColorIndexedDataForMove(config: WallpaperConfig, from: number, to:
   }
 
   if (next.type === 'spheres3d') next.spheres = { ...next.spheres, colorWeights: moveArrayEntry(next.spheres?.colorWeights, from, to) };
+  if (next.type === 'sheets3d') next.sheets = { ...next.sheets, colorWeights: moveArrayEntry(next.sheets?.colorWeights, from, to) };
   if (next.type === 'circles2d') next.circles = { ...next.circles, colorWeights: moveArrayEntry(next.circles?.colorWeights, from, to) };
   if (next.type === 'polygon2d') next.polygons = { ...next.polygons, colorWeights: moveArrayEntry(next.polygons?.colorWeights, from, to) };
   if (next.type === 'triangles2d') next.triangles = { ...next.triangles, colorWeights: moveArrayEntry(next.triangles?.colorWeights, from, to) };
@@ -93,6 +94,7 @@ function remapColorIndexedDataForRemove(config: WallpaperConfig, removedIndex: n
   }
 
   if (next.type === 'spheres3d') next.spheres = { ...next.spheres, colorWeights: removeArrayEntry(next.spheres?.colorWeights, removedIndex) };
+  if (next.type === 'sheets3d') next.sheets = { ...next.sheets, colorWeights: removeArrayEntry(next.sheets?.colorWeights, removedIndex) };
   if (next.type === 'circles2d') next.circles = { ...next.circles, colorWeights: removeArrayEntry(next.circles?.colorWeights, removedIndex) };
   if (next.type === 'polygon2d') next.polygons = { ...next.polygons, colorWeights: removeArrayEntry(next.polygons?.colorWeights, removedIndex) };
   if (next.type === 'triangles2d') next.triangles = { ...next.triangles, colorWeights: removeArrayEntry(next.triangles?.colorWeights, removedIndex) };

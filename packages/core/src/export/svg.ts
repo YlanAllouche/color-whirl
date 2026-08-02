@@ -43,6 +43,8 @@ function generateSVGContent(config: WallpaperConfig): string {
       return generateHexGrid2DSVG(config);
     case 'spheres3d':
       return generateSpheres3DSVG(config);
+    case 'sheets3d':
+      throw new Error('SVG export not yet supported for type: sheets3d');
     case 'triangles3d':
       return generateTriangles3DSVG(config);
     case 'svg3d':

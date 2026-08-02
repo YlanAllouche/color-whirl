@@ -3,17 +3,18 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-import type { Spheres3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
+import type { Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
+  createSheets3DScene,
   createTriangles3DScene,
   createSvg3DScene
 } from '@wallpaper-maker/core';
 
-export type Basic3DType = 'spheres3d' | 'triangles3d' | 'svg3d';
-export type Basic3DConfig = Spheres3DConfig | Triangles3DConfig | Svg3DConfig;
+export type Basic3DType = 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
+export type Basic3DConfig = Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
 export type PreviewQuality = 'interactive' | 'final';
 export type RenderMode = 'raster' | 'path';
 
@@ -410,6 +411,8 @@ export class Basic3DPreview {
     const built =
       this.type === 'spheres3d'
         ? createSpheres3DScene(config as Spheres3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale })
+        : this.type === 'sheets3d'
+          ? createSheets3DScene(config as Sheets3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale })
         : this.type === 'svg3d'
           ? createSvg3DScene(config as Svg3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale })
           : createTriangles3DScene(config as Triangles3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale });

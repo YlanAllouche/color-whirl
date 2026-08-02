@@ -390,6 +390,7 @@ export type PaletteAssignMode = 'cycle' | 'weighted';
 export type WallpaperType =
   | 'popsicle'
   | 'spheres3d'
+  | 'sheets3d'
   | 'bands2d'
   | 'flowlines2d'
   | 'diamondgrid2d'

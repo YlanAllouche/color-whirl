@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type {
   WallpaperConfig,
   PopsicleConfig,
+  Sheets3DConfig,
   Spheres3DConfig,
   Triangles3DConfig,
   Bands2DConfig,
@@ -18,6 +19,7 @@ import type {
 
 import { createPopsicleScene, renderPopsicleToCanvas } from './popsicle/index.js';
 import { createSpheres3DScene, renderSpheres3DToCanvas } from './spheres3d/index.js';
+import { createSheets3DScene, renderSheets3DToCanvas } from './sheets3d.js';
 import { createTriangles3DScene, renderTriangles3DToCanvas } from './triangles3d/index.js';
 import { renderCircles2DToCanvas } from './circles2d.js';
 import { renderPolygon2DToCanvas } from './polygon2d.js';
@@ -52,6 +54,8 @@ export function createWallpaperScene(
       return createPopsicleScene(config as PopsicleConfig, options);
     case 'spheres3d':
       return createSpheres3DScene(config as Spheres3DConfig, options);
+    case 'sheets3d':
+      return createSheets3DScene(config as Sheets3DConfig, options);
     case 'triangles3d':
       return createTriangles3DScene(config as Triangles3DConfig, options);
     case 'svg3d':
@@ -67,6 +71,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderPopsicleToCanvas(config as PopsicleConfig, canvas);
     case 'spheres3d':
       return renderSpheres3DToCanvas(config as Spheres3DConfig, canvas);
+    case 'sheets3d':
+      return renderSheets3DToCanvas(config as Sheets3DConfig, canvas);
     case 'triangles3d':
       return renderTriangles3DToCanvas(config as Triangles3DConfig, canvas);
     case 'bands2d':

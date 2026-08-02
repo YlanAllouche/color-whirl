@@ -7,6 +7,7 @@ import type {
   Polygon2DConfig,
   PopsicleConfig,
   Ridges2DConfig,
+  Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
   Svg3DConfig,
@@ -210,6 +211,34 @@ export const DEFAULT_SPHERES3D_CONFIG: Spheres3DConfig = {
       roundness: 1,
       faceting: 0
     }
+  }
+};
+
+export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'sheets3d',
+  texture: 'glass',
+  backgroundColor: '#f2f6ff',
+  sheets: {
+    count: 96,
+    spread: 4.2,
+    depth: 3.6,
+    layers: 4,
+    centerBias: 0.52,
+    radialFlow: 0.72,
+    stagger: 0.6,
+    tiltDeg: 18,
+    widthMin: 0.45,
+    widthMax: 1.25,
+    lengthMin: 0.9,
+    lengthMax: 2.8,
+    bendStrength: 0.45,
+    curlStrength: 0.35,
+    twistDeg: 30,
+    jitter: 0.38,
+    paletteMode: 'weighted',
+    colorWeights: [0.34, 0.28, 0.18, 0.12, 0.08],
+    opacity: 0.72
   }
 };
 
@@ -506,6 +535,7 @@ export const DEFAULT_SVG3D_CONFIG: Svg3DConfig = {
 export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   popsicle: DEFAULT_POPSICLE_CONFIG,
   spheres3d: DEFAULT_SPHERES3D_CONFIG,
+  sheets3d: DEFAULT_SHEETS3D_CONFIG,
   bands2d: DEFAULT_BANDS2D_CONFIG,
   flowlines2d: DEFAULT_FLOWLINES2D_CONFIG,
   diamondgrid2d: DEFAULT_DIAMONDGRID2D_CONFIG,

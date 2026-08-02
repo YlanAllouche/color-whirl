@@ -11,6 +11,7 @@ import { createPolygon2dConfig } from './polygon2d.js';
 import { createPopsicleConfig } from './popsicle.js';
 import { createRidges2dConfig } from './ridges2d.js';
 import { createSpheres3dConfig } from './spheres3d.js';
+import { createSheets3dConfig } from './sheets3d.js';
 import { createSvg2dConfig } from './svg2d.js';
 import { createSvg3dConfig } from './svg3d.js';
 import { createTriangles2dConfig } from './triangles2d.js';
@@ -41,6 +42,8 @@ export function generateRandomConfigNoPresetsFromSeed(
   switch (type) {
     case 'spheres3d':
       return createSpheres3dConfig(context);
+    case 'sheets3d':
+      return createSheets3dConfig(context);
     case 'bands2d':
       return createBands2dConfig(context);
     case 'flowlines2d':
