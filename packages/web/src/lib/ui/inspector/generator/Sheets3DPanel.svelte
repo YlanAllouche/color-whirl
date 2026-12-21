@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
 
   type Props = {
-    config: any;
+    config: Sheets3DConfig;
     isLocked: (path: string) => boolean;
     toggleLock: (path: string) => void;
     setEqualWeights: (target: any) => void;
@@ -12,6 +13,27 @@
   };
 
   let { config, isLocked, toggleLock, setEqualWeights, setRandomWeights, updateWeight }: Props = $props();
+
+  const looks = [
+    { name: 'Blue folds', recipe: {} },
+    { name: 'Ink', recipe: { colors: ['#101015'], backgroundColor: '#000000', sheets: { rimLight: 0.23, halo: 0 } } },
+    { name: 'Pearl', recipe: { colors: ['#d2deeb'], backgroundColor: '#500a0e', sheets: { occlusion: 0.42, rimLight: 0.64, halo: 0.3 } } },
+    {
+      name: 'Mist',
+      recipe: {
+        seed: 4,
+        colors: ['#95d1de'],
+        backgroundColor: '#a2c4cb',
+        camera: { zoom: 2.3, panY: 2.43, azimuth: 26, elevation: 51 },
+        sheets: { folds: 2, curlStrength: 0.43, amplitude: 0.6, asymmetry: 0.44, occlusion: 0.55, rimLight: 0.54, twistDeg: -26, halo: 0.21 }
+      }
+    }
+  ];
+
+  function loadLook(recipe: (typeof looks)[number]['recipe']) {
+    const { width, height, geometry } = config;
+    Object.assign(config, normalizeWallpaperConfig({ type: 'sheets3d', ...recipe, width, height, geometry }));
+  }
 
   const controls = [
     { key: 'layers', label: 'Layers', min: 1, max: 24, step: 1 },
@@ -32,6 +54,14 @@
 </script>
 
 <CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow">
+  <div class="sheet-looks">
+    {#each looks as look}
+      <button type="button" title="Load {look.name} colors, lighting, shape and camera" onclick={() => loadLook(look.recipe)}>
+        {look.name}
+      </button>
+    {/each}
+  </div>
+
   {#each controls as { key, label, min, max, step }}
     {@const path = 'sheets.' + key}
     <label class="control-row slider">
@@ -79,3 +109,12 @@
     {/if}
   </details>
 </CollapsiblePanel>
+
+<style>
+  .sheet-looks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+</style>
