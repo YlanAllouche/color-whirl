@@ -16,6 +16,7 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   import Svg2DPanel from '$lib/ui/inspector/generator/Svg2DPanel.svelte';
   import SvgIconPickerPanel from '$lib/ui/inspector/generator/SvgIconPickerPanel.svelte';
   import Triangles2DPanel from '$lib/ui/inspector/generator/Triangles2DPanel.svelte';
+  import FluidInk2DPanel from './generator/FluidInk2DPanel.svelte';
   import Ridges2DPanel from '$lib/ui/inspector/generator/Ridges2DPanel.svelte';
   import Triangles3DPanel from '$lib/ui/inspector/generator/Triangles3DPanel.svelte';
   import Svg3DPanel from '$lib/ui/inspector/generator/Svg3DPanel.svelte';
@@ -80,6 +81,8 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   />
 {:else if config.type === 'triangles2d'}
   <Triangles2DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
+{:else if config.type === 'fluidink2d'}
+  <FluidInk2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'ridges2d'}
   <Ridges2DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'triangles3d'}
