@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PaletteAdjustments from './PaletteAdjustments.svelte';
   import { DEFAULT_SHEETS3D_CONFIG, RESOLUTION_PRESETS, SHEET_SWEEP_CAMERAS, type ResolutionPreset, type WallpaperType } from '@wallpaper-maker/core';
   import type { PageState } from '$lib/app/pageState.svelte';
   import { looks, typeNames, dimension, wallpaperTypes, type OpenGallery } from '$lib/gallery/catalog';
@@ -45,6 +46,7 @@
       </div>
       <button class="add" type="button" onclick={actions.addColor} aria-label="Add color">+</button>
     </div>
+    <PaletteAdjustments {config} />
   </section>
   <section>
     <div class="line"><h3>Shape</h3>
