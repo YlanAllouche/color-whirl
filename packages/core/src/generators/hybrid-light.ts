@@ -190,8 +190,14 @@ function installLight(scene: THREE.Scene, frame: HybridFrame, shadows: boolean) 
 
 // Use the same scene and projection for preview, editor downloads and CLI.
 // Interactive frames can draw immediately while the worker prepares the light.
-export function createHybridView(config: HybridConfig, canvas?: HTMLCanvasElement) {
-  const { scene, camera, renderer } = createWallpaperScene(config, { canvas, pixelRatio: 1, preserveDrawingBuffer: true });
+// A supplied scene must use the same orthographic projection and light as
+// the config. As with generated scenes, the view takes ownership on dispose.
+export function createHybridView(
+  config: HybridConfig,
+  canvas?: HTMLCanvasElement,
+  built = createWallpaperScene(config, { canvas, pixelRatio: 1, preserveDrawingBuffer: true })
+) {
+  const { scene, camera, renderer } = built;
   let maps: ReturnType<typeof installLight> | undefined;
   return {
     canvas: renderer.domElement,
