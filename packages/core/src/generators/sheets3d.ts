@@ -44,14 +44,14 @@ function shadePleats(material: THREE.Material, spacing: number): void {
     shader.fragmentShader = 'varying float sheetDepth;\nuniform float sheetGap;\n' + shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
-      float sky = exp(-sheetDepth / (1.9 * sheetGap));
+      float sky = exp(-sheetDepth / (1.35 * sheetGap));
       float grazing = pow(1.0 - abs(normal.z), 3.0);
-      float rimWidth = max(0.012, 0.85 * fwidth(sheetDepth));
+      float rimWidth = clamp(0.7 * fwidth(sheetDepth), 0.008, 0.036);
       float lip = 1.0 - smoothstep(0.0, rimWidth * 1.65, sheetDepth);
-      outgoingLight *= 0.28 + 0.95 * sky;
-      outgoingLight += diffuseColor.rgb * (0.05 + 0.48 * sky);
-      outgoingLight += sqrt(diffuseColor.rgb) * (0.42 * sky * sky + 0.24 * grazing);
-      outgoingLight += vec3(0.55) * lip;
+      outgoingLight *= 0.18 + 1.1 * sky;
+      outgoingLight += diffuseColor.rgb * (0.024 + 0.50 * sky);
+      outgoingLight += sqrt(diffuseColor.rgb) * (0.35 * sky * sky + 0.13 * grazing);
+      outgoingLight += vec3(0.38) * lip;
       #include <opaque_fragment>`
     );
   }, 'sheets-v1');

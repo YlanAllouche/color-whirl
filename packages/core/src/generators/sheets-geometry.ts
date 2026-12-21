@@ -20,23 +20,27 @@ export function createFoldedLayers(config: Sheets3DConfig): THREE.BufferGeometry
   return Array.from({ length: s.layers }, (_, layer) => {
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
-    const radius = 0.38 + layer * s.spacing;
+    const layerT = layer / Math.max(1, s.layers - 1);
+    const radius = 0.75 + layer * s.spacing * (1.35 - 0.35 * layerT);
     for (let i = 0; i <= columns; i++) {
       const a = TAU * s.wrap * i / columns;
-      const angle = a + s.asymmetry * (0.38 * Math.sin(a + phase) + 0.14 * Math.sin(2 * a + secondary));
-      const wave = Math.cos(s.folds * angle + orientation);
-      const pleat = 1 + s.amplitude * (0.65 * wave + 0.23 * s.asymmetry * Math.sin((s.folds + 2) * angle + phase));
+      const angle = a + s.asymmetry * (0.24 * Math.sin(a + phase) + 0.1 * Math.sin(2 * a + secondary));
+      const foldAngle = s.folds * angle + orientation;
+      const wave = Math.cos(foldAngle - 0.32 * Math.sin(foldAngle));
+      const pleat = 1 + s.amplitude * (0.60 * wave + 0.17 * s.asymmetry * Math.sin((s.folds + 2) * angle + phase));
       const rim = radius * pleat;
-      const rise = 1.2 * Math.sin(a + phase) + 0.55 * Math.cos(2 * a + secondary);
+      const rise = 0.68 * Math.sin(a + phase) + 0.58 * Math.cos(2 * a + secondary)
+        + 0.54 * Math.sin(3 * a + layerT * 3.4 + phase);
+      const crown = 3.4 + s.asymmetry * rise + 0.58 * Math.sin(Math.PI * layerT);
       for (let j = 0; j <= rows; j++) {
         // Parameterize deformations by world height. Using the local row
         // here would rotate neighboring layers differently at the same height.
-        const y = 3.8 - 0.48 * radius + s.asymmetry * rise - 7.5 * j / rows;
+        const y = crown - 7.5 * j / rows;
         const t = (3.8 - y) / 7.5;
-        const r = rim * (1 - 0.85 * s.pinch * Math.sin(2.25 * t));
-        const theta = a + twist * t + s.curlStrength * (r * 0.45 - 1);
-        const x = r * Math.cos(theta);
-        const z = r * Math.sin(theta);
+        const r = rim * (1 - 0.85 * s.pinch * Math.tanh(2.25 * t));
+        const theta = a + twist * t + s.curlStrength * (r * 0.35 - 1);
+        const x = r * Math.cos(theta) + s.curlStrength * 0.75 * Math.sin(y * 0.94);
+        const z = r * Math.sin(theta) + s.asymmetry * 0.58 * Math.cos(x * 1.3 + phase);
 
         positions.setXYZ(j * (columns + 1) + i, x, y, z);
       }
