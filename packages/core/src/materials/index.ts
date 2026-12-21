@@ -10,6 +10,7 @@ import { applyHalftone, getToonGradientMap } from './halftone.js';
 import { clamp } from './utils.js';
 import { applyVoronoi } from './voronoi.js';
 
+export { updateSatin } from './satin.js';
 export { applyBubbles } from './bubbles.js';
 
 export type StickMeshMaterial = THREE.Material | THREE.Material[];

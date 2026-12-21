@@ -7,7 +7,10 @@ export class HybridLighting extends LightingCache<HybridFrame> {
   async trace(config: HybridConfig, view: View, signal: AbortSignal, update: (frame: HybridFrame) => void) {
     // The light is evaluated in camera space. The shader applies shadow
     // visibility and postprocessing without changing the light paths.
-    const key = JSON.stringify({ ...config, shadows: null, bloom: null, rendering: null, backgroundColor: null });
+    const key = JSON.stringify({
+      ...config, textureParams: { ...config.textureParams, satin: undefined },
+      shadows: null, bloom: null, rendering: null, backgroundColor: null
+    });
     return this.run(key, hybridSamples(config), signal, update, () => {
       const input = view.input();
       const buffers: Transferable[] = [];

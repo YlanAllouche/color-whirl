@@ -16,6 +16,7 @@ export function createSatin(base: THREE.MeshPhysicalMaterialParameters, envInten
     sheenRoughness: 0.55,
     envMapIntensity: envIntensity
   });
+  material.userData.satin = true;
   alignSatin(material);
   return material;
 }
@@ -38,4 +39,19 @@ export function alignSatin(material: THREE.Material) {
       #include <lights_physical_fragment>
     `);
   }, 'satin');
+}
+
+// Both controls are uniforms. Keep the mesh and its lighting while dragging.
+export function updateSatin(scene: THREE.Scene, settings: SatinSettings) {
+  const { strength, direction } = normalizeSatin(settings);
+  const rotation = THREE.MathUtils.degToRad(direction);
+  scene.traverse(object => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!material.userData.satin || !(material instanceof THREE.MeshPhysicalMaterial)) continue;
+      material.anisotropy = strength;
+      material.anisotropyRotation = rotation;
+    }
+  });
 }

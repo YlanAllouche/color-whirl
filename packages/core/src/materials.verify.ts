@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { MeshPhysicalMaterial, Scene } from 'three';
+import { Mesh, MeshPhysicalMaterial, Scene } from 'three';
 import {
   DEFAULT_SATIN, MATERIAL_PRESETS, materialPreset, normalizeWallpaperConfig, pruneWallpaperConfigForType,
   encodeAppStateToBase64Url, decodeAppStateFromBase64Url, createSurfaceMaterial, createStickMeshMaterial,
-  addSheetLayers, createSheetLightInput
+  addSheetLayers, createSheetLightInput, updateSatin
 } from './index.js';
 
 for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d']) {
@@ -65,3 +65,19 @@ function sheetInput(texture: string) {
   return createSheetLightInput(scene, config);
 }
 assert.deepEqual(sheetInput('matte'), sheetInput('satin'));
+
+const flat = normalizeWallpaperConfig({
+  type: 'sheets3d', texture: 'satin', textureParams: { satin: { strength: 0 } },
+  sheets: { layers: 1 }, geometry: { quality: 0 }
+});
+assert.equal(flat.type, 'sheets3d');
+const scene = new Scene();
+const group = addSheetLayers(scene, flat);
+const mesh = group.children[0] as Mesh;
+const tangent = mesh.geometry.getAttribute('tangent');
+assert.ok(tangent);
+updateSatin(scene, { strength: 0.9, direction: 90 });
+assert.ok(mesh.material instanceof MeshPhysicalMaterial);
+assert.equal(mesh.material.anisotropy, 0.9);
+assert.equal(mesh.material.anisotropyRotation, Math.PI / 2);
+assert.equal(mesh.geometry.getAttribute('tangent'), tangent);
