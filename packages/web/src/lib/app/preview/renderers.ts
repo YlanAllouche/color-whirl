@@ -119,7 +119,11 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
   const config = ctx.getConfig();
   const aspect = config.width / config.height;
   const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasContainer, aspect, quality);
-  let effective: WallpaperConfig = { ...(config as any), width: previewWidth, height: previewHeight } as any;
+  // Pixel coordinates determine 2D placement and density. Scale the displayed
+  // canvas, not the recipe, so changing panels cannot rearrange a wallpaper.
+  const fullSize = config.width * config.height <= 16_777_216 &&
+    (quality === 'final' || config.width * config.height <= 2_100_000);
+  let effective: WallpaperConfig = fullSize ? config : { ...config, width: previewWidth, height: previewHeight };
 
   // Performance knobs for heavy 2D generators.
   // We intentionally bias the interactive preview toward responsiveness.

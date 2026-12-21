@@ -1,4 +1,4 @@
-import { onMount } from 'svelte';
+import { onMount, untrack } from 'svelte';
 import { readLocalStorageBool, writeLocalStorageBool } from '$lib/ui/prefs/storage';
 import {
   DEFAULT_CONFIG_BY_TYPE,
@@ -98,9 +98,12 @@ const PERF_SAMPLE_WINDOW = 180;
 
 export type PageState = ReturnType<typeof createPageState>;
 
-export function createPageState() {
+export type EditorCoreMode = 'embedded' | 'standalone';
+
+export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?: WallpaperConfig | null } = {}) {
+  const embedded = options.mode === 'embedded';
   const state = $state({
-    config: cloneDefaultConfig() as WallpaperConfig,
+    config: options.initialRecipe ? normalizeWallpaperConfig(options.initialRecipe) : cloneDefaultConfig() as WallpaperConfig,
     inspectorSearch: '',
     lookColumns: 2 as 1 | 2,
     canvasContainer: null as HTMLDivElement | null,
@@ -963,7 +966,7 @@ export function createPageState() {
 
   $effect(() => {
     if (!state.urlSyncEnabled) return;
-    if (typeof window === 'undefined') return;
+    if (embedded || typeof window === 'undefined') return;
 
     const cfg = encodeCfgParam(getAppState());
     const url = new URL(window.location.href);
@@ -995,9 +998,9 @@ export function createPageState() {
       previewRefs.preview.dispose();
       previewRefs.preview = null;
     }
-    previewRefs.fallbackCanvas = null;
     state.renderMode = 'raster';
-    renderCurrentOnce('final');
+    // Editor field changes are already batched by the preview scheduler.
+    untrack(schedulePreviewRender);
   });
 
   $effect(() => {
@@ -1074,23 +1077,11 @@ export function createPageState() {
     const storedHudVisible = readLocalStorageBool(PERFORMANCE_HUD_VISIBLE_KEY);
     if (storedHudVisible !== null) setHudVisible(storedHudVisible);
     state.settingsMaximizedReady = true;
-    const hasUrlParams = window.location.search.length > 0;
-
-    try {
-      if (hasUrlParams) {
-        const cfg = getCfgParamFromSearch(window.location.search);
-        if (cfg) {
-          if (!restoreStateFromCfgParam(cfg)) {
-            state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
-          }
-        } else {
-          state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
-        }
-      } else {
-        state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
+    if (!options.initialRecipe && !embedded) {
+      const cfg = getCfgParamFromSearch(window.location.search);
+      if (!cfg || !restoreStateFromCfgParam(cfg)) {
+        state.config = generateRandomConfigNoPresets({ profile: state.randomizationProfile });
       }
-    } catch {
-      state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
     }
 
     state.urlSyncEnabled = true;
@@ -1182,7 +1173,7 @@ export function createPageState() {
       schedulePreviewRender();
     };
 
-    window.addEventListener('popstate', handlePopState);
+    if (!embedded) window.addEventListener('popstate', handlePopState);
 
     if (state.canvasContainer) {
       resizeObserver.observe(state.canvasContainer);
