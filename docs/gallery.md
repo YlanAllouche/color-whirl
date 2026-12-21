@@ -10,6 +10,18 @@
 4. **Change the finish.** Open [Candyfloss](http://localhost:5173/?look=Candyfloss) and switch the material between Glossy, Metallic and Cel. Compare with [Obsidian](http://localhost:5173/?look=Obsidian). Drag to orbit. The buttons below the canvas work without dragging.
 5. **Keep a version.** Use **Save JSON** for the editable settings or **Export** for the wallpaper. Load a file through **Gallery → Open JSON**. Gallery picks keep your current canvas size. File import restores the saved dimensions. Stars remember built-in looks, so save the JSON of any edits you want to keep.
 
+## Path traced lighting for Sheets
+
+Open [Pearl](http://localhost:5173/?look=Pearl&mode=path), [Cobalt](http://localhost:5173/?look=Cobalt&mode=path) or [Prism](http://localhost:5173/?look=Prism&mode=path). Switch **Lighting** in Essentials or **Render → Mode** in All controls. Try moving the light across the stack, then look inside the lower bend. Prism makes it easier to see light picking up color from nearby sheets.
+
+- **Light samples** sets the number of paths per lighting point on each side. Use 8 to explore, 24 for a first render and 64 or 128 to reduce variation in soft shadows. The preview draws immediately and refines after you pause. More samples take longer. The counter disappears when the preview finishes.
+- **Roughness** spreads out highlights on physical materials. Try 0.25 for a glossy surface or 0.8 for a softer one. Cel uses its own shading.
+- **Thickness** controls the rim width, spacing reserved for the material and light absorption. **Translucency** lets diffuse light through from the opposite side. Try 0.005 thickness with 0.6 translucency on Pearl. Opacity separately controls how much of the next sheet is visible.
+- **Export** uses the chosen sample count and requested resolution. It can share an in-progress calculation with the preview. Cancel the export from the progress indicator. The camera, crop, finish and output dimensions can reuse completed lighting.
+- **Save JSON** in this mode writes the v1 editor state with the recipe under `c` and `m` set to `path`. Open it through the gallery or render it with `pnpm cli --config @Pearl.json --output Pearl.png`. Existing plain recipes open in Raster. The gallery's original JSON files stay unchanged.
+
+The renderer traces diffuse light paths with up to two additional surface bounces on a smaller mesh in a background worker. **Keep layer order** separates the swept layers on this lighting mesh. The full-resolution surface, specular highlights, rim and bloom still use the raster renderer. Thickness models a thin material without extruding a solid shell. Tight twists can still produce self-intersections. Preview and export share the same lighting model.
+
 ## What else to try
 
 | Generator | Starting point | Experiment |
