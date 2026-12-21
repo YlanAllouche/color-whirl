@@ -68,6 +68,11 @@
         <label class="check"><input type="checkbox" bind:checked={config.circles.croissant.enabled} /> Crescents</label>
       {/if}
     </div>
+    {#if config.type === 'sheets3d' && config.sheets.form !== 'radial'}
+      <label class="check order" title="Keep back sheets from cutting through the front folds. Turn off to let sheets interweave.">
+        <input type="checkbox" bind:checked={config.sheets.keepLayerOrder} /> Keep layer order
+      </label>
+    {/if}
     {#each controls(config) as control (control.label)}
       <label class="slider">
         <span>{control.label}</span>
@@ -129,6 +134,8 @@
   .add { width:31px; padding:0; font-size:18px; }
   .slider { display:grid; grid-template-columns:92px 1fr 43px; align-items:center; gap:7px; min-height:36px; font-size:12px; }
   .line + .slider { margin-top:7px; }
+  .order { margin:12px 0 6px; cursor:pointer; }
+  .order input { margin:0; }
   input[type=range] { width:100%; min-width:0; height:24px; padding:0; margin:0; cursor:pointer; }
   input { accent-color:var(--accent); }
   output { text-align:right; font:12px var(--font-mono); font-variant-numeric:tabular-nums; color:var(--text0); }

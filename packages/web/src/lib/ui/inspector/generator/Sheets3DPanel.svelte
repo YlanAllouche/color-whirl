@@ -47,7 +47,7 @@
   ] as const;
 </script>
 
-<CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow wave radial cascade sheen gradient palette">
+<CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="layer order clipping overlaps fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow wave radial cascade sheen gradient palette">
   <button type="button" class="open-gallery" onclick={() => openGallery('sheets3d')}>Browse Sheets gallery</button>
   <label class="control-row">
     <button type="button" class="setting-title" class:locked={isLocked('sheets.form')} onclick={() => toggleLock('sheets.form')}>Form</button>
@@ -62,6 +62,13 @@
       ]}
     />
   </label>
+
+  {#if config.sheets.form !== 'radial'}
+    <label class="control-row checkbox" title="Keep back sheets from cutting through the front folds. Turn off to let sheets interweave.">
+      <input type="checkbox" bind:checked={config.sheets.keepLayerOrder} />
+      Keep layer order
+    </label>
+  {/if}
 
   {#each controls as { key, label, min, max, step }}
     {@const path = 'sheets.' + key}

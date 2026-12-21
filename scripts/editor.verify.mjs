@@ -61,7 +61,12 @@ try {
   const original = await current();
   assert.equal(original.type, 'sheets3d');
   assert.equal(original.sheets.sheen, .85);
+  assert.equal(original.sheets.keepLayerOrder, true);
   await waitForSharpSheets();
+  await page.click('.quick-side .order input');
+  assert.equal((await current()).sheets.keepLayerOrder, false);
+  await page.click('[aria-label=Undo]');
+  assert.deepEqual(await current(), original);
   await range('Layers',7);
   assert.equal((await current()).sheets.layers,7);
   await waitForSharpSheets();
