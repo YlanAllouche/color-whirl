@@ -15,7 +15,7 @@
 </script>
 
 {#if is3DType}
-  <CollapsiblePanel id="appearance" title="Appearance" icon="sliders-horizontal" defaultOpen={true} searchKeys="material texture satin stretch direction">
+  <CollapsiblePanel id="appearance" title="Appearance" icon="sliders-horizontal" defaultOpen={true} searchKeys="material texture satin stretch direction pearlescent color shift strength softness">
     <MaterialPicker {config} {isLocked} {toggleLock} />
 
     {#if config.texture === 'drywall'}

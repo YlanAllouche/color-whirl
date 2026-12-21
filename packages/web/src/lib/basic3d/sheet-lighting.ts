@@ -9,7 +9,7 @@ export class SheetLighting extends LightingCache<SheetLightFrame> {
     // Fill, rim and softbox only affect direct shading. Reuse the traced key and ambient light.
     const lighting = { ...config.lighting, fillColor: undefined, rimColor: undefined, rimStrength: undefined, softbox: undefined };
     const key = JSON.stringify({
-      ...config, lighting, textureParams: { ...config.textureParams, satin: undefined },
+      ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
       width: 0, height: 0, camera: null, bloom: null, rendering: null, backgroundColor: null,
       sheets: { ...config.sheets, roughness: 0, rimLight: 0, occlusion: 0, halo: 0, sheen: 0, sheenColor: null }
     });

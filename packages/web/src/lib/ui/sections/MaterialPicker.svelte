@@ -34,6 +34,23 @@
     <input type="range" aria-label="Satin direction" min="0" max="180" step="1" bind:value={satin.direction} />
     <output>{satin.direction}°</output>
   </label>
+{:else if config.texture === 'pearlescent' && config.textureParams.pearlescent}
+  {@const pearl = config.textureParams.pearlescent}
+  <label title="Turn the tint from face to edge. Negative values reverse the color sequence.">
+    Color shift
+    <input type="range" aria-label="Pearl color shift" min="-300" max="300" step="1" bind:value={pearl.shift} />
+    <output>{pearl.shift}°</output>
+  </label>
+  <label>
+    Strength
+    <input type="range" aria-label="Pearl strength" min="0" max="1" step="0.01" bind:value={pearl.strength} />
+    <output>{pearl.strength.toFixed(2)}</output>
+  </label>
+  <label>
+    Softness
+    <input type="range" aria-label="Pearl softness" min="0" max="1" step="0.01" bind:value={pearl.softness} />
+    <output>{pearl.softness.toFixed(2)}</output>
+  </label>
 {/if}
 
 <style>

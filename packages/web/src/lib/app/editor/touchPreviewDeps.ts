@@ -81,6 +81,9 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     }
   }
   void c.texture;
+  void c.textureParams?.pearlescent?.shift;
+  void c.textureParams?.pearlescent?.strength;
+  void c.textureParams?.pearlescent?.softness;
   void c.textureParams?.satin?.strength;
   void c.textureParams?.satin?.direction;
   void c.textureParams?.drywall?.grainAmount;

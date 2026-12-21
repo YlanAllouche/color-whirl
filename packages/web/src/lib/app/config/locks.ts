@@ -102,7 +102,8 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     merged.collisions = cloneAny(current.collisions);
   }
 
-  // Satin is opt-in and has no randomized settings to replace these.
+  // Retain adjustments for finishes that randomization never generates.
+  if (current.textureParams.pearlescent) merged.textureParams.pearlescent = { ...current.textureParams.pearlescent };
   if (current.textureParams.satin) merged.textureParams.satin = { ...current.textureParams.satin };
 
   // Random recipes omit the opt-in studio fields. Locked colors still
