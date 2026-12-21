@@ -77,6 +77,48 @@ function cubic(path: number[], offset: number, t: number) {
   return a*a*a*path[offset] + 3*a*a*t*path[offset + 2] + 3*a*t*t*path[offset + 4] + t*t*t*path[offset + 6];
 }
 
+// The returning flap can dip behind the next lip, exposing a hairline of
+// another color. Measure their separation in object space before framing.
+function clearReturnFold(front: THREE.PlaneGeometry, inner: THREE.PlaneGeometry) {
+  const { widthSegments: columns, heightSegments: rows } = front.parameters;
+  const positions = front.getAttribute('position');
+  const turn = front.getAttribute('returnFold');
+  const rim = inner.getAttribute('position');
+  const index = front.getIndex()!;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const ray = new THREE.Ray();
+  const hit = new THREE.Vector3();
+  const count = Math.floor(columns / 3) + 1;
+  const surface = new Float32Array(count).fill(-Infinity);
+
+  // Only the first third of the cascade rolls back. Restrict tests to its
+  // upper wall, before the fabric bends over itself to form the pocket.
+  for (let k = 0; k < Math.ceil(rows / 3) * columns * 6; k += 3) {
+    if (turn.getX(index.getX(k)) < 1) continue;
+    a.fromBufferAttribute(positions, index.getX(k));
+    b.fromBufferAttribute(positions, index.getX(k + 1));
+    c.fromBufferAttribute(positions, index.getX(k + 2));
+    const minX = Math.min(a.x, b.x, c.x), maxX = Math.max(a.x, b.x, c.x);
+    const minY = Math.min(a.y, b.y, c.y), maxY = Math.max(a.y, b.y, c.y);
+    for (let i = 0; i < count; i++) {
+      const x = rim.getX(i), y = rim.getY(i);
+      if (x < minX || x > maxX || y < minY || y > maxY) continue;
+      ray.origin.set(x, y, Math.max(a.z, b.z, c.z) + 1);
+      if (ray.intersectTriangle(a, b, c, false, hit)) surface[i] = Math.max(surface[i], hit.z);
+    }
+  }
+
+  // Move the whole return together so contact doesn't dent its profile.
+  let lift = 0;
+  for (let i = 0; i < count; i++) {
+    if (Number.isFinite(surface[i])) lift = Math.max(lift, rim.getZ(i) + 0.05 - surface[i]);
+  }
+  if (!lift) return;
+  for (let i = 0; i < positions.count; i++) {
+    positions.setZ(i, positions.getZ(i) + lift * turn.getX(i));
+  }
+}
+
 export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   const s = config.sheets;
   const rng = createRng(config.seed);
@@ -87,7 +129,8 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   const segments = (sections[0].length - 2) / 6;
   const columns = segments * Math.round(24 + 36 * quality);
   const rows = Math.round(24 + 42 * quality);
-  return Array.from({ length: s.layers }, (_, layer) => {
+  const layers: THREE.PlaneGeometry[] = [];
+  for (let layer = 0; layer < s.layers; layer++) {
     const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
     const path = profile(sections, isWave ? t : t ** 1.84);
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
@@ -164,7 +207,9 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
     }
     geometry.setAttribute('sheetGap', new THREE.BufferAttribute(gaps, 1));
     geometry.rotateZ(THREE.MathUtils.degToRad(s.tiltDeg));
+    if (!isWave && layer > 0 && layer === s.layers - 1) clearReturnFold(geometry, layers[layer - 1]);
     geometry.computeVertexNormals();
-    return geometry;
-  });
+    layers.push(geometry);
+  }
+  return layers;
 }

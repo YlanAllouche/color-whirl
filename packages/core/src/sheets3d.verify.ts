@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Color } from 'three';
+import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
@@ -30,6 +30,33 @@ assert.equal(shouldSupersampleSheets(swept), true);
 assert.equal(shouldSupersampleSheets(recipe({ form: 'wave' })), true);
 assert.equal(shouldSupersampleSheets(recipe({ form: 'radial' })), false);
 assert.equal(shouldSupersampleSheets({ ...swept, bloom: { ...swept.bloom, enabled: true } }), false);
+
+// The penultimate gold rim used to pierce the pink return in this six-layer
+// cascade. Check the actual exposed surface, independently of camera or light.
+const tucked = recipe({
+  form: 'cascade', layers: 6, spacing: 0.2785, folds: 4, amplitude: 0.6453,
+  pinch: 0.474, curlStrength: 0.444, twistDeg: -16.47, tiltDeg: 7.49,
+  asymmetry: 0.0734, wrap: 1
+}, 1744483221);
+for (const quality of [0, 0.6, 1]) {
+  const layers = createFoldedLayers({ ...tucked, geometry: { quality } });
+  const front = new Mesh(layers[5], new MeshBasicMaterial({ side: DoubleSide }));
+  const rim = layers[4].getAttribute('position');
+  const uv = layers[4].getAttribute('uv');
+  const ray = new Raycaster();
+  let checked = 0;
+  for (let i = 0; uv.getX(i) < 0.056; i++) {
+    if (uv.getX(i) < 0.046) continue;
+    const point = new Vector3().fromBufferAttribute(rim, i);
+    ray.ray.origin.set(point.x, point.y, point.z + 10);
+    const [hit] = ray.intersectObject(front);
+    assert.ok(hit && hit.point.z > point.z + 0.04, `exposed rim at quality ${quality}`);
+    checked++;
+  }
+  assert.ok(checked > 0);
+  front.material.dispose();
+  layers.forEach(layer => layer.dispose());
+}
 
 const stack = createFoldedLayers(recipe({}));
 assert.equal(stack.length, 8);

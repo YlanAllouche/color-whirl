@@ -239,6 +239,13 @@ export function createSheets3DScene(
     mat.vertexColors = gradient;
     shadePleats(mat, config.sheets);
     mat.side = THREE.DoubleSide;
+    // Near edge-on, a single pixel can span more depth than the gap between
+    // folds. Bias those triangles away by one pixel's depth slope so MSAA
+    // samples from a concealed lip don't show through the front surface.
+    if (config.sheets.form === 'cascade' && !mat.transparent) {
+      mat.polygonOffset = true;
+      mat.polygonOffsetFactor = 1;
+    }
     if (mat.transparent) mat.depthWrite = false;
     return mat;
   });
