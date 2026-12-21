@@ -1,4 +1,4 @@
-import { FluidInkPreview } from './fluid-ink';
+import { Sampled2DPreview } from './sampled-2d';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 import { renderWallpaperToCanvas, shouldSupersampleSheets, supportsHybrid } from '@wallpaper-maker/core';
 
@@ -11,7 +11,7 @@ export type FallbackQuality = 'interactive' | 'final';
 export type RenderOnceOpts = { cameraOnly?: boolean };
 
 export type PreviewRefs = {
-  fluidInk?: FluidInkPreview;
+  sampled2D?: Sampled2DPreview;
   hybridPreview: HybridPreview | null;
   preview: PopsiclePreview | null;
   basic3dPreview: Basic3DPreview | null;
@@ -168,12 +168,21 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
   }
 
   try {
-    const next = effective.type === 'fluidink2d'
-      ? ctx.refs.fallbackCanvas ?? document.createElement('canvas')
-      : renderWallpaperToCanvas(effective, ctx.refs.fallbackCanvas ?? undefined);
-    if (config.type === 'fluidink2d') {
-      const ink = ctx.refs.fluidInk ??= new FluidInkPreview();
-      ink.render(config, next, quality === 'interactive', ctx.setRenderError);
+    let next: HTMLCanvasElement;
+    if (config.type === 'fluidink2d' || config.type === 'moire2d') {
+      next = ctx.refs.fallbackCanvas ?? document.createElement('canvas');
+      const preview = ctx.refs.sampled2D ??= new Sampled2DPreview();
+      // Filter Moiré for the physical display pixels. Resampling an already
+      // rendered fine grid in CSS can introduce unrelated interference.
+      const budget = quality === 'interactive' ? 320 * 180 : 3840 * 2160;
+      const scale = Math.min(1, cssWidth * window.devicePixelRatio / config.width,
+        Math.sqrt(budget / (config.width * config.height)));
+      preview.render(config, next, quality === 'interactive', {
+        width: Math.max(1, Math.round(config.width * scale)),
+        height: Math.max(1, Math.round(config.height * scale))
+      }, ctx.setRenderError);
+    } else {
+      next = renderWallpaperToCanvas(effective, ctx.refs.fallbackCanvas ?? undefined);
     }
     next.style.width = `${Math.max(1, Math.round(cssWidth))}px`;
     next.style.height = `${Math.max(1, Math.round(cssHeight))}px`;
@@ -192,7 +201,7 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
 type PopsicleConfig = Extract<WallpaperConfig, { type: 'popsicle' }>;
 
 export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQuality, opts?: RenderOnceOpts): void {
-  ctx.refs.fluidInk?.dispose();
+  ctx.refs.sampled2D?.dispose();
   const config = ctx.getConfig();
 
   if (ctx.getRenderMode() === 'hybrid' && supportsHybrid(config)) {
