@@ -1,3 +1,4 @@
+import { applyPearlescent } from './pearlescent.js';
 import { alignSatin, createSatin } from './satin.js';
 import * as THREE from 'three';
 import type { FacadeSideConfig, TextureParams, TextureType, GlassStyle, WallpaperConfig } from '../types.js';
@@ -10,6 +11,7 @@ import { applyHalftone, getToonGradientMap } from './halftone.js';
 import { clamp } from './utils.js';
 import { applyVoronoi } from './voronoi.js';
 
+export { updatePearlescent } from './pearlescent.js';
 export { updateSatin } from './satin.js';
 export { applyBubbles } from './bubbles.js';
 
@@ -99,6 +101,7 @@ export function createStickMeshMaterial(
 
   const side = face.clone();
   if (resolved.texture === 'satin') alignSatin(side);
+  if (resolved.texture === 'pearlescent') applyPearlescent(side, resolved.textureParams.pearlescent);
   if (grazing?.enabled && grazing.mode === 'mix') {
     applyGrazing(side, grazing);
   }
@@ -278,6 +281,13 @@ export function createStickMaterial(options: {
   }
 
   switch (texture) {
+    case 'pearlescent': {
+      const material = new THREE.MeshPhysicalMaterial({
+        ...basePhysical, roughness: 0.38, envMapIntensity: envIntensity
+      });
+      applyPearlescent(material, textureParams.pearlescent);
+      return withEmission(material);
+    }
     case 'satin':
       return withEmission(createSatin(basePhysical, envIntensity, textureParams.satin));
     case 'glossy':
