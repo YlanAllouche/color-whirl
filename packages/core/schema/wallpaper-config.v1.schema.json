@@ -4,6 +4,17 @@
   "title": "ColorWhirl WallpaperConfig v1 (loose)",
   "description": "Loose but guided schema for ColorWhirl recipes. Unknown fields are allowed for forward compatibility.",
   "type": "object",
+  "$defs": {
+    "moireGrid": {
+      "type": "object",
+      "properties": {
+        "pattern": { "enum": ["lines", "waves", "rings", "mesh"] },
+        "pitch": { "type": "number", "minimum": 2, "maximum": 120 },
+        "phase": { "type": "number", "minimum": 0, "maximum": 1 },
+        "angleDeg": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    }
+  },
   "required": ["type", "width", "height", "colors"],
   "properties": {
     "type": {
@@ -23,9 +34,18 @@
         "hexgrid2d",
         "ridges2d",
         "fluidink2d",
+        "moire2d",
         "svg2d",
         "svg3d"
       ]
+    },
+    "moire": {
+      "type": "object",
+      "properties": {
+        "a": { "$ref": "#/$defs/moireGrid" },
+        "b": { "$ref": "#/$defs/moireGrid" },
+        "detail": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
     },
     "fluidInk": {
       "type": "object",
