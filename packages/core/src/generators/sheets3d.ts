@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 
 import type { EnvironmentStyle, Sheets3DConfig } from '../types.js';
 import { createRng } from '../types.js';
@@ -66,8 +68,8 @@ function shadePleats(material: THREE.Material, sheets: Sheets3DConfig['sheets'])
     shader.vertexShader = `
       attribute float sheetGap;
       ${sheets.form === 'cascade' ? 'attribute float bounceLight; attribute float returnFold;' : ''}
-      varying float vBounce;
-      varying float vReturn;
+      centroid varying float vBounce;
+      centroid varying float vReturn;
       varying vec2 vSheet;
     ` + shader.vertexShader.replace(
       '#include <begin_vertex>',
@@ -81,21 +83,25 @@ function shadePleats(material: THREE.Material, sheets: Sheets3DConfig['sheets'])
       uniform float rimLight;
       uniform float sheetSheen;
       uniform vec3 sheenTint;
-      varying float vBounce;
-      varying float vReturn;
+      centroid varying float vBounce;
+      centroid varying float vReturn;
       uniform float occlusion;
     ` + shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
       float depthFromRim = vSheet.x;
       float gap = max(0.05, vSheet.y);
-      float sky = exp(-depthFromRim / (0.12 + 1.12 * gap));
+      float sky = exp(-max(0.0, depthFromRim) / (0.12 + 1.12 * gap));
       float grazing = pow(clamp(1.0 - abs(normal.z), 0.0, 1.0), 3.0);
-      float rimWidth = clamp(0.65 * fwidth(depthFromRim), 0.008, 0.032);
-      float lip = 1.0 - smoothstep(0.0, rimWidth * 1.65, depthFromRim);
+      // Use the screen-space gradient length so turning a corner doesn't
+      // change the line weight. Fade subpixel rims instead of dropping samples.
+      float pixel = length(vec2(dFdx(depthFromRim), dFdy(depthFromRim)));
+      float rimWidth = max(0.008, 0.9 * pixel);
+      float coverage = min(1.0, 0.032 / rimWidth);
+      float lip = coverage * (1.0 - smoothstep(0.0, rimWidth * 1.65, depthFromRim));
       // The rolled edge catches light again halfway down the front sheet.
       float hem = depthFromRim - 0.492 * ${SHEET_HEIGHT.toFixed(1)};
-      float hemLight = vReturn * (1.0 - smoothstep(0.0, 1.1 * rimWidth, abs(hem)));
+      float hemLight = vReturn * coverage * (1.0 - smoothstep(0.0, 1.1 * rimWidth, abs(hem)));
       lip += hemLight;
       float softbox = 0.7 + 0.3 * dot(normal, normalize(vec3(-0.6, 0.8, 0.4)));
       outgoingLight *= mix(1.0, 0.06 + 1.2 * sky, occlusion);
@@ -266,11 +272,48 @@ export function createSheets3DScene(
   return { scene, camera, renderer };
 }
 
+// Average each 2×2 block after tone mapping, without reading pixels back
+// to the CPU or replacing a WebGL canvas supplied by the CLI or editor.
+function resolveSheetFrame(renderer: THREE.WebGLRenderer, width: number, height: number): void {
+  const frame = new THREE.FramebufferTexture(width * 2, height * 2);
+  frame.minFilter = frame.magFilter = THREE.LinearFilter;
+  const copy = new THREE.ShaderMaterial({
+    ...CopyShader,
+    uniforms: { tDiffuse: { value: frame }, opacity: { value: 1 } }
+  });
+  const quad = new FullScreenQuad(copy);
+  try {
+    // @ts-expect-error Three r180 takes the texture first, unlike the installed r160 types.
+    renderer.copyFramebufferToTexture(frame);
+    renderer.setSize(width, height, false);
+    quad.render(renderer);
+  } finally {
+    quad.dispose();
+    copy.dispose();
+    frame.dispose();
+  }
+}
+
 export function renderSheets3DToCanvas(config: Sheets3DConfig, canvas?: HTMLCanvasElement): HTMLCanvasElement {
   const { scene, camera, renderer } = createSheets3DScene(config, { canvas, preserveDrawingBuffer: true, pixelRatio: 1 });
-  renderWithOptionalBloom({ renderer, scene, camera, width: config.width, height: config.height, bloom: config.bloom });
-  (scene.userData as any).__wmDisposeProceduralEnvironment?.();
-  delete (scene.userData as any).__wmDisposeProceduralEnvironment;
-  if (scene.background instanceof THREE.Texture) scene.background.dispose();
-  return renderer.domElement;
+  const { width, height, bloom } = config;
+  try {
+    // MSAA samples triangle coverage but shades the glint only once per pixel.
+    // Supersample within a 4K budget and fall back if the GPU clamps the buffer.
+    const limit = Math.min(4096, renderer.capabilities.maxTextureSize);
+    let scale = 1;
+    if (width * height <= 1920 * 1080 && 2 * Math.max(width, height) <= limit) {
+      renderer.setSize(width * 2, height * 2, false);
+      const gl = renderer.getContext();
+      if (gl.drawingBufferWidth === width * 2 && gl.drawingBufferHeight === height * 2) scale = 2;
+      else renderer.setSize(width, height, false);
+    }
+    renderWithOptionalBloom({ renderer, scene, camera, width: width * scale, height: height * scale, bloom });
+    if (scale === 2) resolveSheetFrame(renderer, width, height);
+    return renderer.domElement;
+  } finally {
+    scene.userData.__wmDisposeProceduralEnvironment?.();
+    if (scene.background instanceof THREE.Texture) scene.background.dispose();
+    renderer.dispose();
+  }
 }
