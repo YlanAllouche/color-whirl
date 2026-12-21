@@ -18,13 +18,20 @@ assert.equal(clamped.sheets.wrap, 1);
 assert.equal(clamped.sheets.twistDeg, 180);
 assert.equal(clamped.sheets.amplitude, recipe({}).sheets.amplitude);
 
+const rippled = recipe({ layers: 2, fluting: 1.2, fluteCount: 99, layerRise: -6 });
+assert.equal(rippled.sheets.fluting, 1);
+assert.equal(rippled.sheets.fluteCount, 28);
+assert.equal(rippled.sheets.layerRise, -3);
+assert.equal(recipe({}).sheets.fluting, 0);
+assert.equal(recipe({}).sheets.layerRise, 0);
+
 const stack = createFoldedLayers(recipe({}));
 assert.equal(stack.length, 8);
 const positions = stack[0].getAttribute('position');
 assert.deepEqual(positions.array, createFoldedLayers(recipe({}))[0].getAttribute('position').array);
 assert.notDeepEqual(positions.array, createFoldedLayers(recipe({}, 16))[0].getAttribute('position').array);
 
-for (const layer of stack) {
+for (const layer of [...stack, ...createFoldedLayers(rippled)]) {
   const uv = layer.getAttribute('uv');
   let end = 0;
   while (end < uv.count && uv.getX(end) < 1) end++;
