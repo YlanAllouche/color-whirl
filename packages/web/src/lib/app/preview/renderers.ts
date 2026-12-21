@@ -76,7 +76,7 @@ function renderBasic3DOnce(
 
   const config = ctx.getConfig();
   const aspect = config.width / config.height;
-  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasContainer, aspect, quality);
+  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality);
 
   let effective: WallpaperConfig = { ...config } as any;
 
@@ -118,7 +118,7 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
 
   const config = ctx.getConfig();
   const aspect = config.width / config.height;
-  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasContainer, aspect, quality);
+  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality);
   // Pixel coordinates determine 2D placement and density. Scale the displayed
   // canvas, not the recipe, so changing panels cannot rearrange a wallpaper.
   const fullSize = config.width * config.height <= 16_777_216 &&

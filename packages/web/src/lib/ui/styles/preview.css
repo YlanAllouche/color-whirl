@@ -101,53 +101,44 @@
   height: 20px;
 }
 
-.camera-overlay {
-  right: 14px;
-  bottom: 14px;
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(10, 10, 12, 0.78);
-  backdrop-filter: blur(10px);
+.canvas-info {
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font:12px var(--font-mono);
+  color:#b6b8c1;
+  min-height:34px;
 }
 
-.camera-overlay-row {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
+.camera-tools {
+  display:flex;
+  position:static;
+  align-items:center;
+  pointer-events:auto;
+  opacity:1;
+  transform:none;
+  gap:2px;
 }
 
-.camera-overlay-zoom {
-  justify-content: space-between;
+.camera-tools button {
+  display:grid;
+  place-items:center;
+  min-width:31px;
+  height:32px;
+  border:0;
+  border-radius:5px;
+  font:16px var(--font-ui);
+  color:#dadbe0;
+  background:#222328;
+  cursor:pointer;
 }
-
-.camera-btn {
-  min-width: 72px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.camera-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.camera-btn:active {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.camera-overlay-hint {
-  font-size: 0.72rem;
-  opacity: 0.78;
-  text-align: center;
-}
-
+.camera-tools button:last-child { font-size:12px; padding:0 10px; }
+.camera-tools button:hover { background:#393b42; }
 .perf-overlay {
   left: 14px;
   top: 14px;
@@ -327,4 +318,26 @@
   .preview-area {
     padding: 1rem;
   }
+}
+
+/* Keep the print boundary visible even when the art uses a solid backdrop. */
+.preview-area { padding: 14px 22px; min-width:0; background:#0d0e10; }
+.panel-center { min-width:0; }
+.canvas-container { border:0; border-radius:0; background:transparent; box-shadow:none; }
+.canvas-host { bottom:48px; }
+.canvas-container canvas { max-height:100%; border-radius:2px; }
+.fullscreen-toggle { top:8px; left:auto; right:8px; }
+.fullscreen-btn { width:34px; height:34px; border-radius:6px; }
+.settings-maximized .canvas-host { bottom:0; }
+.settings-maximized .canvas-info { display:none; }
+@media (max-width:750px) {
+  .preview-area { padding: 8px; }
+  .camera-tools button { min-width:29px; }
+  .canvas-info { font-size:10px; gap:2px; }
+  .canvas-host { bottom:38px; }
+  .fullscreen-toggle { top:3px; right:3px; }
+}
+@media (max-width:355px) {
+  .canvas-info span { display:none; }
+  .canvas-info { justify-content:center; }
 }

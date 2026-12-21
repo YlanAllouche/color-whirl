@@ -9,6 +9,7 @@
   import { createHistory } from '$lib/app/editor/history.svelte';
   import { normalizeWallpaperConfig, type WallpaperConfig } from '@wallpaper-maker/core';
 
+  import Essentials from '$lib/ui/sections/Essentials.svelte';
   import EditorShell from '$lib/ui/layout/EditorShell.svelte';
   import EditorLeftSection from '$lib/ui/sections/EditorLeftSection.svelte';
   import EditorCenterSection from '$lib/ui/sections/EditorCenterSection.svelte';
@@ -141,6 +142,10 @@
     settingsMaximized={state.settingsMaximized}
     settingsOverlayVisible={state.settingsOverlayVisible}
   >
+    <svelte:fragment slot="essentials">
+      <Essentials editor={pageState} {openGallery} />
+    </svelte:fragment>
+
     <svelte:fragment slot="left">
       <EditorLeftSection
         config={state.config}

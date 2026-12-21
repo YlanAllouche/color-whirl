@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEFAULT_CONFIG, type WallpaperConfig } from '@wallpaper-maker/core';
+  import { DEFAULT_CONFIG_BY_TYPE, SHEET_SWEEP_CAMERAS, type WallpaperConfig } from '@wallpaper-maker/core';
   import { onDestroy } from 'svelte';
   import type { PerfState } from '$lib/app/perf/metrics';
 
@@ -13,7 +13,6 @@
     cameraDragActive?: boolean;
     settingsMaximized?: boolean;
     settingsOverlayVisible?: boolean;
-    overlayVisible?: boolean;
     performance: PerfState;
     onCameraDragActiveChange?: (next: boolean) => void;
     onSettingsMaximizedChange?: (next: boolean) => void;
@@ -30,7 +29,6 @@
     cameraDragActive = false,
     settingsMaximized: settingsMaximizedProp = false,
     settingsOverlayVisible: settingsOverlayVisibleProp = false,
-    overlayVisible = false,
     performance,
     onCameraDragActiveChange,
     onSettingsMaximizedChange,
@@ -64,7 +62,6 @@
   const CAMERA_ZOOM_MAX = 80;
   const CAMERA_ELEVATION_MIN = -80;
   const CAMERA_ELEVATION_MAX = 80;
-  const OVERLAY_IDLE_MS = 800;
   const SETTINGS_OVERLAY_IDLE_MS = 300;
 
   let camDragPointerId = -1;
@@ -72,7 +69,6 @@
   let camDragStartY = 0;
   let camDragStartAzimuth = 0;
   let camDragStartElevation = 0;
-  let overlayTimer: number | null = null;
   let settingsOverlayTimer: number | null = null;
 
   function clamp(n: number, min: number, max: number): number {
@@ -82,14 +78,6 @@
   function wrapDeg360(deg: number): number {
     const d = deg % 360;
     return d < 0 ? d + 360 : d;
-  }
-
-  function bumpOverlay() {
-    overlayVisible = true;
-    if (overlayTimer) window.clearTimeout(overlayTimer);
-    overlayTimer = window.setTimeout(() => {
-      if (!cameraDragActive) overlayVisible = false;
-    }, OVERLAY_IDLE_MS);
   }
 
   function isPointerInSettingsArea(x: number, y: number): boolean {
@@ -121,14 +109,9 @@
   }
 
   function resetCamera() {
-    config.camera.distance = DEFAULT_CONFIG.camera.distance;
-    config.camera.azimuth = DEFAULT_CONFIG.camera.azimuth;
-    config.camera.elevation = DEFAULT_CONFIG.camera.elevation;
-    config.camera.zoom = DEFAULT_CONFIG.camera.zoom;
-    config.camera.panX = DEFAULT_CONFIG.camera.panX;
-    config.camera.panY = DEFAULT_CONFIG.camera.panY;
-    config.camera.near = DEFAULT_CONFIG.camera.near;
-    config.camera.far = DEFAULT_CONFIG.camera.far;
+    const preset = config.type === 'sheets3d' && config.sheets.form !== 'radial'
+      ? SHEET_SWEEP_CAMERAS[config.sheets.form] : {};
+    config.camera = { ...DEFAULT_CONFIG_BY_TYPE[config.type].camera, ...preset };
   }
 
   function isManualCameraMode(): boolean {
@@ -152,7 +135,6 @@
   }
 
   function handleCanvasPointerDown(e: PointerEvent) {
-    bumpOverlay();
     if (!is3DType) return;
     if (e.button !== 0) return;
     const target = e.target as HTMLElement | null;
@@ -181,7 +163,6 @@
   }
 
   function handleCanvasPointerMove(e: PointerEvent) {
-    bumpOverlay();
     if (!cameraDragActive) return;
     if (e.pointerId !== camDragPointerId) return;
 
@@ -211,7 +192,6 @@
   }
 
   function handleCanvasWheel(e: WheelEvent) {
-    bumpOverlay();
     if (!is3DType) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest?.('.preview-overlay') || target?.closest?.('[data-settings-overlay]') || target?.closest?.('.fullscreen-toggle')) return;
@@ -239,7 +219,6 @@
   $effect(() => {
     if (!settingsMaximized) return;
     const handleMove = (event: PointerEvent) => {
-      bumpOverlay();
       if (cameraDragActive) return;
       updateSettingsOverlayFromPointer(event.clientX, event.clientY);
     };
@@ -256,13 +235,7 @@
     }
   });
 
-  $effect(() => {
-    if (!cameraDragActive) return;
-    overlayVisible = true;
-  });
-
   onDestroy(() => {
-    if (overlayTimer) window.clearTimeout(overlayTimer);
     if (settingsOverlayTimer) window.clearTimeout(settingsOverlayTimer);
   });
 </script>
@@ -273,7 +246,6 @@
     class="canvas-container"
     role="application"
     aria-label="Preview canvas"
-    style={`background: ${config.backgroundColor}`}
     onpointerdown={handleCanvasPointerDown}
     onpointermove={handleCanvasPointerMove}
     onpointerup={handleCanvasPointerUp}
@@ -289,7 +261,7 @@
         onclick={() => {
           setSettingsMaximized(!settingsMaximized);
         }}
-        title={settingsMaximized ? 'Minimize settings' : 'Maximize settings'}
+        title={settingsMaximized ? 'Show controls' : 'Expand preview'}
         aria-pressed={settingsMaximized}
       >
         {#if settingsMaximized}
@@ -330,30 +302,20 @@
       </button>
     </div>
 
-    {#if is3DType}
-      <div
-        class="preview-overlay camera-overlay"
-        class:visible={overlayVisible || cameraDragActive}
-        aria-hidden={!(overlayVisible || cameraDragActive)}
-      >
-        <div class="camera-overlay-row">
-          <button type="button" class="camera-btn" onclick={(e) => nudgeCamera('elevation', +1, e)} title="Tilt up (Shift = 10x)">Up</button>
+    <div class="canvas-info">
+      <span>{config.width} × {config.height}</span>
+      {#if is3DType}
+        <div class="preview-overlay camera-tools" aria-label="Camera controls" role="group">
+          <button type="button" onclick={(e) => nudgeCamera('azimuth', -1, e)} title="Rotate left">←</button>
+          <button type="button" onclick={(e) => nudgeCamera('elevation', 1, e)} title="Tilt up">↑</button>
+          <button type="button" onclick={(e) => nudgeCamera('elevation', -1, e)} title="Tilt down">↓</button>
+          <button type="button" onclick={(e) => nudgeCamera('azimuth', 1, e)} title="Rotate right">→</button>
+          <button type="button" onclick={(e) => nudgeCamera('distance', 0.2, e)} title="Zoom out">−</button>
+          <button type="button" onclick={(e) => nudgeCamera('distance', -0.2, e)} title="Zoom in">+</button>
+          <button type="button" onclick={resetCamera} title="Reset camera">Reset</button>
         </div>
-        <div class="camera-overlay-row">
-          <button type="button" class="camera-btn" onclick={(e) => nudgeCamera('azimuth', -1, e)} title="Rotate left (Shift = 10x)">Left</button>
-          <button type="button" class="camera-btn" onclick={() => resetCamera()} title="Reset camera">Reset</button>
-          <button type="button" class="camera-btn" onclick={(e) => nudgeCamera('azimuth', +1, e)} title="Rotate right (Shift = 10x)">Right</button>
-        </div>
-        <div class="camera-overlay-row">
-          <button type="button" class="camera-btn" onclick={(e) => nudgeCamera('elevation', -1, e)} title="Tilt down (Shift = 10x)">Down</button>
-        </div>
-        <div class="camera-overlay-row camera-overlay-zoom">
-          <button type="button" class="camera-btn" onclick={(e) => nudgeCamera('distance', -0.2, e)} title="Zoom in (Shift = 10x)">+</button>
-          <button type="button" class="camera-btn" onclick={(e) => nudgeCamera('distance', +0.2, e)} title="Zoom out (Shift = 10x)">-</button>
-        </div>
-        <div class="camera-overlay-hint">Drag to orbit, wheel to zoom</div>
-      </div>
-    {/if}
+      {/if}
+    </div>
 
     {#if performance.hudVisible}
       <div

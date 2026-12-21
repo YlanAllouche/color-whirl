@@ -368,7 +368,6 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     markNextUrlWriteAsPush();
     state.config = normalizeWallpaperConfig(recipe);
     state.renderMode = 'raster';
-    if (state.exportFormat === 'svg' && !recipe.type.endsWith('2d')) state.exportFormat = 'png';
     state.inspectorSearch = '';
     schedulePreviewRender();
   }
@@ -585,7 +584,11 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     next.bloom = { ...current.bloom };
     next.collisions = { ...current.collisions, carve: { ...current.collisions.carve } };
     next.lighting = { ...current.lighting, position: { ...current.lighting.position } };
-    next.camera = { ...current.camera };
+    // A 2D recipe carries unused generic camera values. Use the incoming
+    // generator's camera when those values would override its opening view.
+    if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && current.type !== 'sheets3d') {
+      next.camera = { ...current.camera };
+    }
     next.environment = { ...current.environment };
     next.shadows = { ...current.shadows };
     next.rendering = { ...current.rendering };
@@ -1037,6 +1040,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   });
 
   $effect(() => {
+    if (state.config.type === 'sheets3d' && state.exportFormat === 'svg') state.exportFormat = 'png';
     const supportsPath =
       state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
