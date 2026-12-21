@@ -208,6 +208,9 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.sheets?.tiltDeg;
     void c.sheets?.asymmetry;
     void c.sheets?.wrap;
+    void c.sheets?.occlusion;
+    void c.sheets?.rimLight;
+    void c.sheets?.halo;
     void c.sheets?.paletteMode;
     void c.sheets?.colorWeights?.join(',');
     void c.sheets?.opacity;

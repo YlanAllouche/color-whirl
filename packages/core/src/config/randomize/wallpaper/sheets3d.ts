@@ -35,6 +35,9 @@ export function createSheets3dConfig(context: RandomConfigContext): WallpaperCon
       tiltDeg: tri(-28, 0, 28),
       asymmetry: tri(0.2, 0.6, 1),
       wrap,
+      occlusion: tri(0.2, 0.74, 1),
+      rimLight: tri(0.12, 0.65, 1),
+      halo: tri(0, 0.3, 0.8),
       paletteMode: rng() < 0.62 ? 'weighted' : 'cycle',
       colorWeights: [0.34, 0.28, 0.18, 0.12, 0.08],
       opacity: 1

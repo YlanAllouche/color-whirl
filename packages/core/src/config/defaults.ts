@@ -236,6 +236,9 @@ export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
     tiltDeg: -2,
     asymmetry: 0.82,
     wrap: 1,
+    occlusion: 0.86,
+    rimLight: 0.72,
+    halo: 0.6,
     paletteMode: 'cycle',
     colorWeights: [1],
     opacity: 1

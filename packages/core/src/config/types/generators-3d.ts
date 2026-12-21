@@ -115,6 +115,9 @@ export interface Sheets3DConfig extends BaseWallpaperConfig {
     asymmetry: number;
     /** Fraction of a complete turn around the axis. */
     wrap: number;
+    occlusion: number;
+    rimLight: number;
+    halo: number;
     paletteMode: PaletteAssignMode;
     colorWeights: number[];
     /** 0..1 */

@@ -24,11 +24,14 @@
     { key: 'tiltDeg', label: 'Tilt', min: -90, max: 90, step: 1 },
     { key: 'asymmetry', label: 'Asymmetry', min: 0, max: 1, step: 0.01 },
     { key: 'wrap', label: 'Wrap', min: 0.1, max: 1, step: 0.01 },
+    { key: 'occlusion', label: 'Fold shadows', min: 0, max: 1, step: 0.01 },
+    { key: 'rimLight', label: 'Rim light', min: 0, max: 1, step: 0.01 },
+    { key: 'halo', label: 'Background glow', min: 0, max: 1, step: 0.01 },
     { key: 'opacity', label: 'Opacity', min: 0, max: 1, step: 0.01 }
   ] as const;
 </script>
 
-<CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity">
+<CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow">
   {#each controls as { key, label, min, max, step }}
     {@const path = 'sheets.' + key}
     <label class="control-row slider">

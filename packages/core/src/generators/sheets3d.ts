@@ -6,7 +6,7 @@ import { chainOnBeforeCompile } from '../materials/utils.js';
 import { createSurfaceMaterial } from '../materials.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
-import { createFoldedLayers } from './sheets-geometry.js';
+import { createFoldedLayers, SHEET_HEIGHT } from './sheets-geometry.js';
 import { clamp, createProceduralEnvironment } from './triangles3d/utils.js';
 
 function clamp01(n: number): number {
@@ -33,28 +33,62 @@ function pickPaletteIndex(mode: 'cycle' | 'weighted', i: number, rng: () => numb
 
 // Approximate soft occlusion inside the pleats and light scattering at
 // the thin upper rim. The derivative keeps the glint legible at preview size.
-function shadePleats(material: THREE.Material, spacing: number): void {
+function shadePleats(material: THREE.Material, sheets: Sheets3DConfig['sheets']): void {
   chainOnBeforeCompile(material, (shader) => {
-    shader.uniforms.sheetGap = { value: spacing };
-    shader.vertexShader = 'varying float sheetDepth;\n' + shader.vertexShader.replace(
+    shader.uniforms.rimLight = { value: sheets.rimLight };
+    shader.uniforms.occlusion = { value: sheets.layers > 1 ? sheets.occlusion : 0 };
+    shader.vertexShader = `
+      attribute float sheetGap;
+      varying vec2 vSheet;
+    ` + shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-       sheetDepth = 7.5 * (1.0 - uv.y);`
+       vSheet = vec2(${SHEET_HEIGHT.toFixed(1)} * (1.0 - uv.y), sheetGap);`
     );
-    shader.fragmentShader = 'varying float sheetDepth;\nuniform float sheetGap;\n' + shader.fragmentShader.replace(
+    shader.fragmentShader = `
+      varying vec2 vSheet;
+      uniform float rimLight;
+      uniform float occlusion;
+    ` + shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
-      float sky = exp(-sheetDepth / (1.35 * sheetGap));
-      float grazing = pow(1.0 - abs(normal.z), 3.0);
-      float rimWidth = clamp(0.7 * fwidth(sheetDepth), 0.008, 0.036);
-      float lip = 1.0 - smoothstep(0.0, rimWidth * 1.65, sheetDepth);
-      outgoingLight *= 0.18 + 1.1 * sky;
-      outgoingLight += diffuseColor.rgb * (0.024 + 0.50 * sky);
-      outgoingLight += sqrt(diffuseColor.rgb) * (0.35 * sky * sky + 0.13 * grazing);
-      outgoingLight += vec3(0.38) * lip;
+      float depthFromRim = vSheet.x;
+      float gap = max(0.05, vSheet.y);
+      float sky = exp(-depthFromRim / (0.12 + 1.12 * gap));
+      float grazing = pow(clamp(1.0 - abs(normal.z), 0.0, 1.0), 3.0);
+      float rimWidth = clamp(0.65 * fwidth(depthFromRim), 0.008, 0.032);
+      float lip = 1.0 - smoothstep(0.0, rimWidth * 1.65, depthFromRim);
+      float softbox = 0.7 + 0.3 * dot(normal, normalize(vec3(-0.6, 0.8, 0.4)));
+      outgoingLight *= mix(1.0, 0.06 + 1.2 * sky, occlusion);
+      outgoingLight += diffuseColor.rgb * (0.03 + 0.54 * sky) * occlusion;
+      outgoingLight += rimLight * softbox * (
+        sqrt(diffuseColor.rgb) * (0.75 * sky * sky + 0.22 * grazing)
+        + vec3(0.8) * lip
+      );
       #include <opaque_fragment>`
     );
   }, 'sheets-v1');
+}
+
+// Use a screen-space gradient so camera motion doesn't move the background.
+function createBackdrop(config: Sheets3DConfig): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  const aspect = config.width / config.height;
+  canvas.width = 768;
+  canvas.height = Math.max(1, Math.min(1536, Math.round(canvas.width / aspect)));
+  const ctx = canvas.getContext('2d')!;
+  const x = canvas.width / 2;
+  const y = canvas.height * 0.57;
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, 0.78 * canvas.height);
+  const base = new THREE.Color(config.backgroundColor);
+  const glow = base.clone().multiplyScalar(1 + config.sheets.halo);
+  gradient.addColorStop(0, glow.getStyle());
+  gradient.addColorStop(1, base.getStyle());
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 export function createSheets3DScene(
@@ -67,7 +101,7 @@ export function createSheets3DScene(
   }
 ): { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer } {
   const scene = new THREE.Scene();
-  scene.background = null;
+  if (config.sheets.halo > 0) scene.background = createBackdrop(config);
 
   const aspect = config.width / config.height;
   const frustumSize = 10;
@@ -149,7 +183,7 @@ export function createSheets3DScene(
 
   const paletteMaterials = Array.from({ length: nColors }, (_, pi) => {
     const mat = createSurfaceMaterial(config, pi, colors[pi], envIntensity, opacity) as THREE.Material;
-    shadePleats(mat, config.sheets.spacing);
+    shadePleats(mat, config.sheets);
     mat.side = THREE.DoubleSide;
     if (mat.transparent) mat.depthWrite = false;
     return mat;
@@ -188,5 +222,6 @@ export function renderSheets3DToCanvas(config: Sheets3DConfig, canvas?: HTMLCanv
   renderWithOptionalBloom({ renderer, scene, camera, width: config.width, height: config.height, bloom: config.bloom });
   (scene.userData as any).__wmDisposeProceduralEnvironment?.();
   delete (scene.userData as any).__wmDisposeProceduralEnvironment;
+  if (scene.background instanceof THREE.Texture) scene.background.dispose();
   return renderer.domElement;
 }

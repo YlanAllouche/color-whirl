@@ -591,7 +591,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     sheets.twistDeg = bounded('twistDeg', -180, 180);
     sheets.tiltDeg = bounded('tiltDeg', -90, 90);
     sheets.wrap = bounded('wrap', 0.1, 1);
-    for (const key of ['amplitude', 'pinch', 'curlStrength', 'asymmetry', 'opacity'] as const) {
+    for (const key of ['amplitude', 'pinch', 'curlStrength', 'asymmetry', 'occlusion', 'rimLight', 'halo', 'opacity'] as const) {
       sheets[key] = bounded(key);
     }
     sheets.paletteMode = sheets.paletteMode === 'weighted' ? 'weighted' : 'cycle';

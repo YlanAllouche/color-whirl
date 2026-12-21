@@ -45,6 +45,7 @@ function disposeMaterial(mat: any): void {
 }
 
 function disposeSceneDeep(scene: THREE.Scene): void {
+  if (scene.background instanceof THREE.Texture) scene.background.dispose();
   scene.traverse((obj: THREE.Object3D) => {
     const anyObj = obj as any;
     if (anyObj.geometry && typeof anyObj.geometry.dispose === 'function') {
