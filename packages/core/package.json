@@ -13,6 +13,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
+    "verify:sheets": "pnpm build && node dist/sheets3d.verify.js",
     "verify:svg-tones": "pnpm build && node dist/svg-tone-extraction.verify.js"
   },
   "dependencies": {
