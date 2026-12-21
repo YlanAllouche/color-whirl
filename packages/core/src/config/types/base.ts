@@ -426,6 +426,7 @@ export type WallpaperType =
   | 'hexgrid2d'
   | 'ridges2d'
   | 'fluidink2d'
+  | 'moire2d'
   | 'svg2d'
   | 'svg3d';
 

@@ -256,6 +256,15 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.bands?.paletteMode;
     void c.bands?.colorWeights?.join(',');
   }
+  if (config.type === 'moire2d') {
+    void config.moire.detail;
+    for (const grid of [config.moire.a, config.moire.b]) {
+      void grid.pattern;
+      void grid.pitch;
+      void grid.angleDeg;
+      void grid.phase;
+    }
+  }
   if (c.type === 'fluidink2d') {
     void c.fluidInk.swirl;
     void c.fluidInk.mixing;

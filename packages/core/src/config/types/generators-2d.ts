@@ -347,3 +347,17 @@ export interface FluidInk2DConfig extends BaseWallpaperConfig {
     scale: number;
   };
 }
+
+export interface MoireGrid {
+  pattern: 'lines' | 'waves' | 'rings' | 'mesh';
+  /** Distance between lines in a frame whose short side is 1080. */
+  pitch: number;
+  /** Offset in cycles. */
+  phase: number;
+  angleDeg: number;
+}
+
+export interface Moire2DConfig extends BaseWallpaperConfig {
+  type: 'moire2d';
+  moire: { a: MoireGrid; b: MoireGrid; detail: number };
+}

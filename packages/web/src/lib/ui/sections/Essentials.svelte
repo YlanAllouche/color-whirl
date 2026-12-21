@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { grids, patterns } from '../inspector/generator/moire';
   import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import { supportsSvgExport } from '$lib/app/config/config';
   import LightingControls from './LightingControls.svelte';
@@ -93,6 +94,17 @@
       <label class="check order" title="Keep back sheets from cutting through the front folds. Turn off to let sheets interweave.">
         <input type="checkbox" bind:checked={config.sheets.keepLayerOrder} /> Keep layer order
       </label>
+    {/if}
+    {#if config.type === 'moire2d'}
+      <div class="line">
+        {#each grids as id}
+          <label>Grid {id.toUpperCase()}
+            <select aria-label={'Pattern ' + id.toUpperCase()} bind:value={config.moire[id].pattern}>
+              {#each patterns as option}<option value={option.value}>{option.label}</option>{/each}
+            </select>
+          </label>
+        {/each}
+      </div>
     {/if}
     {#each controls(config) as control (control.label)}
       <label class="slider">

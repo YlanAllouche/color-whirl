@@ -1,3 +1,4 @@
+import { gridControls, grids } from '../inspector/generator/moire';
 import { paperControls } from '../inspector/generator/paperControls';
 import { fluidInkControls } from '../inspector/generator/fluidInk';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
@@ -87,6 +88,11 @@ export function controls(c: WallpaperConfig) {
       ...(c.hexgrid.grouping.mode === 'none' ? [] : [range(c.hexgrid.grouping,'strength','Grouping',0,1,.01)]),
       ...(c.hexgrid.effect.kind === 'none' ? [] : [range(c.hexgrid.effect,'amount','Surface effect',0,1,.01)]),
       range(c.hexgrid,'fillOpacity','Opacity',0,1,.01)
+    ];
+    case 'moire2d': return [
+      ...grids.flatMap(id => gridControls.map(({ key, label, min, max, step }) =>
+        range(c.moire[id], key, label + ' ' + id.toUpperCase(), min, max, step))),
+      range(c.moire, 'detail', 'Grid detail', 0, 1, 0.01)
     ];
     case 'fluidink2d': return fluidInkControls.map(({ key, label, min, max, step }) =>
       range(c.fluidInk, key, label, min, max, step));

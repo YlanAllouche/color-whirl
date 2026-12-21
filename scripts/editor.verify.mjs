@@ -141,7 +141,35 @@ try {
       await page.click('[title="Reset camera"]');
       assert.deepEqual((await current()).camera, DEFAULT_CONFIG_BY_TYPE.papercut3d.camera);
     }
-    if (type.endsWith('2d')) {
+    if (type === 'moire2d') {
+      const settled = () => page.waitForFunction(() => {
+        const canvas = document.querySelector('.canvas-host canvas');
+        return canvas?.clientWidth && canvas.width === Math.min(1920, Math.round(canvas.clientWidth * devicePixelRatio));
+      });
+      await settled();
+      assert.equal(await page.$('select[aria-label="Export format"] option[value="svg"]'), null);
+      const before = await page.$eval('.canvas-host canvas', canvas => canvas.toDataURL());
+      await range('Pitch B', 2);
+      const dense = await current();
+      assert.equal(dense.moire.b.pitch, 2);
+      assert.deepEqual(dense.moire.a, recipe.moire.a);
+      await settled();
+      assert.ok(await page.$eval('.canvas-host canvas', canvas => canvas.toDataURL()) !== before);
+      await page.click('.switch');
+      const panel = '[data-panel-id="moire2d"]';
+      await page.waitForSelector(panel + ' .setting-title');
+      const lockPitch = () => page.$eval(panel + ' [aria-label="Pitch B"]', input => input.previousElementSibling.click());
+      await lockPitch();
+      await page.click(panel + ' .panel-randomize');
+      const changed = await current();
+      assert.equal(changed.moire.b.pitch, 2);
+      assert.deepEqual(changed.colors, dense.colors);
+      assert.notDeepEqual(changed.moire.a, dense.moire.a);
+      await lockPitch();
+      await page.click('.switch');
+      await page.click('[aria-label=Undo]');
+      assert.deepEqual(await current(), dense);
+    } else if (type.endsWith('2d')) {
       await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
     }
     assert.equal(await page.$('.quick-side [role=alert]'),null);
