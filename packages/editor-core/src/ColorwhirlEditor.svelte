@@ -3,7 +3,7 @@
   import '@fontsource/geist-mono/latin.css';
   import '$lib/ui/styles/app.css';
 
-  import { createEventDispatcher, setContext } from 'svelte';
+  import { createEventDispatcher, setContext, untrack } from 'svelte';
   import Gallery from '$lib/gallery/Gallery.svelte';
   import { galleryKey, type OpenGallery } from '$lib/gallery/catalog';
   import { createHistory } from '$lib/app/editor/history.svelte';
@@ -47,10 +47,8 @@
     initialMeta = {}
   }: Props = $props();
 
-  const pageState = createPageState({
-    mode,
-    initialRecipe: recipe
-  });
+  const initial = untrack(() => ({ mode, initialRecipe: recipe }));
+  const pageState = createPageState(initial);
   const { state, derived, colorPresetGroups, resolutionPresets, actions } = pageState;
 
   let gallery: Gallery;
@@ -134,19 +132,16 @@
     {openGallery}
     saveRecipe={actions.saveRecipe}
     exporting={state.isExporting}
-    quickRandomize={readonly ? undefined : actions.generateRandomGeneratedColors}
     quickExport={actions.handleExport}
-    lookColumns={state.lookColumns}
-    toggleLookColumns={readonly ? undefined : actions.toggleLookColumns}
     bind:searchQuery={state.inspectorSearch}
     settingsMaximized={state.settingsMaximized}
     settingsOverlayVisible={state.settingsOverlayVisible}
   >
-    <svelte:fragment slot="essentials">
+    {#snippet essentials()}
       <Essentials editor={pageState} {openGallery} />
-    </svelte:fragment>
+    {/snippet}
 
-    <svelte:fragment slot="left">
+    {#snippet left()}
       <EditorLeftSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -175,9 +170,9 @@
         togglePerformanceHud={actions.togglePerformanceHud}
         runBenchmarkIterations={actions.runBenchmarkIterations}
       />
-    </svelte:fragment>
+    {/snippet}
 
-    <svelte:fragment slot="center">
+    {#snippet center()}
       <EditorCenterSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -199,9 +194,9 @@
         }}
         performance={state.performance}
       />
-    </svelte:fragment>
+    {/snippet}
 
-    <svelte:fragment slot="right">
+    {#snippet right()}
       <EditorRightSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -236,7 +231,7 @@
         bind:selectedColorPresetId={state.selectedColorPresetId}
         bind:collisionDragActive={state.collisionDragActive}
       />
-    </svelte:fragment>
+    {/snippet}
   </EditorShell>
 </div>
 

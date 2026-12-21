@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getContext, onMount } from 'svelte';
+  import { getContext, onMount, untrack } from 'svelte';
   import LucideIcon from '$lib/ui/icons/LucideIcon.svelte';
   import { readLocalStorageBool, writeLocalStorageBool } from '$lib/ui/prefs/storage';
 
@@ -9,6 +9,7 @@
   };
 
   type Props = {
+    children: import('svelte').Snippet;
     id: string;
     title: string;
     icon?: string;
@@ -16,12 +17,12 @@
     searchKeys?: string;
   };
 
-  let { id, title, icon, defaultOpen = true, searchKeys }: Props = $props();
+  let { children, id, title, icon, defaultOpen = true, searchKeys }: Props = $props();
 
   const randomizeCtx = getContext<PanelRandomizeContext | undefined>('wm.panelRandomize');
 
   const storageKey = $derived(`ui.panel.${id}.open`);
-  let open = $state(defaultOpen);
+  let open = $state(untrack(() => defaultOpen));
   let searchForcedOpen = $state(false);
   let effectiveOpen = $derived(open || searchForcedOpen);
   let showRandomizeButton = $derived(!!randomizeCtx?.canRandomizeWidget(id));
@@ -102,7 +103,7 @@
   {#if effectiveOpen}
     <div class="panel-body">
       <div class="panel-body-inner">
-        <slot />
+        {@render children()}
       </div>
     </div>
   {/if}

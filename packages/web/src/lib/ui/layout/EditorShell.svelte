@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import type { createHistory } from '$lib/app/editor/history.svelte';
   import type { OpenGallery } from '$lib/gallery/catalog';
   import LucideIcon from '$lib/ui/icons/LucideIcon.svelte';
@@ -7,27 +7,26 @@
   import { installSearchShortcuts } from '$lib/ui/search/shortcuts';
 
   type Props = {
+    essentials: Snippet;
+    left: Snippet;
+    center: Snippet;
+    right: Snippet;
     appTitle?: string;
     history: ReturnType<typeof createHistory>;
     openGallery: OpenGallery;
     saveRecipe: () => void;
     exporting: boolean;
-    quickRandomize?: () => void;
     quickExport?: () => void;
-    lookColumns?: 1 | 2;
-    toggleLookColumns?: () => void;
     searchQuery?: string;
     settingsMaximized?: boolean;
     settingsOverlayVisible?: boolean;
   };
 
   let {
+    left, center, right, essentials,
     appTitle = 'ColorWhirl',
     history, openGallery, saveRecipe, exporting,
-    quickRandomize,
     quickExport,
-    lookColumns,
-    toggleLookColumns,
     searchQuery = $bindable(''),
     settingsMaximized = false,
     settingsOverlayVisible = false
@@ -207,32 +206,32 @@
         />
       </label>
       <button type="button" class="tool switch" onclick={() => changeView(!simple)}>{simple ? 'All controls' : 'Essentials'}</button>
-      <button class="tool save"  type="button" onclick={saveRecipe}>Save JSON</button>
+      <button class="tool save" type="button" onclick={saveRecipe}>Save JSON</button>
       <button class="tool export" type="button" disabled={exporting} onclick={quickExport}>{exporting ? 'Exporting…' : 'Export'}</button>
     </div>
   </header>
 
   <div class="desktop-grid">
     {#if !simple}
-    <div class="panel-left" data-settings-overlay>
-      <slot name="left" />
-    </div>
+      <div class="panel-left" data-settings-overlay>
+        {@render left()}
+      </div>
 
-    <div class="panel-handle" data-handle="left" onpointerdown={(e) => startResize('left', e)} aria-hidden="true"></div>
+      <div class="panel-handle" data-handle="left" onpointerdown={(e) => startResize('left', e)} aria-hidden="true"></div>
 
     {/if}
     <main class="panel-center">
-      <slot name="center" />
+      {@render center()}
     </main>
 
     {#if simple}
-      <div class="quick-side" data-settings-overlay><slot name="essentials" /></div>
+      <div class="quick-side" data-settings-overlay>{@render essentials()}</div>
     {:else}
-    <div class="panel-handle" data-handle="right"  onpointerdown={(e) => startResize('right', e)} aria-hidden="true"></div>
+      <div class="panel-handle" data-handle="right" onpointerdown={(e) => startResize('right', e)} aria-hidden="true"></div>
 
-    <div class="panel-right" data-settings-overlay>
-      <slot name="right" />
-    </div>
+      <div class="panel-right" data-settings-overlay>
+        {@render right()}
+      </div>
     {/if}
   </div>
 
@@ -256,9 +255,9 @@
 
     <div class="mobile-drawer-body">
       {#if mobileTab === 'global'}
-        <slot name="left" />
+        {@render left()}
       {:else}
-        <slot name="right" />
+        {@render right()}
       {/if}
     </div>
   </div>
