@@ -22,6 +22,7 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "verify:flowlines": "pnpm build && node dist/flowlines2d.verify.js",
+    "verify:hybrid": "pnpm build && node dist/hybrid-light.verify.js",
     "verify:sheets": "pnpm build && node dist/sheets3d.verify.js",
     "verify:svg-tones": "pnpm build && node dist/svg-tone-extraction.verify.js"
   },
