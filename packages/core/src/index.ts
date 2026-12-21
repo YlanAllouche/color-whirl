@@ -29,3 +29,4 @@ export * from './config/prune.js';
 export * from './config/studio.js';
 export { addStudioLights, updateStudioLights } from './generators/studio.js';
 export * from './generators/papercut3d/index.js';
+export * from './config/softbox.js';
