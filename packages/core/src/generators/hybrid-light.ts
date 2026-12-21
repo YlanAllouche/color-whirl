@@ -1,3 +1,4 @@
+import { updateSoftbox } from './softbox.js';
 import * as THREE from 'three';
 import type { WallpaperConfig } from '../types.js';
 import { chainOnBeforeCompile } from '../materials/utils.js';
@@ -204,6 +205,7 @@ export function createHybridView(
   return {
     canvas: renderer.domElement,
     input: () => createHybridInput(config, scene, camera),
+    updateSoftbox: (lighting: HybridConfig['lighting']) => updateSoftbox(scene, lighting),
     draw(width: number, height: number, frame?: HybridFrame) {
       if (frame) {
         if (maps) maps.update(frame);

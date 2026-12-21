@@ -1,3 +1,4 @@
+import { updateSoftbox } from './softbox.js';
 import { AmbientLight, DirectionalLight, type Scene } from 'three';
 import type { LightingConfig, ShadowConfig } from '../types.js';
 import { studioSettings } from '../config/studio.js';
@@ -34,6 +35,7 @@ export function addStudioLights(scene: Scene, lighting: LightingConfig, rig: Rig
   // Paper Cut's original rig has no fill. White is its neutral setting.
   if (rig !== 'papercut' || fill.color.getHex() !== 0xffffff) scene.add(fill);
   if (rim.visible) scene.add(rim);
+  updateSoftbox(scene, lighting);
   return key;
 }
 
