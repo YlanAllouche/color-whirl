@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SheetLightingControls from './SheetLightingControls.svelte';
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
@@ -27,14 +28,15 @@
   ];
 
   const pathTraceDisabled = $derived(
-    config.type !== 'popsicle' &&
+    config.type !== 'sheets3d' &&
+      config.type !== 'popsicle' &&
       config.type !== 'spheres3d' &&
       config.type !== 'triangles3d' &&
       config.type !== 'svg3d'
   );
 </script>
 
-<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom">
+<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom path traced lighting thickness roughness translucency samples">
 
   {#if is3DType}
     <label class="control-row slider">
@@ -74,7 +76,7 @@
       <span class="setting-title">Mode</span>
       <Dropdown
         bind:value={renderMode}
-        title="Raster is instant; Path traced refines progressively"
+        title="Path traced lighting refines progressively"
         ariaLabel="Render mode"
         options={[
           { value: 'raster', label: 'Raster' },
@@ -84,6 +86,9 @@
     </label>
   {/if}
 
+  {#if config.type === 'sheets3d' && renderMode === 'path'}
+    <SheetLightingControls sheets={config.sheets} />
+  {/if}
   {#if supportsBloom}
     <details class="control-details">
       <summary class="control-details-summary">Bloom</summary>

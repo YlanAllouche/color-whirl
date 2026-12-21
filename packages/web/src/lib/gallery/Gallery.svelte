@@ -6,7 +6,7 @@
 
   let { apply, loadFile }: {
     apply: (recipe: WallpaperConfig, mode: ApplyMode) => void;
-    loadFile: (recipe: WallpaperConfig) => void;
+    loadFile: (recipe: WallpaperConfig, traced?: boolean) => void;
   } = $props();
 
   let dialog: HTMLDialogElement;
@@ -49,9 +49,10 @@
     file.value = '';
     try {
       if (chosen.size > 5 * 1024 * 1024) throw Error('Choose a JSON recipe smaller than 5 MB.');
-      const recipe = readRecipe(JSON.parse(await chosen.text()));
+      const raw = JSON.parse(await chosen.text());
+      const recipe = readRecipe(raw);
       if (!dialog.open) return;
-      loadFile(recipe);
+      loadFile(recipe, raw.v === 1 && raw.m === 'path');
       dialog.close();
     } catch (e) {
       error = e instanceof SyntaxError ? 'Invalid JSON. Choose a saved recipe.' : String((e as Error).message);

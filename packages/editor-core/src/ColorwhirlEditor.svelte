@@ -173,6 +173,17 @@
     {/snippet}
 
     {#snippet center()}
+      {#if state.exportProgress}
+        <div class="light-progress" role="status">
+          {state.exportProgress}
+          <button type="button" onclick={actions.cancelExport}>Cancel export</button>
+        </div>
+      {:else if state.config.type === 'sheets3d' && state.renderMode === 'path' && state.sheetSamples < state.config.sheets.traceSamples && !state.renderError}
+        <div class="light-progress" role="status">
+          <progress value={state.sheetSamples} max={state.config.sheets.traceSamples} aria-label="Light samples"></progress>
+          Tracing light {state.sheetSamples} / {state.config.sheets.traceSamples}
+        </div>
+      {/if}
       <EditorCenterSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -236,6 +247,15 @@
 </div>
 
 <style>
+  .light-progress {
+    position:absolute; z-index:5; top:22px; left:28px; display:flex; align-items:center;
+    gap:10px; background:#18191eee; border:1px solid var(--stroke1); border-radius:7px;
+    padding:9px 12px; color:var(--text0); font:12px var(--font-ui); font-variant-numeric:tabular-nums;
+  }
+  .light-progress progress { width:55px; height:5px; accent-color:var(--accent); }
+  .light-progress button { color:inherit; cursor:pointer; background:none; border:0; text-decoration:underline; }
+  @media(max-width:750px) { .light-progress { top:10px; left:12px; } }
+
   .editor-core-root {
     width: 100%;
     height: 100%;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SheetLightingControls from './SheetLightingControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
   import { DEFAULT_SHEETS3D_CONFIG, RESOLUTION_PRESETS, SHEET_SWEEP_CAMERAS, type ResolutionPreset, type WallpaperType } from '@wallpaper-maker/core';
   import type { PageState } from '$lib/app/pageState.svelte';
@@ -35,6 +36,19 @@
     </div>
     <button class="link" type="button" onclick={() => openGallery(config.type)}>Browse {matching.length} {typeNames[config.type]} looks</button>
   </section>
+  {#if config.type === 'sheets3d'}
+    <section>
+      <label class="line">Lighting
+        <select aria-label="Render mode" bind:value={editor.state.renderMode}>
+          <option value="raster">Raster</option>
+          <option value="path">Path traced</option>
+        </select>
+      </label>
+      {#if editor.state.renderMode === 'path'}
+        <SheetLightingControls sheets={config.sheets} />
+      {/if}
+    </section>
+  {/if}
   <section>
     <div class="line"><h3>Palette</h3><button type="button" class="link" onclick={actions.generateRandomColorsOnly}>Shuffle colors</button></div>
     <div class="palette">

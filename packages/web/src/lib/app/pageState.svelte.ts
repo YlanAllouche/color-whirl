@@ -372,10 +372,10 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     schedulePreviewRender();
   }
 
-  function loadRecipe(recipe: WallpaperConfig) {
+  function loadRecipe(recipe: WallpaperConfig, traced = false) {
     markNextUrlWriteAsPush();
     state.config = normalizeWallpaperConfig(recipe);
-    state.renderMode = 'raster';
+    state.renderMode = traced && recipe.type === 'sheets3d' ? 'path' : 'raster';
     state.inspectorSearch = '';
     schedulePreviewRender();
   }
@@ -389,11 +389,12 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       return;
     }
     const palette = mode === 'shape' ? { colors: [...colors], backgroundColor } : {};
-    loadRecipe({ ...recipe, ...palette, width, height });
+    loadRecipe({ ...recipe, ...palette, width, height }, state.config.type === 'sheets3d' && state.renderMode === 'path');
   }
 
   function saveRecipe() {
-    const json = JSON.stringify(pruneWallpaperConfigForType(state.config), null, 2);
+    const traced = state.config.type === 'sheets3d' && state.renderMode === 'path';
+    const json = JSON.stringify(traced ? getAppState() : pruneWallpaperConfigForType(state.config), null, 2);
     downloadFile(json, 'colorwhirl-' + state.config.type + '-' + state.config.seed + '.json', 'application/json');
   }
 
@@ -1143,8 +1144,12 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       const cfg = getCfgParamFromSearch(window.location.search);
       const lookName = new URLSearchParams(window.location.search).get('look');
       const look = looks.find(entry => entry.name === lookName);
-      if (look && !cfg) state.config = normalizeWallpaperConfig(look.recipe);
-      else if (!cfg || !restoreStateFromCfgParam(cfg)) {
+      if (look && !cfg) {
+        state.config = normalizeWallpaperConfig(look.recipe);
+        if (state.config.type === 'sheets3d' && new URLSearchParams(window.location.search).get('mode') === 'path') {
+          state.renderMode = 'path';
+        }
+      } else if (!cfg || !restoreStateFromCfgParam(cfg)) {
         state.config = generateRandomConfigNoPresets({ profile: state.randomizationProfile });
       }
     }
