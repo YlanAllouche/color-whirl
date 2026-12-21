@@ -1,3 +1,4 @@
+import { alignSatin, createSatin } from './satin.js';
 import * as THREE from 'three';
 import type { FacadeSideConfig, TextureParams, TextureType, GlassStyle, WallpaperConfig } from '../types.js';
 import { resolvePaletteConfig } from '../palette.js';
@@ -96,6 +97,7 @@ export function createStickMeshMaterial(
   }
 
   const side = face.clone();
+  if (resolved.texture === 'satin') alignSatin(side);
   if (grazing?.enabled && grazing.mode === 'mix') {
     applyGrazing(side, grazing);
   }
@@ -275,6 +277,8 @@ export function createStickMaterial(options: {
   }
 
   switch (texture) {
+    case 'satin':
+      return withEmission(createSatin(basePhysical, envIntensity, textureParams.satin));
     case 'glossy':
       return withEmission(
         new THREE.MeshPhysicalMaterial({
