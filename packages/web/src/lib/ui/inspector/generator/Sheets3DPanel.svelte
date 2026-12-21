@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
+  import { DEFAULT_SHEETS3D_CONFIG, normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
 
@@ -15,7 +15,7 @@
   let { config, isLocked, toggleLock, setEqualWeights, setRandomWeights, updateWeight }: Props = $props();
 
   const looks = [
-    { name: 'Blue folds', recipe: {} },
+    { name: 'Blue', recipe: {} },
     { name: 'Ink', recipe: { colors: ['#101015'], backgroundColor: '#000000', sheets: { rimLight: 0.23, halo: 0 } } },
     { name: 'Pearl', recipe: { colors: ['#d2deeb'], backgroundColor: '#500a0e', sheets: { occlusion: 0.42, rimLight: 0.64, halo: 0.3 } } },
     {
@@ -57,6 +57,7 @@
   <div class="sheet-looks">
     {#each looks as look}
       <button type="button" title="Load {look.name} colors, lighting, shape and camera" onclick={() => loadLook(look.recipe)}>
+        <span style:background={look.recipe.colors?.[0] ?? DEFAULT_SHEETS3D_CONFIG.colors[0]}></span>
         {look.name}
       </button>
     {/each}
@@ -116,5 +117,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
     margin-bottom: 8px;
+  }
+
+  .sheet-looks button {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--text1);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--stroke0);
+    border-radius: var(--radius-sm);
+  }
+
+  .sheet-looks button:hover {
+    color: var(--text0);
+    border-color: var(--stroke1);
+  }
+
+  .sheet-looks span {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--stroke1);
   }
 </style>
