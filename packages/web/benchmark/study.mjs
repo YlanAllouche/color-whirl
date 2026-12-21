@@ -102,5 +102,36 @@ export async function study(browser, output, report) {
   });
   console.table(report.convergence);
   console.table(report.transmission);
+  await writeFile(join(output, 'index.html'), comparison(report));
   await save();
+}
+
+// Keep the lossless files at their original size behind the thumbnail links.
+export function comparison({ results }) {
+  const cell = (name, sampler, samples, extra, label) => {
+    const row = results.find(r => !r.scale && r.name === name && r.sampler === sampler &&
+      r.extra === extra && r.noiseSeed === seeds[0]);
+    const { file } = row.frames.find(f => f.samples === samples);
+    return `<a href="${file}"><img src="${file}" alt="${name}, ${sampler}, ${samples} samples, +${extra} transmission">${label}</a>`;
+  };
+  const series = sampler => checkpoints.map(n => cell('diffuse', sampler, n, 2, n + ' spp')).join('');
+  const fullFile = results.find(r => r.scale && !r.cancel).frames[0].file;
+  return `<!doctype html><meta charset="utf-8"><title>Path export study</title>
+    <style>
+      body { margin:0; padding:24px; background:#121721; color:#f1f4fa; font:600 17px sans-serif }
+      main { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 12px; max-width:1176px; margin:auto }
+      header { grid-column:1/-1; display:flex; align-items:baseline; justify-content:space-between }
+      a,span { font:14px monospace; color:#afc3d8; text-decoration:none }
+      a:hover { color:white }
+      img { display:block; width:100%; border-radius:5px; margin-bottom:6px }
+      header:not(:first-child) { margin-top:8px }
+    </style>
+    <main>
+      <header>Preview sampler <span>Seed ${seeds[0]} · 384 × 240</span></header>${series('preview')}
+      <header>PCG sampler <span>Same camera and lighting</span></header>${series('pcg')}
+      <header>Transmission and reflection <a href="${fullFile}">PCG · 48 spp · full PNG ↗</a></header>
+      ${cell('glass', 'pcg', 48, 2, 'Glass · +2 bounces')}
+      ${cell('glass', 'pcg', 48, 6, 'Glass · +6 bounces')}
+      ${cell('mirror', 'pcg', 48, 2, 'Mirror · red side card')}
+    </main>`;
 }
