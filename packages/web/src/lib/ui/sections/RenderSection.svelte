@@ -81,7 +81,7 @@
         options={[
           { value: 'raster', label: 'Raster' },
           ...(supportsHybrid(config) ? [{ value: 'hybrid', label: 'Hybrid' }] : []),
-          { value: 'path', label: config.type === 'sheets3d' ? 'Path traced' : 'Path traced · preview', disabled: pathTraceDisabled }
+          ...(config.type === 'papercut3d' ? [] : [{ value: 'path', label: config.type === 'sheets3d' ? 'Path traced' : 'Path traced · preview', disabled: pathTraceDisabled }])
         ]}
       />
     </label>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { supportsSvgExport } from '$lib/app/config/config';
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import type { ColorPreset } from '$lib/color-presets';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
@@ -202,6 +203,6 @@
 
     <ResolutionSection {config} {RESOLUTION_PRESETS} applyResolutionPreset={applyResolutionPreset} />
 
-    <ExportSection allowSvg={config.type !== 'sheets3d' && config.type !== 'fluidink2d'} bind:exportFormat {isExporting} {handleExport} />
+    <ExportSection allowSvg={supportsSvgExport(config.type)} bind:exportFormat {isExporting} {handleExport} />
   </div>
 </aside>

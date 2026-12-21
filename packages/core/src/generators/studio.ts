@@ -2,7 +2,7 @@ import { AmbientLight, DirectionalLight, type Scene } from 'three';
 import type { LightingConfig, ShadowConfig } from '../types.js';
 import { studioSettings } from '../config/studio.js';
 
-type Rig = 'standard' | 'sheets' | 'popsicle-web';
+type Rig = 'standard' | 'sheets' | 'popsicle-web' | 'papercut';
 
 export function updateStudioLights(
   lighting: LightingConfig, key: DirectionalLight, fill: DirectionalLight, rim: DirectionalLight, rig: Rig
@@ -30,7 +30,9 @@ export function updateStudioLights(
 export function addStudioLights(scene: Scene, lighting: LightingConfig, rig: Rig = 'standard') {
   const key = new DirectionalLight(), fill = new DirectionalLight(), rim = new DirectionalLight();
   updateStudioLights(lighting, key, fill, rim, rig);
-  scene.add(key, fill);
+  scene.add(key);
+  // Paper Cut's original rig has no fill. White is its neutral setting.
+  if (rig !== 'papercut' || fill.color.getHex() !== 0xffffff) scene.add(fill);
   if (rim.visible) scene.add(rim);
   return key;
 }

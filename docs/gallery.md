@@ -31,7 +31,7 @@ In **All controls → Lighting**, try **Afterglow** on [Candyfloss](http://local
 The comparisons use **Neutral** on the left and **Afterglow** on the right. Each pair of rows shows Raster first and Hybrid second. The CLI rendered the saved 1920 × 1080 recipes with their original cameras and seeds (1147 and 1258). The image above is reduced for display.
 
 - Pick **Key**, **Fill** or **Rim** to edit one light. Changing the rim color switches it on if needed. Rim strength is a multiple of the main intensity. Click a label to lock that setting during randomization. Save JSON to keep custom combinations.
-- Plain recipes and the recipe under `c` in v1 states accept three optional sRGB hex colors under `lighting`. For Afterglow, add `"keyColor": "#ff9161", "fillColor": "#a787ff", "rimColor": "#52dcff", "rimStrength": 1.3` alongside the existing lighting fields. Older recipes use a white key and fill. Rim strength ranges from 0 to 2 and defaults to 1 with a rim color or 0 without one. Popsicle's web renderer retains its historical white accent when the studio rim is off.
+- Plain recipes and the recipe under `c` in v1 states accept three optional sRGB hex colors under `lighting`. For Afterglow, add `"keyColor": "#ff9161", "fillColor": "#a787ff", "rimColor": "#52dcff", "rimStrength": 1.3` alongside the existing lighting fields. Older recipes use a white key and fill. Rim strength ranges from 0 to 2 and defaults to 1 with a rim color or 0 without one. Paper Cut uses a single key by default, so white turns its fill off. Popsicle's web renderer retains its historical white accent when the studio rim is off.
 - These directional lights move with the key position. The fill comes from the opposite side and the rim comes from behind. Only the key casts raster shadows. Hybrid and Sheets diffuse tracing tint the broad key source and keep ambient light neutral. Fill and rim contribute through direct shading only. Hybrid uses one visibility estimate across all three lights. Materials, environment reflections and tone mapping affect the visible color. SVG export omits studio lighting.
 
 ## Path traced lighting for Sheets
@@ -52,9 +52,18 @@ Open [Candyfloss](http://localhost:5173/?look=Candyfloss&mode=hybrid) and switch
 
 **Hybrid** traces soft shadows and up to two diffuse bounces on a grid of visible points. The camera determines which points are visible, so orbiting starts a new calculation when you pause. The full-resolution renderer draws silhouettes, highlights and surface textures. **Shadows** toggles the darkening while keeping reflected color. Details smaller than the sampling grid can miss some shading. Glass, reflective surfaces and shader-only carving use approximations in the light calculation.
 
-Try **8** light samples for quick edits, **24** for the default render or **64** and **128** for smoother shading. The preview and PNG, JPEG or WebP export can share the same calculation. The separate GPU path tracer on these four generators is preview-only. SVG export remains a simplified vector image.
+Try **8** light samples for quick edits, **24** for the default render or **64** and **128** for smoother shading. The preview and PNG, JPEG or WebP export can share the same calculation. The separate GPU path tracer on Spheres, Prisms, Popsicle and Extruded SVG is preview-only. Their SVG export remains a simplified vector image.
 
 **Save JSON** keeps Hybrid in the v1 editor state with `m` set to `hybrid`. Open the file through Gallery or run `pnpm cli --config @Candyfloss.json --output Candyfloss.png`. Plain recipes still open in Raster. Older versions need the recipe under `c` to reproduce the raster look.
+
+## Paper Cut
+
+Start with [Abyssal](http://localhost:5173/?look=Abyssal&mode=hybrid) for nine blue-green layers. Switch between Raster and Hybrid to compare the shadows inside the folds. Try [Papaya](http://localhost:5173/?look=Papaya&mode=hybrid) for warm reflected light or [Porcelain Moon](http://localhost:5173/?look=Porcelain%20Moon) for a minimal off-center cut.
+
+- **Opening** sets the innermost hole. The background shows through it. Colors run from the front sheet to the back and repeat when there are more layers than swatches.
+- Set **Contour evolution** to zero for scaled copies of the same cut. Raise it to redistribute the widths between cuts. In All controls, try **Lobes**, **Outer cut**, **Stretch** and **Rotation** with a fixed seed.
+- **Layer spacing** moves the sheets in depth. **Edge curl** lifts the lip and automatically eases at tight spacing. Orbit to see the edges. A shallow view can hide parts of lower cuts or expose the outer edge of the stock. Reset the camera to return to the opening.
+- Each layer has one continuous through-hole. Very thin rims can be smaller than the Hybrid sampling grid. Use Raster or Hybrid and export PNG, JPEG or WebP. Plain gallery JSON opens in Raster. Save JSON in Hybrid to keep that lighting mode for the editor and CLI.
 
 ## What else to try
 
@@ -94,7 +103,7 @@ Undo and Redo keep up to 40 recipe snapshots in the current session. Use the too
 - The much earlier experimental Sheets generator on the original branch used scattered pieces. Its count, spread, depth, center bias, radial flow, stagger, width and length ranges, bend and jitter parameters have no direct equivalent in the folded surfaces. Those files can load but will look different. Extreme angles or tight folds may expose intersections. Shading approximates reflected light.
 - Randomization can now choose new effects. Save the complete recipe for repeatability. A seed alone does not freeze the randomizer. Older builds will ignore the new effects. The new fields are present in normalized TypeScript configs.
 - The settled 2D preview now uses the output dimensions up to 16,777,216 pixels. Above that, the editor uses a scaled preview. Pixel-based patterns can change when the output dimensions change. Interactive previews can temporarily simplify expensive scenes. Existing PNG generation for old 2D recipes is unchanged.
-- Use raster export for Sheets. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
+- Use raster export for Sheets and Paper Cut. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
 
 ## Maintaining the gallery
 
@@ -107,6 +116,6 @@ pnpm gallery:check Cobalt Mist "My look"
 pnpm gallery:check
 ```
 
-The check uses Chromium via Puppeteer and ImageMagick 6 (`convert` and `compare`) or 7 (`magick`). Set `PUPPETEER_EXECUTABLE_PATH` if you use a system Chromium. Set `GALLERY_OUTPUT` to an output directory to retain full PNGs and candidate thumbnails. The checker flags average channel error over 1% and reports normalization changes separately. Review candidates visually before deliberately updating baselines. Running the update command without names refreshes every baseline.
+The check uses Chromium via Puppeteer. Use ImageMagick 7.1.2-29 (`magick`) to match the gallery baselines and CI. ImageMagick 6 (`convert` and `compare`) can produce different WebP thumbnails from identical PNGs. Set `PUPPETEER_EXECUTABLE_PATH` if you use a system Chromium. Set `GALLERY_OUTPUT` to an output directory to retain full PNGs and candidate thumbnails. The checker flags average channel error over 1% and reports normalization changes separately. Review candidates visually before deliberately updating baselines. Running the update command without names refreshes every baseline.
 
 For development, run `pnpm dev` after the core build. With the editor running, `pnpm verify:editor` exercises every generator, the gallery, palette transfer, undo, redo and mobile JSON import. Set `EDITOR_URL` to use another port.

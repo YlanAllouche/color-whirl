@@ -5,7 +5,7 @@ import { applyStudioPreset, STUDIO_PRESETS, studioSettings } from './config/stud
 import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from './types.js';
 import { decodeAppStateFromBase64Url, encodeAppStateToBase64Url } from './state.js';
 
-for (const type of ['spheres3d', 'triangles3d', 'popsicle', 'sheets3d', 'svg3d']) {
+for (const type of ['spheres3d', 'triangles3d', 'popsicle', 'sheets3d', 'svg3d', 'papercut3d']) {
   const config = normalizeWallpaperConfig({ type, lighting: { traceSamples: 12 } });
   const original = structuredClone(config);
   assert.equal(config.lighting.keyColor, undefined);
@@ -35,11 +35,19 @@ const lights = (scene: Scene) => scene.children.filter((obj): obj is Directional
 const legacy = new Scene();
 addSceneLighting(legacy, lighting, shadows);
 assert.deepEqual(lights(legacy).map(l => l.intensity), [lighting.intensity, lighting.intensity * 0.3]);
+const paper = normalizeWallpaperConfig({ type: 'papercut3d' });
+for (const settings of [paper.lighting, applyStudioPreset(paper.lighting, STUDIO_PRESETS[0])]) {
+  const scene = new Scene();
+  const key = addStudioLights(scene, settings, 'papercut');
+  assert.deepEqual(lights(scene), [key]);
+  assert.equal(key.color.getHex(), 0xffffff);
+  assert.equal(key.intensity, paper.lighting.intensity);
+}
 const popsicle = new Scene();
 addStudioLights(popsicle, lighting, 'popsicle-web');
 assert.equal(lights(popsicle)[2].intensity, lighting.intensity * 0.25);
 const colored = { ...lighting, keyColor: '#ff0000', fillColor: '#00ff00', rimColor: '#0000ff' };
-for (const rig of ['standard', 'sheets', 'popsicle-web'] as const) {
+for (const rig of ['standard', 'sheets', 'popsicle-web', 'papercut'] as const) {
   const scene = new Scene();
   addSceneLighting(scene, colored, shadows, rig);
   const lamps = lights(scene);
