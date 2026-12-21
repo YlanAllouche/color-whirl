@@ -42,6 +42,22 @@ const cascade = [
    863,843, 785,921, 735,954, 692,982, 721,1022, 723,1070]
 ];
 
+// A wider, open wave. The leading and trailing curves turn under the crest.
+const wave = [
+  [-250,1060, 145,610, 536,350, 880,220, 1090,141, 1425,110, 1483,266,
+   1532,398, 1321,490, 1280,717, 1250,883, 1327,983, 1461,1190],
+  [46,1060, 89,681, 432,370, 764,227, 1008,122, 1340,134, 1357,285,
+   1372,418, 1200,493, 1251,710, 1297,905, 1477,933, 1622,1040],
+  [114,1060, 108,568, 628,102, 967,181, 1177,230, 1188,428, 1243,620,
+   1298,812, 1403,873, 1538,911, 1673,949, 1734,1002, 1803,1087],
+  [770,1060, 466,683, 86,720, 394,426, 579,292, 831,210, 1106,557,
+   1211,690, 1344,882, 1596,908, 1750,924, 1786,1030, 1831,1100],
+  [738,1120, 478,806, 131,585, 381,572, 620,560, 978,313, 1132,672,
+   1195,888, 1419,933, 1593,957, 1767,981, 1800,1041, 1810,1120],
+  [740,1170, 396,852, 126,700, 300,717, 521,739, 955,366, 1108,690,
+   1164,830, 1131,989, 1122,1100, 1113,1211, 1147,1287, 1183,1330]
+];
+
 function profile(sections: number[][], t: number) {
   const pos = t * (sections.length - 1);
   const i = Math.min(sections.length - 2, Math.floor(pos));
@@ -66,12 +82,14 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   const rng = createRng(config.seed);
   const phase = rng() * Math.PI * 2;
   const twist = THREE.MathUtils.degToRad(s.twistDeg);
-  const segments = (cascade[0].length - 2) / 6;
+  const isWave = s.form === 'wave';
+  const sections = isWave ? wave : cascade;
+  const segments = (sections[0].length - 2) / 6;
   const columns = segments * Math.round(24 + 36 * quality);
   const rows = Math.round(24 + 42 * quality);
   return Array.from({ length: s.layers }, (_, layer) => {
     const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
-    const path = profile(cascade, t ** 1.55);
+    const path = profile(sections, isWave ? t : t ** 1.55);
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
     const light = new Float32Array(positions.count);
@@ -80,17 +98,17 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       const u = 0.5 + (i / columns - 0.5) * s.wrap;
       const h = u * segments;
       const segment = Math.min(segments - 1, Math.floor(h));
-      const x = (cubic(path, segment * 6, h - segment) - 650) / 100;
+      const x = (cubic(path, segment * 6, h - segment) - (isWave ? 784 : 650)) / 100;
       const y = (630 - cubic(path, segment * 6 + 1, h - segment)) / 100;
       const fold = Math.sin(u * s.folds * Math.PI * 2 + phase);
-      const arch = Math.exp(-Math.pow((h - 5.08) / 0.85, 4)) * (1 - THREE.MathUtils.smoothstep(t, 0.57, 0.78));
-      const flank = Math.exp(-Math.pow((h - 1.35) / 0.73, 4));
+      const arch = isWave ? 0 : Math.exp(-Math.pow((h - 5.08) / 0.85, 4)) * (1 - THREE.MathUtils.smoothstep(t, 0.57, 0.78));
+      const flank = isWave ? 0 : Math.exp(-Math.pow((h - 1.35) / 0.73, 4));
       const wing = Math.exp(-Math.pow((h - 6.85) / 0.75, 4));
       const sweep = Math.exp(-Math.pow((h - 4.85) / 0.9, 2));
       // Keep the lips close at the throat while giving each fan room to open.
       const fan = THREE.MathUtils.smoothstep(t, 0, 0.3);
-      const turn = THREE.MathUtils.smoothstep(t, 0.87, 1) * (1 - THREE.MathUtils.smoothstep(h, 3, 4.5));
-      const contraction = s.pinch * (0.35 + 1.2 * arch * (0.07 + 0.93 * fan));
+      const turn = isWave ? 0 : THREE.MathUtils.smoothstep(t, 0.87, 1) * (1 - THREE.MathUtils.smoothstep(h, 3, 4.5));
+      const contraction = isWave ? s.pinch * 0.18 : s.pinch * (0.35 + 1.2 * arch * (0.07 + 0.93 * fan));
       const span = 0.55 + 0.45 * s.amplitude / 0.67;
       for (let j = 0; j <= rows; j++) {
         const v = j / rows;
@@ -102,6 +120,12 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
         let py = y - depth + 0.47 * arch * roll * fan;
         let pz = (layer - (s.layers - 1) / 2) * s.spacing * 2 - depth * 0.80 + 0.25 * Math.cos(u * 8)
           + 0.4 * s.curlStrength * roll * Math.sin(2.45 * h);
+        if (isWave) {
+          const drift = 0.38 * s.curlStrength * Math.cos(h * 1.9 + 0.5) + (1 - t) * 0.55 * THREE.MathUtils.smoothstep(h, 1.4, 2.2);
+          px = x * taper + depth * drift + 0.42 * roll * Math.cos(h);
+          pz = (layer - (s.layers - 1) / 2) * s.spacing * 2.6 - 0.37 * depth;
+          pz += 0.44 * Math.cos(h * 2.1 + v * 4.5);
+        }
         // Roll the outer lip back toward the viewer to form a second pocket.
         if (turn > 0) {
           const shrink = 1 - Math.exp(-0.64 * depth);
@@ -121,7 +145,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
         const bounce = Math.exp(-(((h - 6.9) / 0.45) ** 2 + ((depth - 0.46) / 0.29) ** 2));
         light[index] = 1.28 * curl + 0.31 * bounce
           + turn * 0.28 * Math.exp(-(((depth - 2.95) / 0.18) ** 2));
-        gaps[index] = (0.50 - 0.28 * sweep - 0.34 * wing) * (1 + 0.40 * Math.cos(h * 3 + t * 4));
+        gaps[index] = isWave ? (0.16 + 1.50 * (1 - THREE.MathUtils.smoothstep(h, 1.4, 2.13)) + 0.80 * (1 - t) * THREE.MathUtils.smoothstep(depth, 0.7, 3)) : (0.50 - 0.28 * sweep - 0.34 * wing) * (1 + 0.40 * Math.cos(h * 3 + t * 4));
       }
     }
     geometry.setAttribute('bounceLight', new THREE.BufferAttribute(light, 1));

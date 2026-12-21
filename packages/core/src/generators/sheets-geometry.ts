@@ -12,7 +12,7 @@ export function createFoldedLayers(config: Sheets3DConfig): THREE.BufferGeometry
   const secondary = rng() * TAU;
   const orientation = rng() * TAU;
   const quality = THREE.MathUtils.clamp(config.geometry.quality, 0, 1);
-  if (s.form === 'cascade') return createSweptLayers(config, quality);
+  if (s.form === 'cascade' || s.form === 'wave') return createSweptLayers(config, quality);
   const columns = Math.ceil(s.wrap * (120 + 24 * s.folds) * (0.6 + quality));
   const rows = Math.round(24 + quality * 48);
   const twist = THREE.MathUtils.degToRad(s.twistDeg);

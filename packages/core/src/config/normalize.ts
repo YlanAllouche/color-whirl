@@ -585,7 +585,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
       const value = Number(sheets[key]);
       return Number.isFinite(value) ? clamp(value, min, max) : Number(base.sheets[key]);
     };
-    sheets.form = sheets.form === 'cascade' ? 'cascade' : 'radial';
+    sheets.form = sheets.form === 'cascade' || sheets.form === 'wave' ? sheets.form : 'radial';
     sheets.sheen = bounded('sheen');
     if (typeof sheets.sheenColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(sheets.sheenColor)) {
       sheets.sheenColor = base.sheets.sheenColor;

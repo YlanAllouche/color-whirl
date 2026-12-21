@@ -103,7 +103,7 @@ export interface Triangles3DConfig extends BaseWallpaperConfig {
 export interface Sheets3DConfig extends BaseWallpaperConfig {
   type: 'sheets3d';
   sheets: {
-    form: 'radial' | 'cascade';
+    form: 'radial' | 'cascade' | 'wave';
     sheen: number;
     sheenColor: string;
     layers: number;
