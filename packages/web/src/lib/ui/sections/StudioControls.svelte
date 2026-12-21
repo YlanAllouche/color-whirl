@@ -57,13 +57,16 @@
 </div>
 
 <style>
-  .studio { display: grid; gap: 9px; color: var(--text1); font-size: 13px; }
+  .studio { container-type: inline-size; margin-bottom: 14px; display: grid; gap: 9px; color: var(--text1); font-size: 13px; }
   .caption { color: var(--text2); }
   .presets, .colors { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .preset {
     display: flex; align-items: center; gap: 8px; padding: 8px;
     color: var(--text1); background: rgba(255,255,255,.03); font: inherit;
     border: 1px solid var(--stroke1); border-radius: var(--radius-md); cursor: pointer;
+  }
+  @container (max-width: 235px) {
+    .preset { flex-direction: column; gap: 5px; font-size: 12px; padding: 7px 2px; }
   }
   .preset:hover, .preset[aria-pressed=true] { border-color: var(--accent-stroke); color: var(--text0); }
   .preset[aria-pressed=true] { background: var(--accent-soft); }
