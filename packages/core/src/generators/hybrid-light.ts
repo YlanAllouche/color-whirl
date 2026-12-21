@@ -122,7 +122,7 @@ export function createHybridInput(config: HybridConfig, scene: THREE.Scene, came
   };
 }
 
-function installLight(scene: THREE.Scene, frame: HybridFrame) {
+function installLight(scene: THREE.Scene, frame: HybridFrame, shadows: boolean) {
   const { width, height } = frame;
   const texture = (data: Float32Array<ArrayBuffer>) => {
     const map = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType);
@@ -137,9 +137,11 @@ function installLight(scene: THREE.Scene, frame: HybridFrame) {
       if (patched.has(mat)) continue;
       patched.add(mat);
       chainOnBeforeCompile(mat, shader => {
+        shader.uniforms.hybridShadows = { value: shadows };
         shader.uniforms.bounceMap = { value: light };
         shader.uniforms.surfaceMap = { value: surface };
         shader.fragmentShader = `
+          uniform bool hybridShadows;
           uniform sampler2D bounceMap;
           uniform sampler2D surfaceMap;
           uniform mat4 projectionMatrix;
@@ -168,7 +170,8 @@ function installLight(scene: THREE.Scene, frame: HybridFrame) {
           if (total > 0.0001) {
             field /= total;
             vec3 bounced = diffuseColor.rgb * field.rgb;
-            vec3 shaded = outgoingLight * (0.14 + 0.90 * field.a) + bounced * 0.64;
+            float visibility = hybridShadows ? (0.14 + 0.90 * field.a) : 1.0;
+            vec3 shaded = outgoingLight * visibility + bounced * 0.64;
             outgoingLight = mix(outgoingLight, shaded, smoothstep(0.0, 0.08, total));
           }
           #include <opaque_fragment>
@@ -198,7 +201,7 @@ export function createHybridView(config: HybridConfig, canvas?: HTMLCanvasElemen
         if (maps) maps.update(frame);
         else {
           renderer.shadowMap.enabled = false;
-          maps = installLight(scene, frame);
+          maps = installLight(scene, frame, config.shadows.enabled);
         }
       }
       renderer.setSize(width, height, false);

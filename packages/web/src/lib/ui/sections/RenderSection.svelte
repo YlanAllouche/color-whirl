@@ -259,63 +259,65 @@
           Shadows
         </button>
       </label>
-      <label class="control-row">
-        <button
-          type="button"
-          class="setting-title"
-          class:locked={isLocked('shadows.type')}
-          onclick={() => toggleLock('shadows.type')}
-          title="Click to lock/unlock for randomize"
-        >
-          Shadow Type
-        </button>
-        <Dropdown
-          bind:value={config.shadows.type}
-          ariaLabel="Shadow type"
-          disabled={!config.shadows.enabled}
-          options={shadowTypeOptions}
-        />
-      </label>
-      <label class="control-row slider">
-        <button
-          type="button"
-          class="setting-title"
-          class:locked={isLocked('shadows.mapSize')}
-          onclick={() => toggleLock('shadows.mapSize')}
-          title="Click to lock/unlock for randomize"
-        >
-          Shadow Map: {config.shadows.mapSize}
-        </button>
-        <input type="range" bind:value={config.shadows.mapSize} min="256" max="4096" step="256" disabled={!config.shadows.enabled} />
-      </label>
+      {#if renderMode !== 'hybrid'}
+        <label class="control-row">
+          <button
+            type="button"
+            class="setting-title"
+            class:locked={isLocked('shadows.type')}
+            onclick={() => toggleLock('shadows.type')}
+            title="Click to lock/unlock for randomize"
+          >
+            Shadow Type
+          </button>
+          <Dropdown
+            bind:value={config.shadows.type}
+            ariaLabel="Shadow type"
+            disabled={!config.shadows.enabled}
+            options={shadowTypeOptions}
+          />
+        </label>
+        <label class="control-row slider">
+          <button
+            type="button"
+            class="setting-title"
+            class:locked={isLocked('shadows.mapSize')}
+            onclick={() => toggleLock('shadows.mapSize')}
+            title="Click to lock/unlock for randomize"
+          >
+            Shadow Map: {config.shadows.mapSize}
+          </button>
+          <input type="range" bind:value={config.shadows.mapSize} min="256" max="4096" step="256" disabled={!config.shadows.enabled} />
+        </label>
 
-      <details class="control-details">
-        <summary class="control-details-summary">Shadow tuning</summary>
-        <label class="control-row slider">
-          <button
-            type="button"
-            class="setting-title"
-            class:locked={isLocked('shadows.normalBias')}
-            onclick={() => toggleLock('shadows.normalBias')}
-            title="Click to lock/unlock for randomize"
-          >
-            Normal Bias: {config.shadows.normalBias.toFixed(3)}
-          </button>
-          <input type="range" bind:value={config.shadows.normalBias} min="0" max="0.2" step="0.001" disabled={!config.shadows.enabled} />
-        </label>
-        <label class="control-row slider">
-          <button
-            type="button"
-            class="setting-title"
-            class:locked={isLocked('shadows.bias')}
-            onclick={() => toggleLock('shadows.bias')}
-            title="Click to lock/unlock for randomize"
-          >
-            Shadow Bias: {config.shadows.bias.toFixed(5)}
-          </button>
-          <input type="range" bind:value={config.shadows.bias} min="-0.01" max="0.01" step="0.00001" disabled={!config.shadows.enabled} />
-        </label>
-      </details>
+        <details class="control-details">
+          <summary class="control-details-summary">Shadow tuning</summary>
+          <label class="control-row slider">
+            <button
+              type="button"
+              class="setting-title"
+              class:locked={isLocked('shadows.normalBias')}
+              onclick={() => toggleLock('shadows.normalBias')}
+              title="Click to lock/unlock for randomize"
+            >
+              Normal Bias: {config.shadows.normalBias.toFixed(3)}
+            </button>
+            <input type="range" bind:value={config.shadows.normalBias} min="0" max="0.2" step="0.001" disabled={!config.shadows.enabled} />
+          </label>
+          <label class="control-row slider">
+            <button
+              type="button"
+              class="setting-title"
+              class:locked={isLocked('shadows.bias')}
+              onclick={() => toggleLock('shadows.bias')}
+              title="Click to lock/unlock for randomize"
+            >
+              Shadow Bias: {config.shadows.bias.toFixed(5)}
+            </button>
+            <input type="range" bind:value={config.shadows.bias} min="-0.01" max="0.01" step="0.00001" disabled={!config.shadows.enabled} />
+          </label>
+        </details>
+      {/if}
     </div>
 
     <div style="border-top: 1px solid #333; margin-top: 0.75rem; padding-top: 0.75rem;">
