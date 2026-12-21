@@ -35,6 +35,9 @@
 
   const controls = [
     { key: 'layers', label: 'Layers', min: 1, max: 24, step: 1 },
+    { key: 'layerRise', label: 'Layer rise', min: -3, max: 3, step: 0.05 },
+    { key: 'fluting', label: 'Rim ripples', min: 0, max: 1, step: 0.01 },
+    { key: 'fluteCount', label: 'Ripple count', min: 2, max: 28, step: 1 },
     { key: 'spacing', label: 'Spacing', min: 0.05, max: 1, step: 0.01 },
     { key: 'folds', label: 'Folds', min: 1, max: 10, step: 1 },
     { key: 'amplitude', label: 'Fold depth', min: 0, max: 1, step: 0.01 },

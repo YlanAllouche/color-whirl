@@ -35,7 +35,9 @@ export function createFoldedLayers(config: Sheets3DConfig): THREE.BufferGeometry
       const rim = radius * pleat;
       const rise = 0.68 * Math.sin(a + phase) + 0.58 * Math.cos(2 * a + secondary)
         + 0.54 * Math.sin(3 * a + layerT * 3.4 + phase);
-      const crown = 3.4 + s.asymmetry * rise + 0.58 * Math.sin(Math.PI * layerT);
+      const flute = s.fluting ? 0.46 * s.fluting * Math.sin(s.fluteCount * a + layerT * Math.PI) : 0;
+      const crown = 3.4 + s.asymmetry * rise + 0.58 * Math.sin(Math.PI * layerT)
+        + flute + (s.layerRise || 0) * (layerT - 0.5);
       for (let j = 0; j <= rows; j++) {
         // Parameterize deformations by world height. Using the local row
         // here would rotate neighboring layers differently at the same height.

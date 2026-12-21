@@ -55,7 +55,10 @@ export function createSheets3dConfig(
       sheen: tri(0, 0.18, 0.75),
       sheenColor: base.colors[0],
       paletteMode: paletteModes[Math.floor(rng() * paletteModes.length)],
-      colorWeights: [0.34, 0.28, 0.18, 0.12, 0.08]
+      colorWeights: [0.34, 0.28, 0.18, 0.12, 0.08],
+      fluting: rng() < 0.25 ? tri(0.1, 0.35, 0.8) : 0,
+      fluteCount: Math.round(tri(4, 12, 24)),
+      layerRise: radial ? tri(-1.2, 0, 1.2) : 0
     }
   };
 }

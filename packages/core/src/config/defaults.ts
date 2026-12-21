@@ -233,6 +233,9 @@ export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
   shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
   sheets: {
     form: 'radial',
+    fluting: 0,
+    fluteCount: 12,
+    layerRise: 0,
     sheen: 0,
     sheenColor: '#a9dfff',
     layers: 8,
@@ -443,6 +446,8 @@ export const DEFAULT_FLOWLINES2D_CONFIG: Flowlines2DConfig = {
     warpFrequency: 1.8,
     strength: 1.0,
     epsilonPx: 1.0,
+    vortex: 0,
+    spiralDeg: 0,
 
     spawn: 'grid',
     density: 0.9,

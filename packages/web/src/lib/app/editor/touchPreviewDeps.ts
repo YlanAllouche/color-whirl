@@ -199,6 +199,9 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   }
   if (c.type === 'sheets3d') {
     void c.sheets?.form;
+    void c.sheets?.fluting;
+    void c.sheets?.fluteCount;
+    void c.sheets?.layerRise;
     void c.sheets?.sheen;
     void c.sheets?.sheenColor;
     void c.sheets?.layers;
@@ -251,6 +254,8 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.flowlines?.warpFrequency;
     void c.flowlines?.strength;
     void c.flowlines?.epsilonPx;
+    void c.flowlines?.vortex;
+    void c.flowlines?.spiralDeg;
     void c.flowlines?.spawn;
     void c.flowlines?.density;
     void c.flowlines?.spacingPx;

@@ -28,6 +28,16 @@
     <input type="range" bind:value={config.flowlines.spacingPx} min="2" max="40" step="1" />
   </label>
 
+  <label class="control-row slider">
+    <button type="button" class="setting-title" class:locked={isLocked('flowlines.vortex')} onclick={() => toggleLock('flowlines.vortex')}>Vortex: {config.flowlines.vortex.toFixed(2)}</button>
+    <input aria-label="Vortex" type="range" bind:value={config.flowlines.vortex} min="0" max="1" step="0.01" />
+  </label>
+  {#if config.flowlines.vortex > 0}
+    <label class="control-row slider">
+      <button type="button" class="setting-title" class:locked={isLocked('flowlines.spiralDeg')} onclick={() => toggleLock('flowlines.spiralDeg')}>Spiral angle: {config.flowlines.spiralDeg}°</button>
+      <input aria-label="Spiral angle" type="range" bind:value={config.flowlines.spiralDeg} min="-90" max="90" step="1" />
+    </label>
+  {/if}
   <details class="control-details">
     <summary class="control-details-summary">Integration</summary>
     <label class="control-row">

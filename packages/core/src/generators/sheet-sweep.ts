@@ -101,6 +101,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       const segment = Math.min(segments - 1, Math.floor(h));
       const x = (cubic(path, segment * 6, h - segment) - (isWave ? 784 : 650)) / 100;
       const y = (630 - cubic(path, segment * 6 + 1, h - segment)) / 100;
+      const flute = s.fluting ? 0.46 * s.fluting * Math.sin(s.fluteCount * u * 2 * Math.PI + t * Math.PI) : 0;
       const fold = Math.sin(u * s.folds * Math.PI * 2 + phase);
       const arch = isWave ? 0 : Math.exp(-Math.pow((h - 5.0) / 0.85, 4)) * (1 - THREE.MathUtils.smoothstep(t, 0.66, 0.76));
       const flank = isWave ? 0 : Math.exp(-Math.pow((h - 1.35) / 0.73, 4));
@@ -140,7 +141,8 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
         }
         const angle = twist * (0.52 * t + 0.5 * v - 0.26);
         const lateral = px * span + s.asymmetry * fold + (s.amplitude - 0.67) * Math.sin(h * 1.35);
-        const height = py + s.asymmetry * Math.cos(phase + h) + (s.amplitude - 0.67) * fold;
+        const height = py + s.asymmetry * Math.cos(phase + h) + (s.amplitude - 0.67) * fold
+          + flute * (1 - v) + (s.layerRise || 0) * (t - 0.5);
         positions.setXYZ(index, lateral * Math.cos(angle) - height * Math.sin(angle),
           lateral * Math.sin(angle) + height * Math.cos(angle), pz);
         if (light) {

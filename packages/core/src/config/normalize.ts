@@ -481,6 +481,8 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
       fAny.warpFrequency = Number.isFinite(wf) ? Math.max(0.000001, wf) : Math.max(0.000001, Number(baseFlow?.warpFrequency) || 1);
       const st = Number(fAny.strength);
       fAny.strength = Number.isFinite(st) ? Math.max(0, st) : Math.max(0, Number(baseFlow?.strength) || 0);
+      fAny.vortex = clamp(Number(fAny.vortex) || 0, 0, 1);
+      fAny.spiralDeg = clamp(Number(fAny.spiralDeg) || 0, -90, 90);
       const eps = Number(fAny.epsilonPx);
       fAny.epsilonPx = Number.isFinite(eps) ? Math.max(0.1, eps) : Math.max(0.1, Number(baseFlow?.epsilonPx) || 1);
       fAny.spawn = fAny.spawn === 'random' ? 'random' : 'grid';
@@ -586,6 +588,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
       return Number.isFinite(value) ? clamp(value, min, max) : Number(base.sheets[key]);
     };
     sheets.form = sheets.form === 'cascade' || sheets.form === 'wave' ? sheets.form : 'radial';
+    sheets.fluting = bounded('fluting');
+    sheets.fluteCount = Math.round(bounded('fluteCount', 2, 28));
+    sheets.layerRise = bounded('layerRise', -3, 3);
     sheets.sheen = bounded('sheen');
     if (typeof sheets.sheenColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(sheets.sheenColor)) {
       sheets.sheenColor = base.sheets.sheenColor;

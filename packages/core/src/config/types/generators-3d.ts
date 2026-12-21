@@ -104,6 +104,11 @@ export interface Sheets3DConfig extends BaseWallpaperConfig {
   type: 'sheets3d';
   sheets: {
     form: 'radial' | 'cascade' | 'wave';
+    /** Fine, periodic ripples on the open edge. */
+    fluting: number;
+    fluteCount: number;
+    /** Vertical rise from first sheet to last, in scene units. */
+    layerRise: number;
     sheen: number;
     sheenColor: string;
     layers: number;

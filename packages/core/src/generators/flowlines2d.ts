@@ -230,6 +230,10 @@ export function buildFlowlines2D(config: Flowlines2DConfig): FlowlineInstance[] 
     return lerp(a, b, fy);
   };
 
+  const vortex = clamp01(flow.vortex || 0);
+  const spiral = (flow.spiralDeg || 0) * Math.PI / 180;
+  const radial = Math.sin(spiral);
+  const tangent = Math.cos(spiral);
   const fieldAt = (xPx: number, yPx: number): Vec2 => {
     const e = epsilonPx;
     const ppx = psiAt(xPx + e, yPx);
@@ -241,6 +245,15 @@ export function buildFlowlines2D(config: Flowlines2DConfig): FlowlineInstance[] 
 
     let vx = dpsiDy;
     let vy = -dpsiDx;
+    if (vortex > 0) {
+      // Blend unit vectors first so noise frequency doesn't change the mix.
+      const x = xPx - w / 2;
+      const y = yPx - h / 2;
+      const k = vortex / Math.max(1, Math.hypot(x, y));
+      const residual = (1 - vortex) / Math.max(1e-9, Math.hypot(vx, vy));
+      vx = vx * residual + k * (radial * x - tangent * y);
+      vy = vy * residual + k * (radial * y + tangent * x);
+    }
     const len = Math.hypot(vx, vy);
     if (len < 1e-9) return { x: 0, y: 0 };
     vx = (vx / len) * strength;
