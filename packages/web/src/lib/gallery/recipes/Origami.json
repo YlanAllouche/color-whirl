@@ -1,0 +1,75 @@
+{
+  "type": "polygon2d",
+  "seed": 740,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#167b82",
+    "#2daaaa",
+    "#f1c981",
+    "#f58053",
+    "#fef2d2"
+  ],
+  "backgroundColor": "#132736",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 2.5
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 0.9,
+    "radius": 0.35,
+    "threshold": 0.85
+  },
+  "polygons": {
+    "mode": "scatter",
+    "shape": "polygon",
+    "count": 38,
+    "edges": 5,
+    "rMinPx": 130,
+    "rMaxPx": 391,
+    "jitter": 1,
+    "rotateJitterDeg": 180,
+    "grid": {
+      "kind": "square",
+      "cellPx": 80,
+      "jitter": 1
+    },
+    "star": {
+      "innerScale": 0.5
+    },
+    "fillOpacity": 0.75,
+    "stroke": {
+      "enabled": true,
+      "widthPx": 7,
+      "color": "#f9efd5",
+      "opacity": 1
+    },
+    "paletteMode": "weighted",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ]
+  }
+}

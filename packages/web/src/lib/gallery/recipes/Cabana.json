@@ -1,0 +1,84 @@
+{
+  "type": "bands2d",
+  "seed": 37,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#131423",
+    "#ed5426",
+    "#f29e27",
+    "#005e5e"
+  ],
+  "backgroundColor": "#f7e9cc",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "bands": {
+    "mode": "straight",
+    "seedOffset": 0,
+    "angleDeg": -37,
+    "bandWidthPx": 152,
+    "gapPx": 19,
+    "offsetPx": 0,
+    "jitterPx": 0,
+    "panel": {
+      "enabled": false,
+      "rectFrac": {
+        "x": 0.33,
+        "y": 0.33,
+        "w": 0.34,
+        "h": 0.34
+      },
+      "radiusPx": 0,
+      "fill": {
+        "enabled": false,
+        "color": "#0b0b10",
+        "opacity": 1
+      }
+    },
+    "fill": {
+      "enabled": true,
+      "opacity": 1
+    },
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.65
+    },
+    "waves": {
+      "amplitudePx": 36,
+      "wavelengthPx": 520,
+      "noiseAmount": 0.25,
+      "noiseScale": 0.9
+    },
+    "chevron": {
+      "amplitudePx": 68,
+      "wavelengthPx": 260,
+      "sharpness": 1.4,
+      "sharedPhase": true
+    },
+    "paletteMode": "cycle",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ]
+  }
+}

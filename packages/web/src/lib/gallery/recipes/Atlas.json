@@ -1,0 +1,60 @@
+{
+  "type": "ridges2d",
+  "seed": 296,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#0f4a3c",
+    "#357160",
+    "#78ab8e",
+    "#c8ceb0",
+    "#f2eacb"
+  ],
+  "backgroundColor": "#0e221b",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "ridges": {
+    "gridStepPx": 6,
+    "frequency": 2.4,
+    "detailFrequency": 7.5,
+    "detailAmplitude": 0.09,
+    "octaves": 5,
+    "warpAmount": 0.5,
+    "warpDepth": 0.25,
+    "warpFrequency": 1.6,
+    "contrast": 1.1,
+    "bias": -0.03,
+    "levels": 32,
+    "levelJitter": 0.08,
+    "lineWidthPx": 2.6,
+    "lineOpacity": 1,
+    "smoothing": 0.35,
+    "fillBands": {
+      "enabled": false,
+      "opacity": 0.18
+    },
+    "paletteMode": "weighted",
+    "colorWeights": [
+      0.58,
+      0.18,
+      0.12,
+      0.08,
+      0.04
+    ]
+  }
+}

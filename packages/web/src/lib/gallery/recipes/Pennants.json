@@ -1,0 +1,69 @@
+{
+  "type": "triangles2d",
+  "seed": 851,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#131423",
+    "#ed5426",
+    "#f29e27",
+    "#005e5e"
+  ],
+  "backgroundColor": "#f7e9cc",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 2.5
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 0.9,
+    "radius": 0.35,
+    "threshold": 0.85
+  },
+  "triangles": {
+    "mode": "tessellation",
+    "density": 1,
+    "scalePx": 166,
+    "jitter": 0,
+    "rotateJitterDeg": 25,
+    "insetPx": 13,
+    "fillOpacity": 0.95,
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.6
+    },
+    "paletteMode": "cycle",
+    "colorWeights": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "shading": {
+      "enabled": false,
+      "lightDeg": 35,
+      "strength": 0.25
+    }
+  }
+}
