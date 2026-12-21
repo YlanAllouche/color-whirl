@@ -31,7 +31,8 @@ export function disposeBasic3DPreview(refs: PreviewRefs): void {
 function getFallbackPreviewSize(
   canvasContainer: HTMLDivElement | null,
   aspect: number,
-  quality: FallbackQuality
+  quality: FallbackQuality,
+  rasterScale?: number
 ): {
   previewWidth: number;
   previewHeight: number;
@@ -45,7 +46,15 @@ function getFallbackPreviewSize(
   const cssWidth = Math.min(cw, ch * safeAspect);
   const cssHeight = cssWidth / safeAspect;
 
-  const scale = quality === 'interactive' ? 0.6 : 1.0;
+  // Bound the drawing buffer to a 4K frame, including on high-DPI displays.
+  let scale = quality === 'interactive' ? 0.6 : 1;
+  if (quality === 'final' && rasterScale !== undefined) {
+    scale = Math.min(
+      rasterScale,
+      Math.sqrt((3840 * 2160) / (cssWidth * cssHeight)),
+      4096 / Math.max(cssWidth, cssHeight)
+    );
+  }
   const previewWidth = Math.max(1, Math.round(cssWidth * scale));
   const previewHeight = Math.max(1, Math.round(cssHeight * scale));
 
@@ -76,7 +85,11 @@ function renderBasic3DOnce(
 
   const config = ctx.getConfig();
   const aspect = config.width / config.height;
-  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality);
+  // The sheet highlights can be thinner than a CSS pixel. Supersample them
+  // even at 1x, and let the browser resolve the image at its displayed size.
+  const mode = config.type === 'sheets3d' ? 'raster' : ctx.getRenderMode();
+  const scale = mode === 'path' ? undefined : Math.max(config.type === 'sheets3d' ? 2 : 1, window.devicePixelRatio);
+  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality, scale);
 
   let effective: WallpaperConfig = { ...config } as any;
 
@@ -91,8 +104,7 @@ function renderBasic3DOnce(
   try {
     const type = effective.type as Basic3DType;
     const p = ensureBasic3DPreview(ctx.refs, canvasHost, type);
-    const requestedMode = ctx.getRenderMode();
-    p.setMode(type === 'sheets3d' && requestedMode === 'path' ? 'raster' : requestedMode);
+    p.setMode(mode);
     p.renderOnce(effective as any, quality, {
       cameraOnly: !!opts?.cameraOnly,
       renderSize: { width: previewWidth, height: previewHeight }

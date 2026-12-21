@@ -50,12 +50,21 @@ try {
     el.value = v;
     el.dispatchEvent(new Event('input',{ bubbles:true }));
   },value);
+  const waitForSharpSheets = () => page.waitForFunction(() => {
+    const canvas = document.querySelector('.canvas-host canvas');
+    if (!canvas?.clientWidth) return false;
+    const density = Math.max(2, devicePixelRatio);
+    return Math.abs(canvas.width - canvas.clientWidth * density) <= 2 &&
+      Math.abs(canvas.height - canvas.clientHeight * density) <= 2;
+  });
 
   const original = await current();
   assert.equal(original.type, 'sheets3d');
   assert.equal(original.sheets.sheen, .85);
+  await waitForSharpSheets();
   await range('Layers',7);
   assert.equal((await current()).sheets.layers,7);
+  await waitForSharpSheets();
   const saved = new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(Error('Save JSON timed out')), 20000);
     client.on('Browser.downloadProgress', event => {
@@ -113,7 +122,7 @@ try {
     assert.equal(await page.$('.quick-side [role=alert]'),null);
     console.log('Opened',name,type);
   }
-  await page.setViewport({ width:390,height:844,isMobile:true,hasTouch:true });
+  await page.setViewport({ width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:3 });
   await page.waitForSelector('.canvas-host canvas');
   await page.waitForFunction(() => document.querySelector('.quick-side select')?.value === 'polygon2d');
   await open();
@@ -122,6 +131,7 @@ try {
   await input.uploadFile(savedPath);
   await page.waitForSelector('dialog[open]',{hidden:true});
   assert.deepEqual(await current(),edited);
+  await waitForSharpSheets();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
