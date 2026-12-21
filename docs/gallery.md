@@ -24,6 +24,21 @@ The picker keeps per-color material overrides and remembers your adjustments whe
 
 Use Raster, Sheets path lighting or Hybrid for matching raster exports. The separate GPU path preview on other 3D shapes can approximate the finish. Simplified SVG export omits it.
 
+## Moiré
+
+Open [Tidal Light](http://localhost:5173/?look=Tidal%20Light). The two grids have almost the same spacing and orientation. Where their lines drift into alignment, a much wider band appears. Lower **Grid detail** to 0 to isolate these bands, then raise it to reveal the fine lines again.
+
+- **Pitch** measures the spacing in a frame with a 1080-unit short side. Try 14 on both grids, then move B from 14 to 15 in tenths. Closer pitches generally make wider bands. The pattern keeps its proportions at the same aspect ratio.
+- **Phase** shifts one grid by a fraction of its spacing. Move B from 0 to 1 for a complete cycle. On [Gingham](http://localhost:5173/?look=Gingham), the mesh shifts along both axes.
+- **Angle** rotates each grid independently. In [Sundial](http://localhost:5173/?look=Sundial), the ring centers orbit the common origin. Move B from 40° toward A at 25° and watch the fan close.
+- Mix patterns with [Crossfade](http://localhost:5173/?look=Crossfade). Switch B from Waves to Lines to straighten the interference bands. The seed controls placement and the bends in Waves.
+
+![Tidal Light at three sampling resolutions](moire.webp)
+
+These 320 × 180 center crops show seed 1 at 320 × 180, 960 × 540 and 1920 × 1080 from left to right. Fine lines fade as they approach the pixel limit. The broad bands stay visible because the renderer filters their frequencies separately. Equal grids can produce a uniform color when their lines are too fine to resolve.
+
+While dragging, Moiré uses a small preview. After you pause, it samples at display density up to the recipe dimensions and a 4K pixel budget. Export draws at the requested resolution in strips. View the PNG at 100% to judge fine lines, since resizing or lossy compression can introduce additional patterns. The new `moire2d` recipes support PNG, JPEG and WebP and require a version that recognizes this type.
+
 ## Fluid Ink
 
 Start with [Malachite](http://localhost:5173/?look=Malachite). Set **Swirl** to 0 to see the original ribbons of dye. Raise it to 0.73 and advance **Flow steps** one at a time to fold the ribbons around successive vortices. **Scale** zooms in around the center. Change the seed to move the vortices.
