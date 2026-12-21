@@ -3,6 +3,7 @@ import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3
 import { applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
+import { sheetLightDepth } from './generators/sheet-light.js';
 import { sheetDepthRange } from './generators/sheet-sweep.js';
 
 function recipe(sheets: Record<string, unknown>, seed = 15) {
@@ -25,6 +26,19 @@ assert.equal(rippled.sheets.fluteCount, 28);
 assert.equal(rippled.sheets.layerRise, -3);
 assert.equal(recipe({}).sheets.fluting, 0);
 assert.equal(recipe({}).sheets.layerRise, 0);
+
+const traced = recipe({ form: 'cascade', spacing: 0.05, thickness: 1, roughness: 5, translucency: -2, traceSamples: 999 });
+assert.equal(traced.sheets.thickness, 0.06);
+assert.equal(traced.sheets.roughness, 1);
+assert.equal(traced.sheets.translucency, 0);
+assert.equal(traced.sheets.traceSamples, 128);
+for (const y of [-9, 0, 5]) {
+  const back = sheetLightDepth(100, y, 1, traced.sheets);
+  const front = sheetLightDepth(-100, y, 2, traced.sheets);
+  assert.ok(front - back > traced.sheets.thickness);
+}
+assert.equal(sheetLightDepth(9, 2, 0, { ...traced.sheets, keepLayerOrder: false }), 9);
+assert.equal(sheetLightDepth(9, 2, 0, { ...traced.sheets, form: 'radial' }), 9);
 
 const swept = recipe({ form: 'cascade' });
 assert.equal(swept.sheets.keepLayerOrder, true);

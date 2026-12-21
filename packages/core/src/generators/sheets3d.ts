@@ -8,6 +8,7 @@ import { chainOnBeforeCompile } from '../materials/utils.js';
 import { createSurfaceMaterial } from '../materials.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
+import { applySheetLight, type SheetLightFrame } from './sheet-light.js';
 import { sheetDepthRange } from './sheet-sweep.js';
 import { createFoldedLayers, SHEET_HEIGHT } from './sheets-geometry.js';
 import { clamp, createProceduralEnvironment } from './triangles3d/utils.js';
@@ -332,10 +333,11 @@ function resolveSheetFrame(renderer: THREE.WebGLRenderer, width: number, height:
   }
 }
 
-export function renderSheets3DToCanvas(config: Sheets3DConfig, canvas?: HTMLCanvasElement): HTMLCanvasElement {
+export function renderSheets3DToCanvas(config: Sheets3DConfig, canvas?: HTMLCanvasElement, light?: SheetLightFrame): HTMLCanvasElement {
   const { scene, camera, renderer } = createSheets3DScene(config, { canvas, preserveDrawingBuffer: true, pixelRatio: 1 });
   const { width, height, bloom } = config;
   try {
+    if (light) applySheetLight(scene, config.sheets, light);
     // MSAA samples triangle coverage but shades the glint only once per pixel.
     // Supersample within a 4K budget and fall back if the GPU clamps the buffer.
     const limit = Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -352,6 +354,12 @@ export function renderSheets3DToCanvas(config: Sheets3DConfig, canvas?: HTMLCanv
   } finally {
     scene.userData.__wmDisposeProceduralEnvironment?.();
     if (scene.background instanceof THREE.Texture) scene.background.dispose();
+    scene.traverse(obj => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry.dispose();
+        obj.material.dispose();
+      }
+    });
     renderer.dispose();
   }
 }

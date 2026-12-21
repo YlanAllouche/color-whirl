@@ -106,6 +106,11 @@ export interface Sheets3DConfig extends BaseWallpaperConfig {
     form: 'radial' | 'cascade' | 'wave';
     /** Keep swept folds in stack order, preserving depth within each sheet. */
     keepLayerOrder: boolean;
+    /** Thin sheet lighting controls for the path traced renderer. */
+    thickness: number;
+    roughness: number;
+    translucency: number;
+    traceSamples: number;
     /** Fine, periodic ripples on the open edge. */
     fluting: number;
     fluteCount: number;

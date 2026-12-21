@@ -234,6 +234,10 @@ export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
   sheets: {
     form: 'radial',
     keepLayerOrder: true,
+    thickness: 0.012,
+    roughness: 0.55,
+    translucency: 0.18,
+    traceSamples: 24,
     fluting: 0,
     fluteCount: 12,
     layerRise: 0,
