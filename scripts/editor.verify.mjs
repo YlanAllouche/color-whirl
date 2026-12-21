@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE } from '../packages/core/dist/index.js';
+import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 
 const base = process.env.EDITOR_URL || 'http://localhost:5173';
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
@@ -201,7 +201,31 @@ try {
   assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'hybrid');
   await page.select(mode, 'raster');
   await page.waitForSelector('select[aria-label="Light samples"]', { hidden: true });
-  assert.equal((await current()).type, 'spheres3d');
+  const neutral = await current();
+  assert.equal(neutral.type, 'spheres3d');
+
+  // Studio presets are partial edits. Exercise the narrow inspector and
+  // make sure a locked color survives randomization of the lighting panel.
+  await page.click('.tool.switch');
+  await page.click('.mobile-tab:nth-child(2)');
+  const lighting = '.mobile-drawer [data-panel-id="lighting"]';
+  await page.click(lighting + ' .panel-header');
+  await page.waitForSelector(lighting + ' .studio');
+  assert.ok(await page.$eval(lighting + ' .studio', el => el.scrollWidth <= el.clientWidth));
+  const preset = STUDIO_PRESETS.find(p => p.name === 'Afterglow');
+  await page.$eval(lighting, (el, name) => {
+    [...el.querySelectorAll('.preset')].find(b => b.textContent.trim() === name).click();
+  }, preset.name);
+  const colored = { ...neutral, lighting: applyStudioPreset(neutral.lighting, preset) };
+  assert.deepEqual(await current(), colored);
+  await page.click('[aria-label=Undo]');
+  assert.deepEqual(await current(), neutral);
+  await page.click('[aria-label=Redo]');
+  assert.deepEqual(await current(), colored);
+  await page.click(lighting + ' .colors .setting-title');
+  await page.click(lighting + ' .panel-randomize');
+  const randomized = await current();
+  assert.equal(randomized.lighting.keyColor, preset.keyColor);
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {

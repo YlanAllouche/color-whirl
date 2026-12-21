@@ -1,3 +1,4 @@
+import { addSceneLighting } from '../studio.js';
 import * as THREE from 'three';
 import type { PopsicleConfig, EnvironmentStyle, BubblesConfig } from '../../types.js';
 import { buildBubbles, buildBubblesSeed, buildBubblesInteriorWalls } from '../../bubbles.js';
@@ -75,28 +76,7 @@ export function createPopsicleScene(
   );
   applyOrthographicCameraFromConfig(camera, cameraConfig);
 
-  if (lighting.enabled) {
-    const ambientLight = new THREE.AmbientLight(0xffffff, lighting.ambientIntensity);
-    scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(0xffffff, lighting.intensity);
-    directionalLight.position.set(lighting.position.x, lighting.position.y, lighting.position.z);
-    directionalLight.castShadow = !!shadows?.enabled;
-    scene.add(directionalLight);
-    if (shadows?.enabled) {
-      const map = Math.max(256, Math.min(8192, Math.round(Number(shadows.mapSize) || 2048)));
-      directionalLight.shadow.mapSize.set(map, map);
-      directionalLight.shadow.bias = Number(shadows.bias) || 0;
-      directionalLight.shadow.normalBias = Number(shadows.normalBias) || 0;
-    }
-
-    const fillLight = new THREE.DirectionalLight(0xffffff, lighting.intensity * 0.3);
-    fillLight.position.set(-lighting.position.x, -lighting.position.y, lighting.position.z * 0.5);
-    scene.add(fillLight);
-  } else {
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1);
-    scene.add(ambientLight);
-  }
+  addSceneLighting(scene, lighting, shadows);
 
   const nColors = Math.max(1, colors.length);
 

@@ -1,4 +1,6 @@
-import type { WallpaperConfig } from '@wallpaper-maker/core';
+import { STUDIO_CHANNELS, type WallpaperConfig } from '@wallpaper-maker/core';
+
+const studioPaths = new Set([...STUDIO_CHANNELS, 'rimStrength'].map(key => 'lighting.' + key));
 
 export type LockMap = Record<string, boolean>;
 
@@ -103,13 +105,14 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     merged.collisions = cloneAny(current.collisions);
   }
 
-  // Apply UI locks (by config path). Skip paths that don't exist on either config.
+  // Random recipes omit the opt-in studio fields. Locked colors still
+  // belong to the incoming rig when switching between 3D generators.
   for (const [path, locked] of Object.entries(locks)) {
     if (!locked) continue;
     const curVal = getAtPath(current as any, path);
     if (typeof curVal === 'undefined') continue;
     const nextVal = getAtPath(merged as any, path);
-    if (typeof nextVal === 'undefined') continue;
+    if (typeof nextVal === 'undefined' && !(currentIs3D && nextIs3D && studioPaths.has(path))) continue;
     setAtPath(merged as any, path, cloneAny(curVal));
   }
 

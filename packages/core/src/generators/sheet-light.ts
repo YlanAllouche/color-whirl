@@ -16,6 +16,7 @@ export interface SheetLightInput extends SheetLightGrid {
   albedo: Float32Array;
   emission: Float32Array;
   light: [number, number, number];
+  keyColor?: number[];
   intensity: number;
   ambient: number;
   transmission: number;
@@ -86,6 +87,7 @@ export function createSheetLightInput(scene: THREE.Scene, config: Sheets3DConfig
   return {
     columns, rows, layers: meshes.length, closed: s.form === 'radial' && s.wrap === 1,
     positions, albedo, emission, light: [x, y, z],
+    keyColor: new THREE.Color(lighting.keyColor ?? '#ffffff').toArray(),
     intensity: lighting.enabled ? lighting.intensity : 0,
     ambient: (lighting.enabled ? lighting.ambientIntensity : 1) + (environment.enabled ? environment.intensity : 0),
     transmission: s.translucency * Math.exp(-24 * s.thickness),

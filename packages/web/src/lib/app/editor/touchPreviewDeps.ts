@@ -453,6 +453,10 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   void c.camera?.elevation;
   void c.lighting?.enabled;
   void c.lighting?.traceSamples;
+  void c.lighting?.keyColor;
+  void c.lighting?.fillColor;
+  void c.lighting?.rimColor;
+  void c.lighting?.rimStrength;
   void c.lighting?.intensity;
   void c.lighting?.position?.x;
   void c.lighting?.position?.y;

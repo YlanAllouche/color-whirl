@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { resolvePaletteConfig } from '@wallpaper-maker/core';
+import { addStudioLights, updateStudioLights, resolvePaletteConfig } from '@wallpaper-maker/core';
 import { EnvironmentCache } from './preview-environment.js';
 import { createRoundedBox } from './preview-geometry.js';
 import {
@@ -166,20 +166,9 @@ export class PopsicleRasterPipeline {
       this.hemiLight.intensity = Math.max(0.0, effective.lighting.ambientIntensity * 0.55);
       this.hemiLight.visible = true;
 
-      this.keyLight.intensity = effective.lighting.intensity;
-      this.keyLight.position.set(effective.lighting.position.x, effective.lighting.position.y, effective.lighting.position.z);
-      this.keyLight.visible = true;
+      updateStudioLights(effective.lighting, this.keyLight, this.fillLight, this.rimLight, 'popsicle-web');
+      this.keyLight.visible = this.fillLight.visible = true;
       this.keyLight.castShadow = useShadows;
-
-      this.fillLight.intensity = effective.lighting.intensity * 0.3;
-      this.fillLight.position.set(-effective.lighting.position.x, -effective.lighting.position.y, effective.lighting.position.z * 0.5);
-      this.fillLight.visible = true;
-      this.fillLight.castShadow = false;
-
-      this.rimLight.intensity = effective.lighting.intensity * 0.25;
-      this.rimLight.position.set(effective.lighting.position.x * 0.2, -effective.lighting.position.y, effective.lighting.position.z * 1.2);
-      this.rimLight.visible = true;
-      this.rimLight.castShadow = false;
     } else {
       this.ambientLight.intensity = 1;
       this.ambientLight.visible = true;
@@ -704,15 +693,7 @@ export async function renderRasterToCanvas(config: PopsicleConfig): Promise<HTML
         Math.max(0.0, config.lighting.ambientIntensity * 0.55)
       )
     );
-    keyLight = new THREE.DirectionalLight(0xffffff, config.lighting.intensity);
-    keyLight.position.set(config.lighting.position.x, config.lighting.position.y, config.lighting.position.z);
-    scene.add(keyLight);
-    const fill = new THREE.DirectionalLight(0xffffff, config.lighting.intensity * 0.3);
-    fill.position.set(-config.lighting.position.x, -config.lighting.position.y, config.lighting.position.z * 0.5);
-    scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffffff, config.lighting.intensity * 0.25);
-    rim.position.set(config.lighting.position.x * 0.2, -config.lighting.position.y, config.lighting.position.z * 1.2);
-    scene.add(rim);
+    keyLight = addStudioLights(scene, config.lighting, 'popsicle-web');
   } else {
     scene.add(new THREE.AmbientLight(0xffffff, 1));
   }

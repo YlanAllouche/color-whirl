@@ -125,6 +125,7 @@ export function traceHybridLight(input: HybridInput, publish?: (frame: HybridFra
   const surface = new Float32Array(width * height * 4);
   const sums = new Float32Array(surface.length);
   const incident = new Float32Array(width * height);
+  const color = input.keyColor ?? [1, 1, 1];
   const key = new Vector3().fromArray(input.light), up = new Vector3().fromArray(input.up);
   const ray = new Ray(), normal = new Vector3(), throughput = new Vector3();
   const epsilon = Math.max(0.00001, spanX * 0.00002);
@@ -173,11 +174,11 @@ export function traceHybridLight(input: HybridInput, publish?: (frame: HybridFra
           }
           if (!mat) {
             if (bounce > 0) {
-              const sky = input.ambient * (0.8 + 0.35 * ray.direction.dot(up))
-                + input.intensity * 1.6 * Math.max(0, ray.direction.dot(key)) ** 5;
-              sums[k] += throughput.x * sky;
-              sums[k + 1] += throughput.y * sky;
-              sums[k + 2] += throughput.z * sky;
+              const sky = input.ambient * (0.8 + 0.35 * ray.direction.dot(up));
+              const direct = input.intensity * 1.6 * Math.max(0, ray.direction.dot(key)) ** 5;
+              sums[k] += throughput.x * (sky + direct * color[0]);
+              sums[k + 1] += throughput.y * (sky + direct * color[1]);
+              sums[k + 2] += throughput.z * (sky + direct * color[2]);
             }
             break;
           }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-import { buildBubbles, buildBubblesSeed, resolvePaletteConfig } from '@wallpaper-maker/core';
+import { addStudioLights, buildBubbles, buildBubblesSeed, resolvePaletteConfig } from '@wallpaper-maker/core';
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
 import { EnvironmentCache } from './preview-environment.js';
 import { createRoundedBox } from './preview-geometry.js';
@@ -545,15 +545,7 @@ export class PopsiclePathTracer {
       scene.add(new THREE.AmbientLight(0xffffff, config.lighting.ambientIntensity));
       const hemi = new THREE.HemisphereLight(0xffffff, 0x0b0b10, Math.max(0.0, config.lighting.ambientIntensity * 0.55));
       scene.add(hemi);
-      const key = new THREE.DirectionalLight(0xffffff, config.lighting.intensity);
-      key.position.set(config.lighting.position.x, config.lighting.position.y, config.lighting.position.z);
-      scene.add(key);
-      const fill = new THREE.DirectionalLight(0xffffff, config.lighting.intensity * 0.3);
-      fill.position.set(-config.lighting.position.x, -config.lighting.position.y, config.lighting.position.z * 0.5);
-      scene.add(fill);
-      const rim = new THREE.DirectionalLight(0xffffff, config.lighting.intensity * 0.25);
-      rim.position.set(config.lighting.position.x * 0.2, -config.lighting.position.y, config.lighting.position.z * 1.2);
-      scene.add(rim);
+      addStudioLights(scene, config.lighting, 'popsicle-web');
     } else {
       scene.add(new THREE.AmbientLight(0xffffff, 1));
     }
