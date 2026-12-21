@@ -1,3 +1,4 @@
+import { verifySatin } from './satin.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
@@ -125,6 +126,12 @@ try {
       const options = label => page.$$eval('select[aria-label="' + label + '"] option', nodes => nodes.map(n => n.value));
       assert.deepEqual(await options('Render mode'), ['raster', 'hybrid']);
       assert.deepEqual(await options('Export format'), ['png', 'jpg', 'webp']);
+      await page.select('.quick-side select[aria-label="Material"]', 'satin');
+      const satin = await current();
+      assert.deepEqual(satin, { ...recipe, texture: 'satin',
+        textureParams: { ...recipe.textureParams, satin: { strength: 0.8, direction: 0 } } });
+      await page.click('[aria-label=Undo]');
+      assert.deepEqual(await current(), recipe);
       await range('Layer spacing', 0.01);
       assert.equal((await current()).paper.spacing, 0.01);
       await page.click('[aria-label=Undo]');
@@ -173,6 +180,8 @@ try {
   // with the same high-density edges and allow switching back to raster.
   const traced = structuredClone(edited);
   Object.assign(traced.sheets, { layers: 2, traceSamples: 4 });
+  traced.texture = 'satin';
+  traced.textureParams.satin = { strength: 0, direction: 75 };
   const tracedPath = join(downloads, 'traced.json');
   await writeFile(tracedPath, JSON.stringify({ v: 1, c: traced, m: 'path', f: 'png' }));
   await open();
@@ -184,11 +193,17 @@ try {
   await waitForSharpSheets();
   assert.equal(await page.$('.quick-side [role=alert]'), null);
   assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'path');
+  assert.equal(await page.$eval('[aria-label="Satin direction"]', el => el.value), '75');
+  await range('Satin stretch', 0.84);
+  assert.equal((await current()).textureParams.satin.strength, 0.84);
+  assert.ok(await page.$eval('.quick-side aside', el => el.scrollWidth <= el.clientWidth + 1));
   await page.select(mode, 'raster');
   await waitForSharpSheets();
   assert.equal(await page.$('select[aria-label="Light samples"]'), null);
   const hybrid = JSON.parse(await readFile(recipes + 'Candyfloss.json', 'utf8'));
   hybrid.lighting.traceSamples = 4;
+  hybrid.texture = 'satin';
+  hybrid.textureParams.satin = { strength: 0.72, direction: 35 };
   const hybridPath = join(downloads, 'hybrid.json');
   await writeFile(hybridPath, JSON.stringify({ v: 1, c: hybrid, m: 'hybrid', f: 'png' }));
   await open();
@@ -203,6 +218,8 @@ try {
   await page.waitForSelector('select[aria-label="Light samples"]', { hidden: true });
   const neutral = await current();
   assert.equal(neutral.type, 'spheres3d');
+  assert.equal(neutral.texture, 'satin');
+  assert.deepEqual(neutral.textureParams.satin, hybrid.textureParams.satin);
 
   // Studio presets are partial edits. Exercise the narrow inspector and
   // make sure a locked color survives randomization of the lighting panel.
@@ -226,6 +243,15 @@ try {
   await page.click(lighting + ' .panel-randomize');
   const randomized = await current();
   assert.equal(randomized.lighting.keyColor, preset.keyColor);
+  assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
+
+  // Restore the mobile inspector before verifySatin opens its own recipe.
+  await page.click(lighting + ' .colors .setting-title');
+  await page.click(lighting + ' .panel-header');
+  await page.click('.tool.switch');
+  await page.waitForSelector('.quick-side select[aria-label="Material"]');
+  await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  await verifySatin({ page, base, recipes, current, range });
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {

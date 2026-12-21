@@ -1,3 +1,4 @@
+import { cloneTextureParams } from '$lib/app/config/materials';
 import { STUDIO_CHANNELS, type WallpaperConfig } from '@wallpaper-maker/core';
 
 const studioPaths = new Set([...STUDIO_CHANNELS, 'rimStrength'].map(key => 'lighting.' + key));
@@ -49,11 +50,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     palette: {
       overrides: Array.isArray((next as any).palette?.overrides) ? cloneAny((next as any).palette.overrides) : []
     } as any,
-    textureParams: {
-      drywall: { ...next.textureParams.drywall },
-      glass: { ...next.textureParams.glass },
-      cel: { ...next.textureParams.cel }
-    },
+    textureParams: cloneTextureParams(next.textureParams),
     voronoi: {
       ...((next as any).voronoi ?? {}),
       nucleus: { ...(((next as any).voronoi?.nucleus ?? { enabled: false }) as any) }
@@ -104,6 +101,9 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
   if (currentIs3D && nextIs3D) {
     merged.collisions = cloneAny(current.collisions);
   }
+
+  // Satin is opt-in and has no randomized settings to replace these.
+  if (current.textureParams.satin) merged.textureParams.satin = { ...current.textureParams.satin };
 
   // Random recipes omit the opt-in studio fields. Locked colors still
   // belong to the incoming rig when switching between 3D generators.

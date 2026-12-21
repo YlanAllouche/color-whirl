@@ -1,3 +1,4 @@
+import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { addStudioLights, buildBubbles, buildBubblesSeed, resolvePaletteConfig } from '@wallpaper-maker/core';
@@ -362,11 +363,7 @@ export class PopsiclePathTracer {
     const next: PopsicleConfig = {
       ...config,
       colors: [...config.colors],
-      textureParams: {
-        drywall: { ...config.textureParams.drywall },
-        glass: { ...config.textureParams.glass },
-        cel: { ...config.textureParams.cel }
-      },
+      textureParams: cloneTextureParams(config.textureParams),
       facades: {
         side: { ...config.facades.side },
         grazing: { ...config.facades.grazing },

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import { supportsSvgExport } from '$lib/app/config/config';
   import LightingControls from './LightingControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
@@ -102,13 +103,7 @@
       </label>
     {/each}
     {#if editor.derived.is3DType}
-      <label class="line">Material
-        <select bind:value={config.texture}>
-          {#each ['matte','glossy','metallic','glass','mirror','cel','drywall'] as texture}
-            <option value={texture}>{texture[0].toUpperCase() + texture.slice(1)}</option>
-          {/each}
-        </select>
-      </label>
+      <MaterialPicker {config} />
     {/if}
   </section>
   <section>
@@ -133,7 +128,6 @@
   section:last-child { border:none; }
   .line,.palette,.colors,.examples,.check { display:flex; align-items:center; gap:9px; }
   .line { justify-content:space-between; }
-  .slider + .line { margin-top:12px; }
   h3 { margin:0; font:600 14px var(--font-ui); color:var(--text0); }
   select,button { font:500 13px var(--font-ui); background:#25262b; border:1px solid #404147; border-radius:6px; padding:0 10px; color:#f0f0f2; height:34px; cursor:pointer; min-width:0; }
   select { padding-right:5px; }

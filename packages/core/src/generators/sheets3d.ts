@@ -270,6 +270,8 @@ export function addSheetLayers(scene: THREE.Scene, config: Sheets3DConfig) {
     if (gradient) applySheetGradient(geometry, config.sheets, i, stops);
     const paletteIndex = gradient ? 0 : pickPaletteIndex(paletteMode, i, rng, weights, nColors);
     const mesh = new THREE.Mesh(geometry, paletteMaterials[paletteIndex]);
+    // Interpolate the weave across curved folds instead of using one direction per triangle.
+    if (mesh.material.userData.satin) geometry.computeTangents();
     if (ordered) {
       // Assign depth after camera clipping. Self-occlusion, lighting and
       // shadow maps still use the original mesh, including its curled lip.

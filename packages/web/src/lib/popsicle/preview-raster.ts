@@ -1,3 +1,4 @@
+import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -626,11 +627,7 @@ export class PopsicleRasterPipeline {
     const next: PopsicleConfig = {
       ...config,
       colors: [...config.colors],
-      textureParams: {
-        drywall: { ...config.textureParams.drywall },
-        glass: { ...config.textureParams.glass },
-        cel: { ...config.textureParams.cel }
-      },
+      textureParams: cloneTextureParams(config.textureParams),
       facades: {
         side: { ...config.facades.side },
         grazing: { ...config.facades.grazing },

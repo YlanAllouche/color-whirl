@@ -10,6 +10,7 @@ import {
   applyPaperCutCamera,
   createPaperCut3DScene,
   applySheetLight,
+  updateSatin,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -68,6 +69,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
   // These configs are plain data; JSON.stringify is stable enough here.
   const normalized: any = {
     ...config,
+    textureParams: { ...config.textureParams, satin: undefined },
     camera: {}
   };
   if (normalized.bloom) {
@@ -223,6 +225,10 @@ export class Basic3DPreview {
     }
 
     if (!this.renderer || !this.scene || !this.camera) return;
+
+    if (!needsBuild && shouldComputeSig && config.textureParams.satin) {
+      updateSatin(this.scene, config.textureParams.satin);
+    }
 
     // Size (keep consistent with config dimensions).
     this.renderer.setPixelRatio(1);

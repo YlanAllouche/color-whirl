@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
 
@@ -157,22 +158,7 @@
 
     <details class="control-details">
       <summary class="control-details-summary">Material</summary>
-      <label class="control-row">
-        <button type="button" class="setting-title" class:locked={isLocked('texture')} onclick={() => toggleLock('texture')} title="Click to lock/unlock for randomize">Texture</button>
-        <Dropdown
-          bind:value={config.texture}
-          ariaLabel="Texture"
-          options={[
-            { value: 'glossy', label: 'Glossy' },
-            { value: 'matte', label: 'Matte' },
-            { value: 'metallic', label: 'Metallic' },
-            { value: 'drywall', label: 'Drywall' },
-            { value: 'glass', label: 'Glass' },
-            { value: 'mirror', label: 'Mirror' },
-            { value: 'cel', label: 'Cel' }
-          ]}
-        />
-      </label>
+      <MaterialPicker {config} {isLocked} {toggleLock} />
 
       {#if config.texture === 'drywall'}
         <label class="control-row slider">

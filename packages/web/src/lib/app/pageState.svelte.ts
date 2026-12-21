@@ -1,3 +1,4 @@
+import { cloneTextureParams } from '$lib/app/config/materials';
 import { onMount, untrack } from 'svelte';
 import { HybridLighting } from '$lib/basic3d/hybrid-lighting';
 import { SheetLighting } from '$lib/basic3d/sheet-lighting';
@@ -630,11 +631,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     }
     next.backgroundColor = current.backgroundColor;
     next.texture = current.texture;
-    next.textureParams = {
-      drywall: { ...current.textureParams.drywall },
-      glass: { ...current.textureParams.glass },
-      cel: { ...current.textureParams.cel }
-    };
+    next.textureParams = cloneTextureParams(current.textureParams);
     (next as any).voronoi = {
       ...((current as any).voronoi ?? {}),
       nucleus: { ...(((current as any).voronoi?.nucleus ?? { enabled: false }) as any) }

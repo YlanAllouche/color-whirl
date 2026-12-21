@@ -45,7 +45,19 @@
       "items": { "type": "string" }
     },
     "backgroundColor": { "type": "string" },
-    "texture": { "type": "string" },
+    "texture": { "type": "string", "examples": ["matte", "satin", "glossy"] },
+    "textureParams": {
+      "type": "object",
+      "properties": {
+        "satin": {
+          "type": "object",
+          "properties": {
+            "strength": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.8 },
+            "direction": { "type": "number", "minimum": 0, "maximum": 180, "default": 0 }
+          }
+        }
+      }
+    },
     "palette": {
       "type": "object",
       "properties": {

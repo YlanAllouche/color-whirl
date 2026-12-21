@@ -10,6 +10,20 @@
 4. **Change the finish.** Open [Candyfloss](http://localhost:5173/?look=Candyfloss) and switch the material between Glossy, Metallic and Cel. Compare with [Obsidian](http://localhost:5173/?look=Obsidian). Drag to orbit. The buttons below the canvas work without dragging.
 5. **Keep a version.** Use **Save JSON** for the editable settings or **Export** for the wallpaper. Load a file through **Gallery → Open JSON**. Gallery picks keep your current canvas size. File import restores the saved dimensions. Stars remember built-in looks, so save the JSON of any edits you want to keep.
 
+## Satin on 3D shapes
+
+Choose **Material → Satin** in Essentials or All controls. **Stretch** changes the highlight from round at 0 to elongated at 1. **Direction** turns it through 180° relative to the surface. Try 0° and 90° on the right crest of [Cobalt](http://localhost:5173/?look=Cobalt) or the rounded edges of [Sorbet](http://localhost:5173/?look=Sorbet). Flat faces catch a more even sheen. Each face follows its own texture coordinates, so the direction can change at a seam.
+
+Both comparisons show the original Matte on the left and Satin at 0.8 stretch and 0° on the right. Each pair uses the same camera, palette, lights and seed at 1920 × 1080 in Raster.
+
+![Cobalt, seed 15. Satin spreads a soft highlight across the upper folds.](materials/Cobalt.webp)
+
+![Sorbet, seed 1036. Satin catches light along the bevels of the sticks.](materials/Sorbet.webp)
+
+The picker keeps per-color material overrides and remembers your adjustments when you switch finishes. Old recipes keep their existing material. To try Satin in a recipe, change only `"texture": "matte"` to `"texture": "satin"`. Optional `textureParams.satin` settings are `{ "strength": 0.8, "direction": 0 }` by default. Randomize keeps its previous choices. Lock Material in All controls to keep Satin during randomization.
+
+Use Raster, Sheets path lighting or Hybrid for matching raster exports. The separate GPU path preview on other 3D shapes can approximate the finish. Simplified SVG export omits it.
+
 ## Fluid Ink
 
 Start with [Malachite](http://localhost:5173/?look=Malachite). Set **Swirl** to 0 to see the original ribbons of dye. Raise it to 0.73 and advance **Flow steps** one at a time to fold the ribbons around successive vortices. **Scale** zooms in around the center. Change the seed to move the vortices.

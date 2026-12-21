@@ -1,8 +1,16 @@
-export type TextureType = 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
+export type TextureType = 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
 
 export type GlassStyle = 'simple' | 'frosted' | 'thick' | 'stylized';
 
+export interface SatinSettings {
+  /** Directional stretch, 0..1. */
+  strength: number;
+  /** Degrees from the surface U axis, 0..180. */
+  direction: number;
+}
+
 export interface TextureParams {
+  satin?: SatinSettings;
   drywall: {
     /** 0..1 */
     grainAmount: number;
