@@ -1,5 +1,7 @@
 # Glass, mirror and diffuse reference scenes
 
+See the [GPU path export feasibility study](path-export.md) for measured convergence, transmission depth, cancellation, memory and the release recommendation.
+
 Run from the repository root with Node 20, pnpm 8.15.4 and system Chromium. The benchmark starts a private Vite server at 127.0.0.1:5178 with strict port selection and shuts it down afterward. Run it separately from the editor preview on that port.
 
 ```sh
