@@ -1,0 +1,37 @@
+{
+  "type": "fluidink2d",
+  "seed": 1,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#072543",
+    "#006474",
+    "#57c3bc",
+    "#fff1cf",
+    "#c58a49"
+  ],
+  "backgroundColor": "#031732",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "fluidInk": {
+    "swirl": 0.73,
+    "mixing": 0.1,
+    "flowSteps": 17,
+    "scale": 1.32
+  }
+}

@@ -1,6 +1,6 @@
 # Exploring ColorWhirl
 
-[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse 63 looks across all 14 generators. Star anything you want to revisit on this device.
+[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse looks across all generators. Star anything you want to revisit on this device.
 
 ## A five-minute tour
 
@@ -9,6 +9,18 @@
 3. **Turn currents into rings.** Open [Nautilus](http://localhost:5173/?look=Nautilus). Move **Vortex** between 0 and 1 to blend irregular flow with circular motion. Set **Spiral angle** near 0° for rings, then move toward ±90° for spokes. Try [Corona](http://localhost:5173/?look=Corona) for short streaks.
 4. **Change the finish.** Open [Candyfloss](http://localhost:5173/?look=Candyfloss) and switch the material between Glossy, Metallic and Cel. Compare with [Obsidian](http://localhost:5173/?look=Obsidian). Drag to orbit. The buttons below the canvas work without dragging.
 5. **Keep a version.** Use **Save JSON** for the editable settings or **Export** for the wallpaper. Load a file through **Gallery → Open JSON**. Gallery picks keep your current canvas size. File import restores the saved dimensions. Stars remember built-in looks, so save the JSON of any edits you want to keep.
+
+## Fluid Ink
+
+Start with [Malachite](http://localhost:5173/?look=Malachite). Set **Swirl** to 0 to see the original ribbons of dye. Raise it to 0.73 and advance **Flow steps** one at a time to fold the ribbons around successive vortices. **Scale** zooms in around the center. Change the seed to move the vortices.
+
+- For fine marble veins, keep **Mixing** below 0.2. Move a pale swatch between dark colors to pick out the folds.
+- For a translucent wash, try [Petal Mist](http://localhost:5173/?look=Petal%20Mist). Mixing near 0.9 softens the borders and brings the background through the dye.
+- For colorful currents, open [Riptide](http://localhost:5173/?look=Riptide). Reduce Flow steps from 24 to 8 to see how the larger shapes formed.
+
+The same seed and settings place the dye in the same coordinates at any resolution with the same aspect ratio. Dragging uses up to 57,600 samples. The settled preview and raster export use up to 8,294,400 samples and 8,192 per side. Larger exports scale this image to the requested dimensions. Very tight folds blend together below pixel size. The renderer backtracks through a sequence of vortices and blends the initial pigments procedurally. It does not simulate physical diffusion.
+
+Save the plain JSON and run `pnpm cli --config @Malachite.json --output Malachite.png` to render it again. Fluid Ink supports PNG, JPEG and WebP. Older builds do not recognize the new `fluidink2d` recipe type.
 
 ## Path traced lighting for Sheets
 
