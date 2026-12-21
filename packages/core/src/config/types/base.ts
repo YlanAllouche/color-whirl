@@ -345,6 +345,11 @@ export interface CameraConfig {
 }
 
 export interface LightingConfig {
+  keyColor?: string;
+  fillColor?: string;
+  rimColor?: string;
+  /** Relative to key intensity. Defaults to 1 with a rim color, otherwise 0. */
+  rimStrength?: number;
   traceSamples?: number;
   enabled: boolean;
   intensity: number;
