@@ -11,6 +11,7 @@ import {
   createPaperCut3DScene,
   applySheetLight,
   updateSatin,
+  updateSoftbox,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -70,6 +71,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
   const normalized: any = {
     ...config,
     textureParams: { ...config.textureParams, satin: undefined },
+    lighting: { ...config.lighting, softbox: undefined },
     camera: {}
   };
   if (normalized.bloom) {
@@ -226,6 +228,7 @@ export class Basic3DPreview {
 
     if (!this.renderer || !this.scene || !this.camera) return;
 
+    if (!needsBuild && shouldComputeSig) updateSoftbox(this.scene, config.lighting);
     if (!needsBuild && shouldComputeSig && config.textureParams.satin) {
       updateSatin(this.scene, config.textureParams.satin);
     }

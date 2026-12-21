@@ -1,3 +1,4 @@
+import { verifySoftbox } from './softbox.verify.mjs';
 import { verifySatin } from './satin.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -267,13 +268,20 @@ try {
   assert.deepEqual(await current(), neutral);
   await page.click('[aria-label=Redo]');
   assert.deepEqual(await current(), colored);
+  // Keep the panel enabled while randomizing so its controls stay mounted.
+  const enableLock = lighting + ' label.checkbox > .setting-title';
+  await page.click(enableLock);
+  const softbox = await verifySoftbox({ page, current, lighting, colored });
   await page.click(lighting + ' .colors .setting-title');
   await page.click(lighting + ' .panel-randomize');
   const randomized = await current();
   assert.equal(randomized.lighting.keyColor, preset.keyColor);
+  assert.deepEqual(randomized.lighting.softbox, softbox);
   assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
 
   // Restore the mobile inspector before verifySatin opens its own recipe.
+  await page.click(enableLock);
+  await page.click(lighting + ' .softbox .setting-title');
   await page.click(lighting + ' .colors .setting-title');
   await page.click(lighting + ' .panel-header');
   await page.click('.tool.switch');

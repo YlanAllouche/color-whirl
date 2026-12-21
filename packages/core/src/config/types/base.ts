@@ -1,3 +1,5 @@
+import type { SoftboxSettings } from '../softbox.js';
+
 export type TextureType = 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
 
 export type GlassStyle = 'simple' | 'frosted' | 'thick' | 'stylized';
@@ -353,6 +355,7 @@ export interface CameraConfig {
 }
 
 export interface LightingConfig {
+  softbox?: SoftboxSettings;
   keyColor?: string;
   fillColor?: string;
   rimColor?: string;

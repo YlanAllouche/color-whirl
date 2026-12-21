@@ -1,3 +1,4 @@
+import { normalizeSoftbox } from './softbox.js';
 import type { LightingConfig } from './types/index.js';
 
 export const STUDIO_CHANNELS = ['keyColor', 'fillColor', 'rimColor'] as const;
@@ -14,6 +15,9 @@ export const STUDIO_PRESETS: readonly StudioPreset[] = [
 ];
 
 export function normalizeStudio(light: LightingConfig) {
+  const softbox = normalizeSoftbox(light.softbox);
+  if (softbox) light.softbox = softbox;
+  else delete light.softbox;
   for (const channel of STUDIO_CHANNELS) {
     const value = light[channel];
     if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) light[channel] = value.toLowerCase();
