@@ -1,8 +1,9 @@
-import type { SatinSettings, TextureParams, TextureType } from './types/index.js';
+import type { PearlescentSettings, SatinSettings, TextureParams, TextureType } from './types/index.js';
 
 export const MATERIAL_PRESETS = [
   { value: 'matte', label: 'Matte' },
   { value: 'satin', label: 'Satin' },
+  { value: 'pearlescent', label: 'Pearlescent' },
   { value: 'glossy', label: 'Glossy' },
   { value: 'metallic', label: 'Metallic' },
   { value: 'glass', label: 'Glass' },
@@ -23,8 +24,20 @@ export function normalizeSatin(input?: Partial<SatinSettings>): SatinSettings {
   };
 }
 
+export const DEFAULT_PEARLESCENT: Readonly<PearlescentSettings> = { shift: 180, strength: 0.75, softness: 0.5 };
+
+export function normalizePearlescent(input?: Partial<PearlescentSettings>): PearlescentSettings {
+  function bounded(key: keyof PearlescentSettings, min = 0, max = 1) {
+    const n = input?.[key];
+    return typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : DEFAULT_PEARLESCENT[key];
+  }
+  return { shift: bounded('shift', -300, 300), strength: bounded('strength'), softness: bounded('softness') };
+}
+
 // Only return material fields. Switching back restores the last adjustments.
 export function materialPreset(texture: TextureType, params: TextureParams) {
-  const textureParams = texture === 'satin' ? { ...params, satin: normalizeSatin(params.satin) } : params;
+  let textureParams = params;
+  if (texture === 'satin') textureParams = { ...params, satin: normalizeSatin(params.satin) };
+  if (texture === 'pearlescent') textureParams = { ...params, pearlescent: normalizePearlescent(params.pearlescent) };
   return { texture, textureParams };
 }

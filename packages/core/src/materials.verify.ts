@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { Mesh, MeshPhysicalMaterial, Scene } from 'three';
 import {
   STUDIO_PRESETS, applyStudioPreset,
-  DEFAULT_SATIN, MATERIAL_PRESETS, materialPreset, normalizeWallpaperConfig, pruneWallpaperConfigForType,
+  DEFAULT_PEARLESCENT, DEFAULT_SATIN, MATERIAL_PRESETS, materialPreset, normalizeWallpaperConfig, pruneWallpaperConfigForType,
   encodeAppStateToBase64Url, decodeAppStateFromBase64Url, createSurfaceMaterial, createStickMeshMaterial,
   addSheetLayers, createSheetLightInput, updateSatin
 } from './index.js';
@@ -29,6 +29,7 @@ for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d',
     const applied = { ...original, ...materialPreset(value, original.textureParams) };
     const expected = structuredClone(before);
     expected.texture = value;
+    if (value === 'pearlescent') expected.textureParams.pearlescent = { ...DEFAULT_PEARLESCENT };
     if (value === 'satin') expected.textureParams.satin = { ...DEFAULT_SATIN };
     assert.deepEqual(applied, expected);
     assert.deepEqual(original, before);

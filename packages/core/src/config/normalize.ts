@@ -1,4 +1,4 @@
-import { normalizeSatin } from './materials.js';
+import { normalizePearlescent, normalizeSatin } from './materials.js';
 import { normalizeStudio } from './studio.js';
 import { normalizePaper } from './papercut.js';
 import type { GrazingMode, WallpaperConfig, WallpaperType } from './types/index.js';
@@ -44,6 +44,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   merged.type = type;
   if (merged.texture === 'satin' || merged.textureParams.satin !== undefined) {
     merged.textureParams.satin = normalizeSatin(merged.textureParams.satin);
+  }
+  if (merged.texture === 'pearlescent' || merged.textureParams.pearlescent !== undefined) {
+    merged.textureParams.pearlescent = normalizePearlescent(merged.textureParams.pearlescent);
   }
   normalizeStudio(merged.lighting);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
