@@ -28,6 +28,18 @@ try {
     : ['--enable-gpu', '--enable-unsafe-swiftshader'];
   browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', ...args] });
   const report = { spec, args, cpu: cpus()[0].model, browser: await browser.version(), results: [] };
+  if (process.argv.includes('--export-study')) {
+    const { study } = await import('./study.mjs');
+    await study(browser, output, report);
+  } else {
+    await compare(browser, report);
+  }
+} finally {
+  await browser?.close();
+  await server.close();
+}
+
+async function compare(browser, report) {
   for (const name of Object.keys(finishes)) {
     for (const mode of ['raster', 'hybrid', 'path']) {
       const page = await browser.newPage();
@@ -60,7 +72,4 @@ try {
   }
   if (!report.results.some(row => row.file)) process.exitCode = 1;
   await contactSheet(browser, output, report);
-} finally {
-  await browser?.close();
-  await server.close();
 }
