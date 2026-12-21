@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { addStudioLights, updateStudioLights, resolvePaletteConfig } from '@wallpaper-maker/core';
+import { addStudioLights, updateStudioLights, updateSoftbox, resolvePaletteConfig } from '@wallpaper-maker/core';
 import { EnvironmentCache } from './preview-environment.js';
 import { createRoundedBox } from './preview-geometry.js';
 import {
@@ -161,6 +161,7 @@ export class PopsicleRasterPipeline {
     setShadowType(this.renderer, effective.shadows.type);
 
     // Lights
+    updateSoftbox(this.scene, effective.lighting);
     if (effective.lighting.enabled) {
       this.ambientLight.intensity = effective.lighting.ambientIntensity;
       this.ambientLight.visible = true;

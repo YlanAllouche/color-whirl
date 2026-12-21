@@ -1,7 +1,7 @@
 import { cloneTextureParams } from '$lib/app/config/materials';
 import { STUDIO_CHANNELS, type WallpaperConfig } from '@wallpaper-maker/core';
 
-const studioPaths = new Set([...STUDIO_CHANNELS, 'rimStrength'].map(key => 'lighting.' + key));
+const studioPaths = new Set([...STUDIO_CHANNELS, 'rimStrength', 'softbox'].map(key => 'lighting.' + key));
 
 export type LockMap = Record<string, boolean>;
 

@@ -7,8 +7,8 @@ export class HybridLighting extends LightingCache<HybridFrame> {
   async trace(config: HybridConfig, view: View, signal: AbortSignal, update: (frame: HybridFrame) => void) {
     // The light is evaluated in camera space. The shader applies shadow
     // visibility and postprocessing without changing the light paths.
-    // Fill and rim only affect direct shading. Reuse the traced key and ambient light.
-    const lighting = { ...config.lighting, fillColor: undefined, rimColor: undefined, rimStrength: undefined };
+    // Fill, rim and softbox only affect direct shading. Reuse the traced key and ambient light.
+    const lighting = { ...config.lighting, fillColor: undefined, rimColor: undefined, rimStrength: undefined, softbox: undefined };
     const key = JSON.stringify({
       ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
       shadows: null, bloom: null, rendering: null, backgroundColor: null
@@ -43,7 +43,7 @@ export class HybridPreview {
   render(config: HybridConfig, host: HTMLElement, final: boolean,
     size: { previewWidth: number; previewHeight: number; cssWidth: number; cssHeight: number },
     onSamples: (count: number) => void, onError: (message: string | null) => void) {
-    const key = JSON.stringify(config);
+    const key = JSON.stringify({ ...config, lighting: { ...config.lighting, softbox: undefined } });
     if (this.key !== key || !this.view) {
       this.controller?.abort();
       this.controller = undefined;
@@ -55,6 +55,7 @@ export class HybridPreview {
       onError(null);
     }
     const view = this.view;
+    view.updateSoftbox(config.lighting);
     this.width = size.previewWidth;
     this.height = size.previewHeight;
     this.canvas.style.width = size.cssWidth + 'px';

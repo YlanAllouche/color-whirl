@@ -1,3 +1,4 @@
+import { verifySoftbox } from './softbox.verify.mjs';
 import { verifyPearlescent, verifySatin } from './materials.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -271,15 +272,18 @@ try {
   const enableLock = lighting + ' .checkbox > button.setting-title';
   const keyLock = lighting + ' .colors button.setting-title:has(+ input[aria-label="Key light color"])';
   await page.click(enableLock);
+  const softbox = await verifySoftbox({ page, current, lighting, colored });
   await page.click(keyLock);
   await page.click(lighting + ' .panel-randomize');
   const randomized = await current();
   assert.equal(randomized.lighting.enabled, true);
   assert.equal(randomized.lighting.keyColor, preset.keyColor);
+  assert.deepEqual(randomized.lighting.softbox, softbox);
   assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
 
   // Restore the mobile inspector before verifySatin opens its own recipe.
   await page.click(keyLock);
+  await page.click(lighting + ' .softbox .setting-title');
   await page.click(enableLock);
   await page.click(lighting + ' .panel-header');
   await page.click('.tool.switch');

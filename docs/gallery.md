@@ -83,6 +83,21 @@ The comparisons use **Neutral** on the left and **Afterglow** on the right. Each
 - Plain recipes and the recipe under `c` in v1 states accept three optional sRGB hex colors under `lighting`. For Afterglow, add `"keyColor": "#ff9161", "fillColor": "#a787ff", "rimColor": "#52dcff", "rimStrength": 1.3` alongside the existing lighting fields. Older recipes use a white key and fill. Rim strength ranges from 0 to 2 and defaults to 1 with a rim color or 0 without one. Paper Cut uses a single key by default, so white turns its fill off. Popsicle's web renderer retains its historical white accent when the studio rim is off.
 - These directional lights move with the key position. The fill comes from the opposite side and the rim comes from behind. Only the key casts raster shadows. Hybrid and Sheets diffuse tracing tint the broad key source and keep ambient light neutral. Fill and rim contribute through direct shading only. Hybrid uses one visibility estimate across all three lights. Materials, environment reflections and tone mapping affect the visible color. SVG export omits studio lighting.
 
+## Softboxes
+
+In **All controls → Lighting**, enable **Softbox** on [Candyfloss](http://localhost:5173/?look=Candyfloss). **Window** puts a vertical reflection on the left. **Strip** gives a narrow diagonal reflection from the right. **Canopy** spreads light from above. Presets change only the panel. Switch it off to compare, then back on to recall your adjustments. Click the Softbox label to lock the panel during randomization.
+
+![Softbox off, Window size 5, and Window size 12 at fixed power. Candyfloss in Glossy and Satin, then Citadel in Matte and Satin.](softbox.webp)
+
+From left to right, each row shows **Off**, **Window at size 5** and **Window at size 12**. The two lit columns keep power at 2 and softness at 40%. Candyfloss (seed 1147) shows Glossy in Raster and Satin in Hybrid. Citadel (seed 1258) shows Matte in Hybrid and Satin in Raster. Each row uses the saved camera and palette at 1920 × 1080. Hybrid uses 24 samples. Look for the broader reflection on the upper left sphere. Citadel’s flat faces show a subtler shift in brightness.
+
+- **Shape** sets the long-to-short side ratio. **Size** sets the long side in scene units. **Rotation** turns the panel in its plane. **Azimuth** moves it around the scene from +Z toward +X and **Elevation** moves it above or below the horizon. It faces the origin from 16 units away.
+- **Power** is independent of main intensity. The panel borrows the key color. **Softness** redistributes up to 90% of the power to a concentric rectangle twice as wide and tall. Total emitted power stays fixed as you resize. Two overlapping reflections can be visible on polished surfaces.
+- **Raster, Hybrid and Sheets** use Three.js rectangular area lights for direct shading. The panel casts no shadow in these modes and does not enter the diffuse trace. Existing key shadows keep their edges and Hybrid still applies shared visibility. The area-light approximation uses roughness without Satin’s directional stretch, which still affects other lighting. Cel surfaces ignore the panel. The separate GPU path preview samples emitters differently and may show different shadows. It remains preview-only. SVG omits lighting.
+- **Cost** includes two rectangular light evaluations per shaded fragment on supported surfaces. Three.js lookup tables ship with the renderer and initialize on first use. Switching the panel on or off can compile a shader variant. Adjusting an active panel reuses the Raster and Hybrid scene and the existing diffuse solution.
+
+Old JSON omits `lighting.softbox`. Add `"softbox": { "enabled": true }` inside `lighting` for Window. Save JSON stores the settings directly in plain recipes or under `c.lighting.softbox` in a v1 state. Reopen the file or run `pnpm cli --config @studio.json --output studio.png`. Older builds ignore the panel.
+
 ## Path traced lighting for Sheets
 
 Open [Pearl](http://localhost:5173/?look=Pearl&mode=path), [Cobalt](http://localhost:5173/?look=Cobalt&mode=path) or [Prism](http://localhost:5173/?look=Prism&mode=path). Switch **Lighting** in Essentials or **Render → Mode** in All controls. Try moving the light across the stack, then look inside the lower bend. Prism makes it easier to see light picking up color from nearby sheets.

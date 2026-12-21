@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { generateWallpaper } from '../packages/cli/dist/generate.js';
-import { STUDIO_PRESETS, applyStudioPreset, encodeAppStateToBase64Url, normalizeWallpaperConfig } from '../packages/core/dist/index.js';
+import { SOFTBOX_PRESETS, STUDIO_PRESETS, applyStudioPreset, encodeAppStateToBase64Url, normalizeWallpaperConfig } from '../packages/core/dist/index.js';
 
 export async function verifySatin({ page, base, recipes, current, range }) {
   const sorbet = JSON.parse(await readFile(recipes + 'Sorbet.json', 'utf8'));
@@ -30,11 +30,13 @@ export async function verifyPearlescent({ page, base, recipes, current, range })
   const c = JSON.parse(await readFile(recipes + 'Candyfloss.json', 'utf8'));
   const moonrise = STUDIO_PRESETS.find(p => p.name === 'Moonrise');
   Object.assign(c, { width: 320, height: 180, lighting: applyStudioPreset(c.lighting, moonrise) });
+  c.lighting.softbox = SOFTBOX_PRESETS.Window;
   const cfg = encodeAppStateToBase64Url({ v: 1, c, m: 'raster', f: 'png' });
   await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
   const picker = '.quick-side select[aria-label="Material"]';
   await page.waitForSelector(picker);
   const original = await current();
+  assert.deepEqual(original.lighting.softbox, SOFTBOX_PRESETS.Window);
   await page.select(picker, 'pearlescent');
   const pearl = await current();
   assert.deepEqual(pearl, { ...original, texture: 'pearlescent',

@@ -24,7 +24,8 @@
     "gallery:update": "node scripts/gallery.mjs --update",
     "verify:core": "node --test packages/core/dist/*.verify.js",
     "verify:editor": "node scripts/editor.verify.mjs",
-    "bench:rendering": "pnpm -F @wallpaper-maker/web exec svelte-kit sync && node packages/web/benchmark/run.mjs"
+    "bench:rendering": "pnpm -F @wallpaper-maker/web exec svelte-kit sync && node packages/web/benchmark/run.mjs",
+    "bench:path-export": "pnpm bench:rendering --export-study"
   },
   "dependencies": {
     "@wallpaper-maker/core": "file:packages/core",
