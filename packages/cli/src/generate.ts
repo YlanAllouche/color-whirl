@@ -1,4 +1,4 @@
-import { WallpaperConfig, exportToSVG, encodeAppStateToBase64Url } from '@wallpaper-maker/core';
+import { WallpaperConfig, type PreviewMode, supportsHybrid, exportToSVG, encodeAppStateToBase64Url } from '@wallpaper-maker/core';
 import puppeteer from 'puppeteer';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -15,22 +15,23 @@ export interface GenerateResult {
 export async function generateWallpaper(
   config: WallpaperConfig,
   format: 'png' | 'jpg' | 'webp' | 'svg',
-  mode: 'path' | 'raster' = 'raster'
+  mode: PreviewMode = 'raster'
 ): Promise<GenerateResult> {
   if (format === 'svg') {
     const result = await exportToSVG(config);
     return { data: result.data as string, format: 'svg', mimeType: 'image/svg+xml' };
   }
   
-  return generateRaster(config, format, mode === 'path' && config.type === 'sheets3d');
+  const traced = (mode === 'path' && config.type === 'sheets3d') || (mode === 'hybrid' && supportsHybrid(config));
+  return generateRaster(config, format, traced ? mode : 'raster');
 }
 
 async function generateRaster(
   config: WallpaperConfig,
   format: 'png' | 'jpg' | 'webp',
-  traceSheets: boolean
+  mode: PreviewMode
 ): Promise<GenerateResult> {
-  const cfg = encodeAppStateToBase64Url({ v: 1, c: config, f: format, m: traceSheets ? 'path' : 'raster' });
+  const cfg = encodeAppStateToBase64Url({ v: 1, c: config, f: format, m: mode });
 
   const server = await startRendererServer();
   const browser = await puppeteer.launch({
@@ -70,7 +71,7 @@ async function generateRaster(
       () => {
         return (globalThis as any).wallpaperRendered === true;
       },
-      { timeout: traceSheets ? 300000 : 30000 }
+      { timeout: mode === 'raster' ? 30000 : 300000 }
     );
 
     // If the renderer hit runtime errors, don't silently output a blank image.
@@ -158,27 +159,40 @@ async function startRendererServer(): Promise<{ url: string; close: () => Promis
     <canvas id="c"></canvas>
     <script type="module">
       import { renderWallpaperToCanvas, renderSheets3DToCanvas, addSheetLayers,
-        createSheetLightInput, decodeAppStateFromBase64Url } from '/core/index.js';
+        createHybridView, createSheetLightInput, decodeAppStateFromBase64Url } from '/core/index.js';
       import { Scene } from 'three';
 
-      const sp = new URLSearchParams(location.search);
-      const cfg = sp.get('cfg');
-      if (!cfg) throw new Error('Missing cfg');
+      try {
+        const sp = new URLSearchParams(location.search);
+        const cfg = sp.get('cfg');
+        if (!cfg) throw new Error('Missing cfg');
 
-      const state = decodeAppStateFromBase64Url(cfg);
-      const config = state.c;
+        const state = decodeAppStateFromBase64Url(cfg);
+        const config = state.c;
 
-      const canvas = document.getElementById('c');
-      if (state.m === 'path' && config.type === 'sheets3d') {
-        const { traceSheetLight } = await import('/core/generators/sheet-trace.js');
-        const scene = new Scene();
-        addSheetLayers(scene, config);
-        const frame = traceSheetLight(createSheetLightInput(scene, config));
-        renderSheets3DToCanvas(config, canvas, frame);
-      } else {
-        renderWallpaperToCanvas(config, canvas);
+        const canvas = document.getElementById('c');
+        if (state.m === 'path' && config.type === 'sheets3d') {
+          const { traceSheetLight } = await import('/core/generators/sheet-trace.js');
+          const scene = new Scene();
+          addSheetLayers(scene, config);
+          const frame = traceSheetLight(createSheetLightInput(scene, config));
+          renderSheets3DToCanvas(config, canvas, frame);
+        } else if (state.m === 'hybrid') {
+          const { traceHybridLight } = await import('/core/generators/hybrid-trace.js');
+          const view = createHybridView(config, canvas);
+          try {
+            view.draw(config.width, config.height, traceHybridLight(view.input()));
+          } finally {
+            view.dispose();
+          }
+        } else {
+          renderWallpaperToCanvas(config, canvas);
+        }
+      } catch (error) {
+        console.error(error.stack || error.message);
+      } finally {
+        globalThis.wallpaperRendered = true;
       }
-      globalThis.wallpaperRendered = true;
     </script>
   </body>
 </html>`;
