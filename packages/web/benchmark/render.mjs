@@ -4,7 +4,7 @@ import { HybridLighting } from '../src/lib/basic3d/hybrid-lighting.ts';
 import { configurePathPreview, finalPathSamples } from '../src/lib/basic3d/path-settings.ts';
 import { fixture, spec } from './fixture.mjs';
 
-async function pathPreview(built, samples) {
+export async function withTracer(built, options, run) {
   const { WebGLPathTracer } = await import('three-gpu-pathtracer');
   const { GenerateMeshBVHWorker } = await import('three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js');
   const worker = new GenerateMeshBVHWorker();
@@ -13,12 +13,22 @@ async function pathPreview(built, samples) {
     configurePathPreview(tracer);
     tracer.setBVHWorker(worker);
     // Exclude transitional frames, even at budgets below the editor's fade-in.
-    tracer.stableNoise = true;
+    tracer.stableNoise = options.stableNoise ?? true;
+    tracer.transmissiveBounces = options.extra ?? tracer.transmissiveBounces;
     tracer.dynamicLowRes = tracer.rasterizeScene = false;
     tracer.renderDelay = tracer.fadeDuration = 0;
     tracer.minSamples = 1;
     await tracer.setSceneAsync(built.scene, built.camera);
     tracer.reset();
+    return await run(tracer);
+  } finally {
+    worker.dispose();
+    tracer.dispose();
+  }
+}
+
+function pathPreview(built, samples) {
+  return withTracer(built, {}, async tracer => {
     while (tracer.samples < samples) {
       await new Promise(requestAnimationFrame);
       tracer.renderSample();
@@ -27,10 +37,7 @@ async function pathPreview(built, samples) {
       throw new Error('Incomplete path accumulation or unexpected target size');
     }
     return { samples: tracer.samples, bounces: tracer.bounces, transmissiveBounces: tracer.transmissiveBounces };
-  } finally {
-    worker.dispose();
-    tracer.dispose();
-  }
+  });
 }
 
 export async function capture(name, mode, budget) {
