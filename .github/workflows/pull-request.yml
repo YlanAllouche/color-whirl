@@ -1,0 +1,74 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [Editor and core, Gallery]
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:cli
+
+      - name: Run core verification and check editor types
+        if: matrix.suite == 'Editor and core'
+        run: |
+          pnpm verify:core
+          pnpm -F @wallpaper-maker/web check
+      - name: Build and exercise the production editor
+        if: matrix.suite == 'Editor and core'
+        env:
+          EDITOR_URL: http://127.0.0.1:4173
+        run: |
+          pnpm -F @wallpaper-maker/web build
+          pnpm -F @wallpaper-maker/web preview --host 127.0.0.1 --port 4173 --strictPort &
+          trap 'kill "$!" || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$EDITOR_URL" -o /dev/null
+          pnpm verify:editor
+
+      - name: Compare all gallery renders with their saved thumbnails
+        if: matrix.suite == 'Gallery'
+        env:
+          GALLERY_OUTPUT: ${{ runner.temp }}/gallery
+        run: |
+          if ! command -v magick && ! command -v convert; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          pnpm gallery:check
+      - name: Keep candidate renders for visual review
+        if: failure() && matrix.suite == 'Gallery'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-candidates
+          path: ${{ runner.temp }}/gallery
+          retention-days: 5

@@ -9,6 +9,17 @@ import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from '../packag
 import { isDeepStrictEqual } from 'node:util';
 
 const exec = promisify(execFile);
+// ImageMagick 6 exposes separate commands on Ubuntu. Only fall back when
+// the v7 executable is missing, never when a comparison itself fails.
+const hasMagick = await exec('magick', ['-version']).then(() => true, error => {
+  if (error.code !== 'ENOENT') throw error;
+  return false;
+});
+function imageCommand(command, args) {
+  if (!hasMagick) return exec(command, args);
+  return exec('magick', command === 'compare' ? ['compare', ...args] : args);
+}
+
 const base = 'packages/web/src/lib/gallery';
 const args = process.argv.slice(2);
 const update = args.includes('--update');
@@ -16,6 +27,16 @@ const selected = args.filter(a => !a.startsWith('--'));
 const destination = process.env.GALLERY_OUTPUT || await mkdtemp(join(tmpdir(), 'colorwhirl-'));
 await mkdir(destination, {recursive:true});
 const files = (await readdir(base + '/recipes')).filter(file => file.endsWith('.json'));
+if (!files.length) throw Error('No gallery recipes found');
+if (!update) {
+  const expected = files.map(file => file.slice(0, -5) + '.webp').sort();
+  const actual = (await readdir(base + '/thumbnails')).filter(file => file.endsWith('.webp')).sort();
+  if (!isDeepStrictEqual(expected, actual)) {
+    const missing = expected.filter(file => !actual.includes(file));
+    const orphaned = actual.filter(file => !expected.includes(file));
+    throw Error('Missing thumbnails: ' + missing.join(', ') + '. Orphaned thumbnails: ' + orphaned.join(', '));
+  }
+}
 const jobs = files.filter(file => !selected.length || selected.includes(file.slice(0,-5)));
 if (selected.some(name => !files.includes(name + '.json'))) throw Error('Unknown gallery recipe');
 const total = jobs.length;
@@ -35,13 +56,13 @@ async function worker() {
         console.warn(name, 'normalization changed the saved fields');
       }
       await exec(process.execPath, ['packages/cli/dist/index.js','--config','@'+source,'--output',png], { timeout:120000 });
-      await exec('magick', [png,'-resize','320x180','-strip','-quality','85',candidate]);
+      await imageCommand('convert', [png,'-resize','320x180','-strip','-quality','85',candidate]);
       if (update) {
         await copyFile(candidate, baseline);
         console.log(name, 'updated');
       } else {
         // ImageMagick reports a nonzero status even for a one-pixel change.
-        const result = await exec('magick', ['compare','-metric','MAE',baseline,candidate,'null:'])
+        const result = await imageCommand('compare', ['-metric','MAE',baseline,candidate,'null:'])
           .catch(e => { if (e.code !== 1) throw e; return e; });
         const error = Number(result.stderr.match(/\(([\d.e+-]+)\)/i)?.[1]);
         if (!Number.isFinite(error)) throw Error(result.stderr);

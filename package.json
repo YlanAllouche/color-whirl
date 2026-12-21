@@ -22,6 +22,7 @@
     "cli": "node packages/cli/dist/index.js",
     "gallery:check": "node scripts/gallery.mjs",
     "gallery:update": "node scripts/gallery.mjs --update",
+    "verify:core": "node --test packages/core/dist/*.verify.js",
     "verify:editor": "node scripts/editor.verify.mjs"
   },
   "dependencies": {
