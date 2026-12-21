@@ -104,6 +104,6 @@ pnpm gallery:check Cobalt Mist "My look"
 pnpm gallery:check
 ```
 
-The check uses Chromium via Puppeteer and ImageMagick 6 (`convert` and `compare`) or 7 (`magick`). Set `PUPPETEER_EXECUTABLE_PATH` if you use a system Chromium. Set `GALLERY_OUTPUT` to an output directory to retain full PNGs and candidate thumbnails. The checker flags average channel error over 1% and reports normalization changes separately. Review candidates visually before deliberately updating baselines. Running the update command without names refreshes every baseline.
+The check uses Chromium via Puppeteer. Use ImageMagick 7.1.2-29 (`magick`) to match the gallery baselines and CI. ImageMagick 6 (`convert` and `compare`) can produce different WebP thumbnails from identical PNGs. Set `PUPPETEER_EXECUTABLE_PATH` if you use a system Chromium. Set `GALLERY_OUTPUT` to an output directory to retain full PNGs and candidate thumbnails. The checker flags average channel error over 1% and reports normalization changes separately. Review candidates visually before deliberately updating baselines. Running the update command without names refreshes every baseline.
 
 For development, run `pnpm dev` after the core build. With the editor running, `pnpm verify:editor` exercises every generator, the gallery, palette transfer, undo, redo and mobile JSON import. Set `EDITOR_URL` to use another port.
