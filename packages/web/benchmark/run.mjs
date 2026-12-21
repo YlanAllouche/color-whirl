@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import { createServer } from 'vite';
+import { contactSheet } from './sheet.mjs';
 import { finishes, spec } from './fixture.mjs';
 
 const budget = process.env.SAMPLES ? Number(process.env.SAMPLES) : undefined;
@@ -17,16 +18,16 @@ const server = await createServer({
   configFile: false, cacheDir: 'node_modules/.vite-benchmark',
   optimizeDeps: { include: ['three', 'three-gpu-pathtracer', '@wallpaper-maker/core', '@wallpaper-maker/core/hybrid-trace'],
     exclude: ['three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js'] },
-  server: { host: '127.0.0.1', port: 5178, strictPort: true, hmr: false }
+  server: { host: '127.0.0.1', port: 5178, strictPort: true, hmr: false, watch: null }
 });
 let browser;
 try {
   await server.listen();
   const args = process.env.RENDER_GL === 'x11'
     ? ['--enable-gpu', '--use-angle=gl', '--ozone-platform=x11']
-    : ['--enable-unsafe-swiftshader'];
+    : ['--enable-gpu', '--enable-unsafe-swiftshader'];
   browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', ...args] });
-  const report = { spec, cpu: cpus()[0].model, browser: await browser.version(), results: [] };
+  const report = { spec, args, cpu: cpus()[0].model, browser: await browser.version(), results: [] };
   for (const name of Object.keys(finishes)) {
     for (const mode of ['raster', 'hybrid', 'path']) {
       const page = await browser.newPage();
@@ -48,11 +49,7 @@ try {
         }
       } catch (error) {
         row.error = [...new Set([error.message, ...errors])].join('\n');
-        if (name === 'glass' && mode === 'hybrid' && /projectionMatrix.*redefinition/.test(row.error)) {
-          row.unsupported = 'Hybrid transmission shader redeclares projectionMatrix';
-        } else {
-          process.exitCode = 1;
-        }
+        process.exitCode = 1;
       } finally {
         await page.close();
       }
@@ -61,6 +58,8 @@ try {
       await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
     }
   }
+  if (!report.results.some(row => row.file)) process.exitCode = 1;
+  await contactSheet(browser, output, report);
 } finally {
   await browser?.close();
   await server.close();

@@ -47,6 +47,11 @@ export async function capture(name, mode, budget) {
   Math.random = createRng(seed);
   const { config, scene, camera } = fixture(name, budget ?? 24);
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const shaderErrors = [];
+  renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+    shaderErrors.push([gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)]
+      .filter(Boolean).join('\n').replaceAll('\0', '').trim());
+  };
   renderer.setSize(width, height, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -69,6 +74,11 @@ export async function capture(name, mode, budget) {
   gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   const ms = Math.round(performance.now() - start);
   const error = gl.getError();
+  if (name === 'glass' && mode === 'hybrid' && !gl.isContextLost() &&
+      shaderErrors.length === 1 && /projectionMatrix.*redefinition/.test(shaderErrors[0])) {
+    return { backend, ...details, unsupported: 'Duplicate projectionMatrix uniform', diagnostic: shaderErrors[0] };
+  }
+  if (shaderErrors.length) throw new Error(shaderErrors.join('\n'));
   if (error || gl.isContextLost() || gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height ||
       !pixels.some((v, i) => v !== pixels[i % 4])) {
     throw new Error(`Invalid framebuffer (GL error ${error})`);
