@@ -204,8 +204,7 @@ export const DEFAULT_LIQUID3D_CONFIG: Liquid3DConfig = {
   texture: 'glossy',
   camera: { ...DEFAULT_POPSICLE_CONFIG.camera, azimuth: 0, elevation: 0, mode: 'manual', zoom: 1.22 },
   lighting: {
-    enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.22,
-    keyColor: '#ffe4db', fillColor: '#878bff', rimColor: '#55edff', rimStrength: 1.4
+    enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.22
   },
   environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.75 },
   liquid: {
