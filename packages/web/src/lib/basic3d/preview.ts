@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import type { SheetLighting } from './sheet-lighting';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
 import type { Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
+  applySheetLight,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -81,6 +83,8 @@ export class Basic3DPreview {
   private scene: THREE.Scene | null = null;
   private camera: THREE.OrthographicCamera | null = null;
 
+  private sheetTrace: AbortController | null = null;
+
   // Path tracing state
   private pathTracer: any = null;
   private bvhWorker: any = null;
@@ -108,6 +112,11 @@ export class Basic3DPreview {
     const next: RenderMode = mode === 'path' ? 'path' : 'raster';
     if (this.mode === next) return;
     this.mode = next;
+    if (this.type === 'sheets3d') {
+      this.stopSheetTrace();
+      // A traced material has additional shader attributes.
+      this.lastSig = null;
+    }
     if (next === 'raster') {
       this.stopPathTracingLoop();
     }
@@ -125,7 +134,13 @@ export class Basic3DPreview {
     this.dispose();
   }
 
+  private stopSheetTrace() {
+    this.sheetTrace?.abort();
+    this.sheetTrace = null;
+  }
+
   dispose(): void {
+    this.stopSheetTrace();
     const prev = {
       renderer: this.renderer,
       scene: this.scene,
@@ -184,6 +199,9 @@ export class Basic3DPreview {
     opts?: {
       cameraOnly?: boolean;
       renderSize?: RenderSize;
+      lighting?: SheetLighting;
+      onSamples?: (samples: number) => void;
+      onTraceError?: (error: Error) => void;
     }
   ): void {
     const renderW = Math.max(1, Math.round(Number(opts?.renderSize?.width ?? config.width) || 1));
@@ -263,7 +281,7 @@ export class Basic3DPreview {
       }
     }
 
-    if (this.mode === 'path') {
+    if (this.mode === 'path' && config.type !== 'sheets3d') {
       void this.renderPath(config, quality, renderW, renderH).catch((err) => {
         // Never leave the UI blank if path tracing setup fails.
         console.error('Path traced preview failed:', err);
@@ -285,14 +303,27 @@ export class Basic3DPreview {
       // Ignore.
     }
 
-    if (this.composer) {
-      this.composer.render();
-    } else {
-      this.renderer.render(this.scene, this.camera);
+    this.draw();
+    if (config.type === 'sheets3d' && this.mode === 'path' && opts?.lighting && !this.sheetTrace) {
+      opts.onSamples?.(0);
+      if (quality !== 'final') return;
+      const scene = this.scene;
+      const controller = this.sheetTrace = new AbortController();
+      void opts.lighting.trace(config, controller.signal, frame => {
+        applySheetLight(scene, config.sheets, frame);
+        this.draw();
+        opts.onSamples?.(frame.samples);
+      }, scene).catch(error => {
+        if (controller.signal.aborted) return;
+        this.stopSheetTrace();
+        opts.onTraceError?.(error);
+      });
     }
+  }
 
-    // Note: quality is handled by the caller via renderSize.
-    void quality;
+  private draw() {
+    if (this.composer) this.composer.render();
+    else if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
   }
 
   private getPathKey(config: Basic3DConfig): string {
@@ -408,6 +439,7 @@ export class Basic3DPreview {
   }
 
   private rebuild(config: Basic3DConfig): void {
+    this.stopSheetTrace();
     const collisionMaskScale = config.collisions?.mode === 'carve' ? 0.6 : 1;
     const built =
       this.type === 'spheres3d'

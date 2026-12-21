@@ -15,6 +15,8 @@ export type PreviewRefs = {
 };
 
 export type PreviewRendererCtx = {
+  sheetLighting: import('$lib/basic3d/sheet-lighting').SheetLighting;
+  onSheetSamples: (samples: number) => void;
   getConfig: () => WallpaperConfig;
   getRenderMode: () => PreviewRenderMode;
   setRenderError: (msg: string | null) => void;
@@ -87,9 +89,9 @@ function renderBasic3DOnce(
   const aspect = config.width / config.height;
   // The sheet highlights can be thinner than a CSS pixel. Supersample them
   // even at 1x, and let the browser resolve the image at its displayed size.
-  const mode = config.type === 'sheets3d' ? 'raster' : ctx.getRenderMode();
+  const mode = ctx.getRenderMode();
   const supersample = config.type === 'sheets3d' && shouldSupersampleSheets(config);
-  const scale = mode === 'path' ? undefined : Math.max(supersample ? 2 : 1, window.devicePixelRatio);
+  const scale = mode === 'path' && config.type !== 'sheets3d' ? undefined : Math.max(supersample ? 2 : 1, window.devicePixelRatio);
   const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality, scale);
 
   let effective: WallpaperConfig = { ...config } as any;
@@ -107,6 +109,9 @@ function renderBasic3DOnce(
     const p = ensureBasic3DPreview(ctx.refs, canvasHost, type);
     p.setMode(mode);
     p.renderOnce(effective as any, quality, {
+      lighting: ctx.sheetLighting,
+      onSamples: ctx.onSheetSamples,
+      onTraceError: error => ctx.setRenderError('Unable to trace lighting. Showing raster preview. ' + error.message),
       cameraOnly: !!opts?.cameraOnly,
       renderSize: { width: previewWidth, height: previewHeight }
     });

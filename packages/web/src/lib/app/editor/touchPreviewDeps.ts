@@ -199,6 +199,11 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   }
   if (c.type === 'sheets3d') {
     void c.sheets?.form;
+    void c.sheets?.keepLayerOrder;
+    void c.sheets?.roughness;
+    void c.sheets?.translucency;
+    void c.sheets?.thickness;
+    void c.sheets?.traceSamples;
     void c.sheets?.fluting;
     void c.sheets?.fluteCount;
     void c.sheets?.layerRise;
