@@ -599,7 +599,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     for (const key of ['amplitude', 'pinch', 'curlStrength', 'asymmetry', 'occlusion', 'rimLight', 'halo', 'opacity'] as const) {
       sheets[key] = bounded(key);
     }
-    sheets.paletteMode = sheets.paletteMode === 'weighted' ? 'weighted' : 'cycle';
+    if (!['cycle', 'weighted', 'layers', 'along', 'depth'].includes(sheets.paletteMode)) sheets.paletteMode = 'cycle';
   }
 
   return merged as WallpaperConfig;

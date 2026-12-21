@@ -198,6 +198,9 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.spheres?.shape?.faceting;
   }
   if (c.type === 'sheets3d') {
+    void c.sheets?.form;
+    void c.sheets?.sheen;
+    void c.sheets?.sheenColor;
     void c.sheets?.layers;
     void c.sheets?.spacing;
     void c.sheets?.folds;

@@ -31,6 +31,30 @@ function pickPaletteIndex(mode: 'cycle' | 'weighted', i: number, rng: () => numb
   return Math.max(0, n - 1);
 }
 
+// Interpolate in linear light. Mirror the ramp around closed contours
+// so the first and last vertices share a color at the UV seam.
+export function applySheetGradient(
+  geometry: THREE.BufferGeometry, sheets: Sheets3DConfig['sheets'], layer: number, stops: THREE.Color[]
+): void {
+  const uv = geometry.getAttribute('uv');
+  const colors = new Float32Array(uv.count * 3);
+  const tint = new THREE.Color();
+  for (let i = 0; i < uv.count; i++) {
+    let t = layer / Math.max(1, sheets.layers - 1);
+    if (sheets.paletteMode === 'along') {
+      t = uv.getX(i);
+      if (sheets.form === 'radial' && sheets.wrap === 1) t = 1 - Math.abs(2 * t - 1);
+    } else if (sheets.paletteMode === 'depth') {
+      t = Math.sqrt(1 - uv.getY(i));
+    }
+    const pos = t * (stops.length - 1);
+    const index = Math.floor(pos);
+    tint.lerpColors(stops[index], stops[Math.min(index + 1, stops.length - 1)], pos - index);
+    tint.toArray(colors, i * 3);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 // Approximate soft occlusion inside the pleats and light scattering at
 // the thin upper rim. The derivative keeps the glint legible at preview size.
 function shadePleats(material: THREE.Material, sheets: Sheets3DConfig['sheets']): void {
@@ -193,8 +217,12 @@ export function createSheets3DScene(
 
   const opacity = clamp01(config.sheets.opacity);
 
-  const paletteMaterials = Array.from({ length: nColors }, (_, pi) => {
-    const mat = createSurfaceMaterial(config, pi, colors[pi], envIntensity, opacity) as THREE.Material;
+  const { paletteMode } = config.sheets;
+  const gradient = paletteMode !== 'cycle' && paletteMode !== 'weighted';
+  const stops = colors.map(color => new THREE.Color(color));
+  const paletteMaterials = Array.from({ length: gradient ? 1 : nColors }, (_, pi) => {
+    const mat = createSurfaceMaterial(config, pi, gradient ? '#ffffff' : colors[pi], envIntensity, opacity);
+    mat.vertexColors = gradient;
     shadePleats(mat, config.sheets);
     mat.side = THREE.DoubleSide;
     if (mat.transparent) mat.depthWrite = false;
@@ -203,7 +231,8 @@ export function createSheets3DScene(
 
   const group = new THREE.Group();
   for (const [i, geometry] of createFoldedLayers(config).entries()) {
-    const paletteIndex = pickPaletteIndex(config.sheets.paletteMode, i, rng, weights, nColors);
+    if (gradient) applySheetGradient(geometry, config.sheets, i, stops);
+    const paletteIndex = gradient ? 0 : pickPaletteIndex(paletteMode, i, rng, weights, nColors);
     const mesh = new THREE.Mesh(geometry, paletteMaterials[paletteIndex]);
     mesh.castShadow = useShadows;
     mesh.receiveShadow = useShadows;

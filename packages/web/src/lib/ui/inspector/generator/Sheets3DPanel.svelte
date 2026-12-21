@@ -48,12 +48,13 @@
     { key: 'wrap', label: 'Wrap', min: 0.1, max: 1, step: 0.01 },
     { key: 'occlusion', label: 'Fold shadows', min: 0, max: 1, step: 0.01 },
     { key: 'rimLight', label: 'Rim light', min: 0, max: 1, step: 0.01 },
+    { key: 'sheen', label: 'Sheen', min: 0, max: 1, step: 0.01 },
     { key: 'halo', label: 'Background glow', min: 0, max: 1, step: 0.01 },
     { key: 'opacity', label: 'Opacity', min: 0, max: 1, step: 0.01 }
   ] as const;
 </script>
 
-<CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow">
+<CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow wave radial cascade sheen gradient palette">
   <div class="sheet-looks">
     {#each looks as look}
       <button type="button" title="Load {look.name} colors, lighting, shape and camera" onclick={() => loadLook(look.recipe)}>
@@ -62,6 +63,19 @@
       </button>
     {/each}
   </div>
+
+  <label class="control-row">
+    <button type="button" class="setting-title" class:locked={isLocked('sheets.form')} onclick={() => toggleLock('sheets.form')}>Form</button>
+    <Dropdown
+      bind:value={config.sheets.form}
+      ariaLabel="Sheet form"
+      options={[
+        { value: 'radial', label: 'Radial' },
+        { value: 'cascade', label: 'Cascade' },
+        { value: 'wave', label: 'Wave' }
+      ]}
+    />
+  </label>
 
   {#each controls as { key, label, min, max, step }}
     {@const path = 'sheets.' + key}
@@ -73,6 +87,13 @@
     </label>
   {/each}
 
+  {#if config.sheets.sheen > 0}
+    <label class="control-row">
+      <button type="button" class="setting-title" class:locked={isLocked('sheets.sheenColor')} onclick={() => toggleLock('sheets.sheenColor')}>Sheen color</button>
+      <input type="color" aria-label="Sheen color" bind:value={config.sheets.sheenColor} />
+    </label>
+  {/if}
+
   <details class="control-details">
     <summary class="control-details-summary">Palette</summary>
     <label class="control-row">
@@ -82,7 +103,10 @@
         ariaLabel="Sheets palette mode"
         options={[
           { value: 'cycle', label: 'Cycle' },
-          { value: 'weighted', label: 'Weighted' }
+          { value: 'weighted', label: 'Weighted' },
+          { value: 'layers', label: 'Across layers' },
+          { value: 'along', label: 'Along rim' },
+          { value: 'depth', label: 'Rim to base' }
         ]}
       />
     </label>

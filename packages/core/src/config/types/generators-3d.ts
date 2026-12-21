@@ -121,7 +121,7 @@ export interface Sheets3DConfig extends BaseWallpaperConfig {
     occlusion: number;
     rimLight: number;
     halo: number;
-    paletteMode: PaletteAssignMode;
+    paletteMode: PaletteAssignMode | 'layers' | 'along' | 'depth';
     colorWeights: number[];
     /** 0..1 */
     opacity: number;
