@@ -243,6 +243,8 @@ export function createSpheres3DScene(
   for (let pi = 0; pi < nColors; pi++) {
     const mk = (applyOverrides: boolean) => {
       const mat = createSurfaceMaterial(config, pi, colors[pi], envIntensity, opacity, { applyOverrides });
+      // Smooth the highlight around the shared sphere instead of stepping at each UV segment.
+      if (mat.userData.satin && !flatShading && geometry.index && !geometry.hasAttribute('tangent')) geometry.computeTangents();
       if ('flatShading' in (mat as any)) {
         (mat as any).flatShading = flatShading;
         (mat as any).needsUpdate = true;
