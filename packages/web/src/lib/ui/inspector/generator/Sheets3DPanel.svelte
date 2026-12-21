@@ -1,5 +1,6 @@
 <script lang="ts">
   import { DEFAULT_SHEETS3D_CONFIG, normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
+  import { sheetLooks, cascadeCamera, waveCamera, type SheetLook } from '$lib/sheet-looks';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
 
@@ -14,25 +15,22 @@
 
   let { config, isLocked, toggleLock, setEqualWeights, setRandomWeights, updateWeight }: Props = $props();
 
-  const looks = [
-    { name: 'Blue', recipe: {} },
-    { name: 'Ink', recipe: { colors: ['#101015'], backgroundColor: '#000000', sheets: { rimLight: 0.23, halo: 0 } } },
-    { name: 'Pearl', recipe: { colors: ['#d2deeb'], backgroundColor: '#500a0e', sheets: { occlusion: 0.42, rimLight: 0.64, halo: 0.3 } } },
-    {
-      name: 'Mist',
-      recipe: {
-        seed: 4,
-        colors: ['#95d1de'],
-        backgroundColor: '#a2c4cb',
-        camera: { zoom: 2.3, panY: 2.43, azimuth: 26, elevation: 51 },
-        sheets: { folds: 2, curlStrength: 0.43, amplitude: 0.6, asymmetry: 0.44, occlusion: 0.55, rimLight: 0.54, twistDeg: -26, halo: 0.21 }
-      }
-    }
-  ];
+  const thumbnails = import.meta.glob<string>('../../../sheet-thumbnails/*.webp', {
+    eager: true, query: '?url', import: 'default'
+  });
+  let gallery: HTMLDialogElement;
 
-  function loadLook(recipe: (typeof looks)[number]['recipe']) {
+  function loadLook(recipe: SheetLook['recipe']) {
     const { width, height, geometry } = config;
     Object.assign(config, normalizeWallpaperConfig({ type: 'sheets3d', ...recipe, width, height, geometry }));
+    gallery.close();
+  }
+
+  function setForm(form: string | number) {
+    if (form !== 'radial' && form !== 'cascade' && form !== 'wave') return;
+    config.sheets.form = form;
+    const camera = form === 'radial' ? {} : form === 'cascade' ? cascadeCamera : waveCamera;
+    config.camera = { ...DEFAULT_SHEETS3D_CONFIG.camera, ...camera };
   }
 
   const controls = [
@@ -55,19 +53,29 @@
 </script>
 
 <CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow wave radial cascade sheen gradient palette">
-  <div class="sheet-looks">
-    {#each looks as look}
-      <button type="button" title="Load {look.name} colors, lighting, shape and camera" onclick={() => loadLook(look.recipe)}>
-        <span style:background={look.recipe.colors?.[0] ?? DEFAULT_SHEETS3D_CONFIG.colors[0]}></span>
-        {look.name}
-      </button>
-    {/each}
-  </div>
+  <button type="button" class="open-gallery" onclick={() => gallery.showModal()}>
+    Gallery <span>{sheetLooks.length} looks</span>
+  </button>
+  <dialog bind:this={gallery} aria-label="Sheets gallery">
+    <header>
+      <strong>Sheets gallery</strong>
+      <button type="button" onclick={() => gallery.close()}>Close</button>
+    </header>
+    <div class="sheet-looks">
+      {#each sheetLooks as look}
+        <button type="button" onclick={() => loadLook(look.recipe)}>
+          <img src={thumbnails[`../../../sheet-thumbnails/${look.name}.webp`]} alt="" width="320" height="180" />
+          <span>{look.name}</span>
+        </button>
+      {/each}
+    </div>
+  </dialog>
 
   <label class="control-row">
     <button type="button" class="setting-title" class:locked={isLocked('sheets.form')} onclick={() => toggleLock('sheets.form')}>Form</button>
     <Dropdown
-      bind:value={config.sheets.form}
+      value={config.sheets.form}
+      onChange={setForm}
       ariaLabel="Sheet form"
       options={[
         { value: 'radial', label: 'Radial' },
@@ -136,36 +144,58 @@
 </CollapsiblePanel>
 
 <style>
+  dialog {
+    color: var(--text0);
+    background: var(--bg1);
+    border: 1px solid var(--stroke1);
+    padding: 0 1rem 1rem;
+    border-radius: var(--radius-md);
+    width: min(920px, 92vw);
+    max-height: 85dvh;
+  }
+
+  dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+
+  header, .open-gallery {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    background: var(--bg1);
+    padding: 1rem 0;
+  }
+
+  .open-gallery, dialog button {
+    cursor: pointer;
+    font: inherit;
+    color: var(--text0);
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--stroke1);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .open-gallery { width: 100%; margin-bottom: 0.65rem; font-size: 0.875rem; }
+  .open-gallery span { font-size: 0.75rem; color: var(--text2); }
+
   .sheet-looks {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    gap: 0.75rem;
   }
 
   .sheet-looks button {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.38rem;
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.8125rem;
-    color: var(--text1);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--stroke0);
-    border-radius: var(--radius-sm);
+    padding: 0;
+    text-align: left;
+    overflow: hidden;
   }
 
-  .sheet-looks button:hover {
-    color: var(--text0);
-    border-color: var(--stroke1);
-  }
-
-  .sheet-looks span {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    border: 1px solid var(--stroke1);
-  }
+  .sheet-looks img { display: block; width: 100%; height: auto; }
+  .sheet-looks span { display: block; padding: 0.5rem 0.65rem; }
+  .open-gallery:hover, dialog button:hover { border-color: var(--accent); }
 </style>
