@@ -1,6 +1,6 @@
 # Exploring ColorWhirl
 
-[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse 63 looks across all 14 generators. Star anything you want to revisit on this device.
+[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse 66 looks across all 15 generators. Star anything you want to revisit on this device.
 
 ## A five-minute tour
 
@@ -28,9 +28,18 @@ Open [Candyfloss](http://localhost:5173/?look=Candyfloss&mode=hybrid) and switch
 
 **Hybrid** traces soft shadows and up to two diffuse bounces on a grid of visible points. The camera determines which points are visible, so orbiting starts a new calculation when you pause. The full-resolution renderer draws silhouettes, highlights and surface textures. **Shadows** toggles the darkening while keeping reflected color. Details smaller than the sampling grid can miss some shading. Glass, reflective surfaces and shader-only carving use approximations in the light calculation.
 
-Try **8** light samples for quick edits, **24** for the default render or **64** and **128** for smoother shading. The preview and PNG, JPEG or WebP export can share the same calculation. The separate GPU path tracer on these four generators is preview-only. SVG export remains a simplified vector image.
+Try **8** light samples for quick edits, **24** for the default render or **64** and **128** for smoother shading. The preview and PNG, JPEG or WebP export can share the same calculation. The separate GPU path tracer on Spheres, Prisms, Popsicle and Extruded SVG is preview-only. Their SVG export remains a simplified vector image.
 
 **Save JSON** keeps Hybrid in the v1 editor state with `m` set to `hybrid`. Open the file through Gallery or run `pnpm cli --config @Candyfloss.json --output Candyfloss.png`. Plain recipes still open in Raster. Older versions need the recipe under `c` to reproduce the raster look.
+
+## Paper Cut
+
+Start with [Abyssal](http://localhost:5173/?look=Abyssal&mode=hybrid) for nine blue-green layers. Switch between Raster and Hybrid to compare the shadows inside the folds. Try [Papaya](http://localhost:5173/?look=Papaya&mode=hybrid) for warm reflected light or [Porcelain Moon](http://localhost:5173/?look=Porcelain%20Moon) for a minimal off-center cut.
+
+- **Opening** sets the innermost hole. The background shows through it. Colors run from the front sheet to the back and repeat when there are more layers than swatches.
+- Set **Contour evolution** to zero for scaled copies of the same cut. Raise it to redistribute the widths between cuts. In All controls, try **Lobes**, **Outer cut**, **Stretch** and **Rotation** with a fixed seed.
+- **Layer spacing** moves the sheets in depth. **Edge curl** lifts the lip and automatically eases at tight spacing. Orbit to see the edges. A shallow view can hide parts of lower cuts or expose the outer edge of the stock. Reset the camera to return to the opening.
+- Each layer has one continuous through-hole. Very thin rims can be smaller than the Hybrid sampling grid. Use Raster or Hybrid and export PNG, JPEG or WebP. Plain gallery JSON opens in Raster. Save JSON in Hybrid to keep that lighting mode for the editor and CLI.
 
 ## What else to try
 
@@ -70,7 +79,7 @@ Undo and Redo keep up to 40 recipe snapshots in the current session. Use the too
 - The much earlier experimental Sheets generator on the original branch used scattered pieces. Its count, spread, depth, center bias, radial flow, stagger, width and length ranges, bend and jitter parameters have no direct equivalent in the folded surfaces. Those files can load but will look different. Extreme angles or tight folds may expose intersections. Shading approximates reflected light.
 - Randomization can now choose new effects. Save the complete recipe for repeatability. A seed alone does not freeze the randomizer. Older builds will ignore the new effects. The new fields are present in normalized TypeScript configs.
 - The settled 2D preview now uses the output dimensions up to 16,777,216 pixels. Above that, the editor uses a scaled preview. Pixel-based patterns can change when the output dimensions change. Interactive previews can temporarily simplify expensive scenes. Existing PNG generation for old 2D recipes is unchanged.
-- Use raster export for Sheets. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
+- Use raster export for Sheets and Paper Cut. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
 
 ## Maintaining the gallery
 
