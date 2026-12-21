@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MATERIAL_PRESETS } from '@wallpaper-maker/core';
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
   import type { PaletteOverrideBlock } from './paletteOverrideTypes';
@@ -27,15 +28,7 @@
       <Dropdown
         value={ov.texture.type ?? config.texture}
         ariaLabel="Texture type"
-        options={[
-          { value: 'glossy', label: 'Glossy' },
-          { value: 'matte', label: 'Matte' },
-          { value: 'metallic', label: 'Metallic' },
-          { value: 'drywall', label: 'Drywall' },
-          { value: 'glass', label: 'Glass' },
-          { value: 'mirror', label: 'Mirror' },
-          { value: 'cel', label: 'Cel' }
-        ]}
+        options={MATERIAL_PRESETS}
         onChange={(value) => {
           const next = String(value);
           updatePaletteOverride(index, (cur) => ({

@@ -80,6 +80,8 @@ export function disposeMaterial(m: THREE.Material | THREE.Material[] | null | un
 
 export function textureParamsKey(config: PopsicleConfig): string {
   const t = config.texture;
+  const satin = config.textureParams.satin;
+  if (t === 'satin' && satin) return `satin:${satin.strength}:${satin.direction}`;
   if (t === 'drywall') {
     const p = config.textureParams.drywall;
     return `dry:${p.grainAmount.toFixed(3)}:${p.grainScale.toFixed(3)}`;

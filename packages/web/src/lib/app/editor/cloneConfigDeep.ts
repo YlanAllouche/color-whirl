@@ -1,3 +1,4 @@
+import { cloneTextureParams } from '$lib/app/config/materials';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 
 export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
@@ -24,11 +25,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -55,11 +52,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -87,11 +80,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -119,11 +108,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -163,11 +148,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -199,11 +180,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -241,11 +218,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -278,11 +251,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -316,11 +285,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -353,11 +318,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -385,11 +346,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -423,11 +380,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -458,11 +411,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },
@@ -494,11 +443,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         ...src,
         colors: [...src.colors],
         palette,
-        textureParams: {
-          drywall: { ...src.textureParams.drywall },
-          glass: { ...src.textureParams.glass },
-          cel: { ...src.textureParams.cel }
-        },
+        textureParams: cloneTextureParams(src.textureParams),
         facades: {
           side: { ...src.facades.side },
           grazing: { ...src.facades.grazing },

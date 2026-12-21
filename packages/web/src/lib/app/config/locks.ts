@@ -1,3 +1,4 @@
+import { cloneTextureParams } from '$lib/app/config/materials';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 
 export type LockMap = Record<string, boolean>;
@@ -47,11 +48,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     palette: {
       overrides: Array.isArray((next as any).palette?.overrides) ? cloneAny((next as any).palette.overrides) : []
     } as any,
-    textureParams: {
-      drywall: { ...next.textureParams.drywall },
-      glass: { ...next.textureParams.glass },
-      cel: { ...next.textureParams.cel }
-    },
+    textureParams: cloneTextureParams(next.textureParams),
     voronoi: {
       ...((next as any).voronoi ?? {}),
       nucleus: { ...(((next as any).voronoi?.nucleus ?? { enabled: false }) as any) }
@@ -100,6 +97,9 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
   if (currentIs3D && nextIs3D) {
     merged.collisions = cloneAny(current.collisions);
   }
+
+  // Satin is opt-in and has no randomized settings to replace these.
+  if (current.textureParams.satin) merged.textureParams.satin = { ...current.textureParams.satin };
 
   // Apply UI locks (by config path). Skip paths that don't exist on either config.
   for (const [path, locked] of Object.entries(locks)) {
