@@ -1,0 +1,61 @@
+# Exploring ColorWhirl
+
+[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse 63 looks across all 14 generators. Star anything you want to revisit on this device.
+
+## A five-minute tour
+
+1. **Make a new fold.** Start with [Cobalt](http://localhost:5173/?look=Cobalt). Raise **Rim ripples** to 0.35, choose a **Ripple count** of 9, and lower **Layer rise** to −1.5. Return to the gallery and try [Reef](http://localhost:5173/?look=Reef) for a more pronounced effect. [Silk](http://localhost:5173/?look=Silk) shows the same controls on an open wave.
+2. **Borrow a color scheme.** Start with [Carnation](http://localhost:5173/?look=Carnation). In Gallery, set **Apply** to **Colors only** before choosing [Dunes](http://localhost:5173/?look=Dunes). For the inverse, select **Keep my colors** and pick a different shape. Both options include the background. Material, rim and stroke accents can still have their own colors.
+3. **Turn currents into rings.** Open [Nautilus](http://localhost:5173/?look=Nautilus). Move **Vortex** between 0 and 1 to blend irregular flow with circular motion. Set **Spiral angle** near 0° for rings, then move toward ±90° for spokes. Try [Corona](http://localhost:5173/?look=Corona) for short streaks.
+4. **Change the finish.** Open [Candyfloss](http://localhost:5173/?look=Candyfloss) and switch the material between Glossy, Metallic and Cel. Compare with [Obsidian](http://localhost:5173/?look=Obsidian). Drag to orbit. The buttons below the canvas work without dragging.
+5. **Keep a version.** Use **Save JSON** for the editable settings or **Export** for the wallpaper. Load a file through **Gallery → Open JSON**. Gallery picks keep your current canvas size. File import restores the saved dimensions. Stars remember built-in looks, so save the JSON of any edits you want to keep.
+
+## What else to try
+
+| Generator | Starting point | Experiment |
+| --- | --- | --- |
+| Sheets | [Cobalt](http://localhost:5173/?look=Cobalt), [Ink](http://localhost:5173/?look=Ink), [Glacier](http://localhost:5173/?look=Glacier), [Pearl](http://localhost:5173/?look=Pearl), [Mist](http://localhost:5173/?look=Mist) | These are the five reference studies. Try Fold shadows and Sheen. Switch from Cascade to Radial for rosettes. |
+| Flow Lines | [Vinyl](http://localhost:5173/?look=Vinyl) | Widen the line spacing, then reduce the length. |
+| Ridges | [Atlas](http://localhost:5173/?look=Atlas) | Vary Contours and Warp. In All controls, enable filled bands. |
+| Bands | [Undertow](http://localhost:5173/?look=Undertow) | Change Waves to Chevron and increase wavelength. |
+| Circles | [Eclipse](http://localhost:5173/?look=Eclipse) | Turn Crescents off and back on, then vary the offset. |
+| Diamonds | [Kite](http://localhost:5173/?look=Kite) | Lower Size variation for a regular weave. |
+| Hexagons | [Moss](http://localhost:5173/?look=Moss) | Increase Radius to turn fine texture into distinct tiles. |
+| Polygons | [Marigold](http://localhost:5173/?look=Marigold) | Try 5 or 18 points and vary Cell size. |
+| Triangles | [Glacier Lake](http://localhost:5173/?look=Glacier%20Lake) | Move Variation and compare with the regular tessellation in Pennants. |
+| SVG Patterns | [Portico](http://localhost:5173/?look=Portico) | Add rotation variation or swap the SVG in All controls. |
+| Popsicle | [Domino](http://localhost:5173/?look=Domino) | Sweep Turn per stick from 6° to 30°. |
+| Spheres | [Tiles](http://localhost:5173/?look=Tiles) | Try the Rounded box and Faceted shapes at different roundness values. |
+| Prisms | [Citadel](http://localhost:5173/?look=Citadel) | Change Height and orbit to see the skyline. |
+| Extruded SVG | [Arcade](http://localhost:5173/?look=Arcade) | Change Thickness and Tilt, then choose a different icon in All controls. |
+
+## Editing and recovery
+
+**Essentials** is a short inspector for each generator. **All controls** brings back the detailed panels. Both edit the same recipe. The browser remembers your choice. On desktop, press `/` to search the detailed controls. Use the expand icon to isolate the wallpaper.
+
+**Adjust palette** changes hue, saturation and lightness from the original swatches. Turn off **Include background** to hold it steady. Reset applies to this adjustment session. After changing swatches or switching views, the displayed colors are the new starting point. Colors are saved as ordinary hex values.
+
+Undo and Redo keep up to 40 recipe snapshots in the current session. Use the toolbar or Ctrl/Command+Z and Ctrl/Command+Shift+Z. Text fields retain their native undo behavior. Canvas size belongs to the recipe. Favorites, panel layout and export format are separate preferences.
+
+## Compatibility notes
+
+- The 18 original Sheets JSON files were frozen before adding these settings. Old recipes default to zero rim ripples, layer rise and vortex. The active renderer reproduced all 63 baseline thumbnails with 0.000% mean absolute channel difference in the development Chromium environment. This measures resized 320 × 180 WebP previews, so fine changes at full resolution may go undetected. GPU, browser and codec changes can affect comparisons.
+- The much earlier experimental Sheets generator on the original branch used scattered pieces. Its count, spread, depth, center bias, radial flow, stagger, width and length ranges, bend and jitter parameters have no direct equivalent in the folded surfaces. Those files can load but will look different. Extreme angles or tight folds may expose intersections. Shading approximates reflected light.
+- Randomization can now choose new effects. Save the complete recipe for repeatability. A seed alone does not freeze the randomizer. Older builds will ignore the new effects. The new fields are present in normalized TypeScript configs.
+- The settled 2D preview now uses the output dimensions up to 16,777,216 pixels. Above that, the editor uses a scaled preview. Pixel-based patterns can change when the output dimensions change. Interactive previews can temporarily simplify expensive scenes. Existing PNG generation for old 2D recipes is unchanged.
+- Use raster export for Sheets. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
+
+## Maintaining the gallery
+
+Recipes live in [the recipe directory](../packages/web/src/lib/gallery/recipes). Each filename is a display name and has a matching WebP under [thumbnails](../packages/web/src/lib/gallery/thumbnails). Add a saved JSON file, then generate only its thumbnail. Use a unique filename.
+
+```sh
+pnpm build:cli
+pnpm gallery:update "My look"
+pnpm gallery:check Cobalt Mist "My look"
+pnpm gallery:check
+```
+
+The check uses Chromium via Puppeteer and ImageMagick 7 (`magick`). Set `PUPPETEER_EXECUTABLE_PATH` if you use a system Chromium. Set `GALLERY_OUTPUT` to an output directory to retain full PNGs and candidate thumbnails. The checker flags average channel error over 1% and reports normalization changes separately. Review candidates visually before deliberately updating baselines. Running the update command without names refreshes every baseline.
+
+For development, run `pnpm dev` after the core build. With the editor running, `pnpm verify:editor` exercises every generator, the gallery, palette transfer, undo, redo and mobile JSON import. Set `EDITOR_URL` to use another port.
