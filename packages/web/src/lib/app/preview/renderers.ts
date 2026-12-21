@@ -1,5 +1,5 @@
 import type { WallpaperConfig } from '@wallpaper-maker/core';
-import { renderWallpaperToCanvas } from '@wallpaper-maker/core';
+import { renderWallpaperToCanvas, shouldSupersampleSheets } from '@wallpaper-maker/core';
 
 import type { PopsiclePreview, PreviewRenderMode } from '$lib/popsicle/preview';
 import { Basic3DPreview, type Basic3DType } from '$lib/basic3d/preview';
@@ -88,7 +88,8 @@ function renderBasic3DOnce(
   // The sheet highlights can be thinner than a CSS pixel. Supersample them
   // even at 1x, and let the browser resolve the image at its displayed size.
   const mode = config.type === 'sheets3d' ? 'raster' : ctx.getRenderMode();
-  const scale = mode === 'path' ? undefined : Math.max(config.type === 'sheets3d' ? 2 : 1, window.devicePixelRatio);
+  const supersample = config.type === 'sheets3d' && shouldSupersampleSheets(config);
+  const scale = mode === 'path' ? undefined : Math.max(supersample ? 2 : 1, window.devicePixelRatio);
   const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality, scale);
 
   let effective: WallpaperConfig = { ...config } as any;

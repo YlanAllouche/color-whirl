@@ -272,6 +272,12 @@ export function createSheets3DScene(
   return { scene, camera, renderer };
 }
 
+// Swept sheets have long, exposed hairline edges. Radial stacks can shade
+// the entire frame many times, and bloom's radius depends on pixel size.
+export function shouldSupersampleSheets(config: Sheets3DConfig): boolean {
+  return config.sheets.form !== 'radial' && !config.bloom.enabled;
+}
+
 // Average each 2×2 block after tone mapping, without reading pixels back
 // to the CPU or replacing a WebGL canvas supplied by the CLI or editor.
 function resolveSheetFrame(renderer: THREE.WebGLRenderer, width: number, height: number): void {
@@ -302,7 +308,7 @@ export function renderSheets3DToCanvas(config: Sheets3DConfig, canvas?: HTMLCanv
     // Supersample within a 4K budget and fall back if the GPU clamps the buffer.
     const limit = Math.min(4096, renderer.capabilities.maxTextureSize);
     let scale = 1;
-    if (width * height <= 1920 * 1080 && 2 * Math.max(width, height) <= limit) {
+    if (shouldSupersampleSheets(config) && width * height <= 1920 * 1080 && 2 * Math.max(width, height) <= limit) {
       renderer.setSize(width * 2, height * 2, false);
       const gl = renderer.getContext();
       if (gl.drawingBufferWidth === width * 2 && gl.drawingBufferHeight === height * 2) scale = 2;

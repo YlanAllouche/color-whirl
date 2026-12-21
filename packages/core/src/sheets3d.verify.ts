@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Color } from 'three';
-import { applySheetGradient } from './generators/sheets3d.js';
+import { applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
 
@@ -24,6 +24,12 @@ assert.equal(rippled.sheets.fluteCount, 28);
 assert.equal(rippled.sheets.layerRise, -3);
 assert.equal(recipe({}).sheets.fluting, 0);
 assert.equal(recipe({}).sheets.layerRise, 0);
+
+const swept = recipe({ form: 'cascade' });
+assert.equal(shouldSupersampleSheets(swept), true);
+assert.equal(shouldSupersampleSheets(recipe({ form: 'wave' })), true);
+assert.equal(shouldSupersampleSheets(recipe({ form: 'radial' })), false);
+assert.equal(shouldSupersampleSheets({ ...swept, bloom: { ...swept.bloom, enabled: true } }), false);
 
 const stack = createFoldedLayers(recipe({}));
 assert.equal(stack.length, 8);
