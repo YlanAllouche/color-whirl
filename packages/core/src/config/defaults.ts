@@ -214,6 +214,12 @@ export const DEFAULT_SPHERES3D_CONFIG: Spheres3DConfig = {
   }
 };
 
+// Swept profiles face the camera. Their free edges sit above the stack's midpoint.
+export const SHEET_SWEEP_CAMERAS = {
+  cascade: { azimuth: 0, elevation: 0, zoom: 1.18, panY: 5.04 },
+  wave: { azimuth: 0, elevation: 0, panX: -0.05, zoom: 1.14, panY: 6.05 }
+} as const;
+
 export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'sheets3d',

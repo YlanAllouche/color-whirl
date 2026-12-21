@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { DEFAULT_SHEETS3D_CONFIG, normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
-  import { sheetLooks, cascadeCamera, waveCamera, type SheetLook } from '$lib/sheet-looks';
+  import { DEFAULT_SHEETS3D_CONFIG, SHEET_SWEEP_CAMERAS, normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
+  import { sheetLooks, type SheetLook } from '$lib/sheet-looks';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
 
@@ -29,7 +29,7 @@
   function setForm(form: string | number) {
     if (form !== 'radial' && form !== 'cascade' && form !== 'wave') return;
     config.sheets.form = form;
-    const camera = form === 'radial' ? {} : form === 'cascade' ? cascadeCamera : waveCamera;
+    const camera = form === 'radial' ? {} : SHEET_SWEEP_CAMERAS[form];
     config.camera = { ...DEFAULT_SHEETS3D_CONFIG.camera, ...camera };
   }
 

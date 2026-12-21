@@ -1,4 +1,4 @@
-import type { Sheets3DConfig } from '@wallpaper-maker/core';
+import { SHEET_SWEEP_CAMERAS, type Sheets3DConfig } from '@wallpaper-maker/core';
 
 type Patch<T> = T extends unknown[] ? T : T extends object ? { [K in keyof T]?: Patch<T[K]> } : T;
 export type SheetLook = { name: string; recipe: Patch<Sheets3DConfig> };
@@ -7,12 +7,11 @@ const fan = {
   form: 'cascade', layers: 11, pinch: 0.6, tiltDeg: 0, twistDeg: 0, asymmetry: 0,
   sheen: 0.7, sheenColor: '#9ccfff', rimLight: 0.51, occlusion: 0.9
 } as const;
-export const cascadeCamera = { azimuth: 0, elevation: 0, zoom: 1.18, panY: 5.04 };
+const { cascade: cascadeCamera, wave: waveCamera } = SHEET_SWEEP_CAMERAS;
 const wave = {
   form: 'wave', layers: 9, tiltDeg: 0, twistDeg: 0, asymmetry: 0, pinch: 0.5,
   curlStrength: 0.25, spacing: 0.4, occlusion: 0.79, rimLight: 0.5, halo: 0.16
 } as const;
-export const waveCamera = { azimuth: 0, elevation: 0, panX: -0.05, zoom: 1.14, panY: 6.05 };
 
 export const sheetLooks: SheetLook[] = [
   { name: 'Cobalt', recipe: {

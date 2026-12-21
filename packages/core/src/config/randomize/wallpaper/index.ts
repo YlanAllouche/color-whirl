@@ -1,4 +1,4 @@
-import type { WallpaperConfig, WallpaperType } from '../../types.js';
+import type { Sheets3DConfig, WallpaperConfig, WallpaperType } from '../../types.js';
 import type { PaletteScheme } from '../colors.js';
 
 import { createRandomConfigContext } from './helpers.js';
@@ -21,6 +21,7 @@ export type RandomizationProfile = 'safe' | 'exploratory';
 
 export type RandomizeWallpaperOptions = {
   profile?: RandomizationProfile;
+  sheetForm?: Sheets3DConfig['sheets']['form'];
   paletteScheme?: PaletteScheme;
   paletteSchemeSteps?: number;
   paletteSchemeAnchors?: [string, string] | string[];
@@ -43,7 +44,7 @@ export function generateRandomConfigNoPresetsFromSeed(
     case 'spheres3d':
       return createSpheres3dConfig(context);
     case 'sheets3d':
-      return createSheets3dConfig(context);
+      return createSheets3dConfig(context, options?.sheetForm);
     case 'bands2d':
       return createBands2dConfig(context);
     case 'flowlines2d':

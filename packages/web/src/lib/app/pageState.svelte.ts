@@ -299,13 +299,16 @@ export function createPageState() {
     }
   }
 
-  function getPaletteRandomizeOptions() {
+  function getRandomizeOptions(widgetOnly = false) {
     const anchors = state.config.colors.length > 0
       ? [state.config.colors[0], state.config.colors[state.config.colors.length - 1]]
       : [];
 
     return {
       profile: state.randomizationProfile,
+      // A single panel changes either the camera or the geometry. Keep their framing compatible.
+      sheetForm: state.config.type === 'sheets3d' && (widgetOnly || isLocked('sheets.form'))
+        ? state.config.sheets.form : undefined,
       paletteScheme: state.paletteRandomizeScheme,
       paletteSchemeSteps:
         state.paletteRandomizeScheme === 'hue-between' && Number.isFinite(state.paletteRandomizeHueBetweenSteps)
@@ -701,7 +704,7 @@ export function createPageState() {
     const seed = randomSeedU32();
     markNextUrlWriteAsPush();
     state.config = mergeWithLocks(
-      (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getPaletteRandomizeOptions()) as any
+      (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getRandomizeOptions()) as any
     ) as WallpaperConfig;
     schedulePreviewRender();
   }
@@ -714,7 +717,7 @@ export function createPageState() {
 
   function generateRandomColorsOnly() {
     const seed = randomSeedU32();
-    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getPaletteRandomizeOptions()) as WallpaperConfig;
+    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getRandomizeOptions(true)) as WallpaperConfig;
     const targeted = applyRandomizedWidgetPaths({
       currentConfig: state.config,
       randomizedConfig: randomized,
@@ -752,7 +755,7 @@ export function createPageState() {
     }
     markNextUrlWriteAsPush();
     state.config = mergeWithLocks(
-      (generateRandomConfigNoPresetsFromSeed as any)(seed, nextType, getPaletteRandomizeOptions()) as any
+      (generateRandomConfigNoPresetsFromSeed as any)(seed, nextType, getRandomizeOptions()) as any
     ) as WallpaperConfig;
     schedulePreviewRender();
     updateActionMetrics('randomizeAll', performance.now() - startedAt);
@@ -767,7 +770,7 @@ export function createPageState() {
     const startedAt = performance.now();
 
     const seed = randomSeedU32();
-    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getPaletteRandomizeOptions()) as WallpaperConfig;
+    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getRandomizeOptions(true)) as WallpaperConfig;
 
     const targeted = applyRandomizedWidgetPaths({
       currentConfig: state.config,
