@@ -178,10 +178,10 @@
           {state.exportProgress}
           <button type="button" onclick={actions.cancelExport}>Cancel export</button>
         </div>
-      {:else if state.config.type === 'sheets3d' && state.renderMode === 'path' && state.sheetSamples < state.config.sheets.traceSamples && !state.renderError}
+      {:else if state.lightSamples < derived.targetSamples && !state.renderError}
         <div class="light-progress" role="status">
-          <progress value={state.sheetSamples} max={state.config.sheets.traceSamples} aria-label="Light samples"></progress>
-          Tracing light {state.sheetSamples} / {state.config.sheets.traceSamples}
+          <progress value={state.lightSamples} max={derived.targetSamples} aria-label="Light samples"></progress>
+          Tracing light {state.lightSamples} / {derived.targetSamples}
         </div>
       {/if}
       <EditorCenterSection

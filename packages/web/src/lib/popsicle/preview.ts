@@ -40,7 +40,7 @@ export class PopsiclePreview {
     if (this.mode === mode) return;
     this.mode = mode;
 
-    if (mode === 'raster') {
+    if (mode !== 'path') {
       this.path.stopPathTracingLoop();
       // Nothing else to do; raster scene is already resident.
       return;

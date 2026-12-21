@@ -445,6 +445,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   void c.camera?.azimuth;
   void c.camera?.elevation;
   void c.lighting?.enabled;
+  void c.lighting?.traceSamples;
   void c.lighting?.intensity;
   void c.lighting?.position?.x;
   void c.lighting?.position?.y;

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import SheetLightingControls from './SheetLightingControls.svelte';
+  import LightingControls from './LightingControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
-  import { DEFAULT_SHEETS3D_CONFIG, RESOLUTION_PRESETS, SHEET_SWEEP_CAMERAS, type ResolutionPreset, type WallpaperType } from '@wallpaper-maker/core';
+  import { supportsHybrid, DEFAULT_SHEETS3D_CONFIG, RESOLUTION_PRESETS, SHEET_SWEEP_CAMERAS, type ResolutionPreset, type WallpaperType } from '@wallpaper-maker/core';
   import type { PageState } from '$lib/app/pageState.svelte';
   import { looks, typeNames, dimension, wallpaperTypes, type OpenGallery } from '$lib/gallery/catalog';
   import { controls } from './essentials';
@@ -36,16 +36,21 @@
     </div>
     <button class="link" type="button" onclick={() => openGallery(config.type)}>Browse {matching.length} {typeNames[config.type]} looks</button>
   </section>
-  {#if config.type === 'sheets3d'}
+  {#if config.type === 'sheets3d' || supportsHybrid(config)}
     <section>
       <label class="line">Lighting
         <select aria-label="Render mode" bind:value={editor.state.renderMode}>
           <option value="raster">Raster</option>
-          <option value="path">Path traced</option>
+          {#if supportsHybrid(config)}
+            <option value="hybrid">Hybrid</option>
+            <option value="path">Path traced · preview</option>
+          {:else}
+            <option value="path">Path traced</option>
+          {/if}
         </select>
       </label>
-      {#if editor.state.renderMode === 'path'}
-        <SheetLightingControls sheets={config.sheets} />
+      {#if editor.state.renderMode === 'hybrid' || (config.type === 'sheets3d' && editor.state.renderMode === 'path')}
+        <LightingControls {config} />
       {/if}
     </section>
   {/if}

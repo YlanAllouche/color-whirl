@@ -1,12 +1,12 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import type { WallpaperConfig, WallpaperType } from '@wallpaper-maker/core';
+  import type { PreviewMode, WallpaperConfig, WallpaperType } from '@wallpaper-maker/core';
   import { readLocalStorageJson, writeLocalStorageJson } from '$lib/ui/prefs/storage';
   import { dimension, looks, typeNames, wallpaperTypes, readRecipe, type ApplyMode } from './catalog';
 
   let { apply, loadFile }: {
     apply: (recipe: WallpaperConfig, mode: ApplyMode) => void;
-    loadFile: (recipe: WallpaperConfig, traced?: boolean) => void;
+    loadFile: (recipe: WallpaperConfig, mode?: PreviewMode) => void;
   } = $props();
 
   let dialog: HTMLDialogElement;
@@ -52,7 +52,7 @@
       const raw = JSON.parse(await chosen.text());
       const recipe = readRecipe(raw);
       if (!dialog.open) return;
-      loadFile(recipe, raw.v === 1 && raw.m === 'path');
+      loadFile(recipe, raw.v === 1 ? raw.m : 'raster');
       dialog.close();
     } catch (e) {
       error = e instanceof SyntaxError ? 'Invalid JSON. Choose a saved recipe.' : String((e as Error).message);

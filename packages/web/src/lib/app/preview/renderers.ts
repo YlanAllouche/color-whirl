@@ -1,22 +1,25 @@
 import type { WallpaperConfig } from '@wallpaper-maker/core';
-import { renderWallpaperToCanvas, shouldSupersampleSheets } from '@wallpaper-maker/core';
+import { renderWallpaperToCanvas, shouldSupersampleSheets, supportsHybrid } from '@wallpaper-maker/core';
 
 import type { PopsiclePreview, PreviewRenderMode } from '$lib/popsicle/preview';
 import { Basic3DPreview, type Basic3DType } from '$lib/basic3d/preview';
+import { HybridPreview, type HybridLighting } from '$lib/basic3d/hybrid-lighting';
 
 export type FallbackQuality = 'interactive' | 'final';
 
 export type RenderOnceOpts = { cameraOnly?: boolean };
 
 export type PreviewRefs = {
+  hybridPreview: HybridPreview | null;
   preview: PopsiclePreview | null;
   basic3dPreview: Basic3DPreview | null;
   fallbackCanvas: HTMLCanvasElement | null;
 };
 
 export type PreviewRendererCtx = {
+  hybridLighting: HybridLighting;
   sheetLighting: import('$lib/basic3d/sheet-lighting').SheetLighting;
-  onSheetSamples: (samples: number) => void;
+  onLightSamples: (samples: number) => void;
   getConfig: () => WallpaperConfig;
   getRenderMode: () => PreviewRenderMode;
   setRenderError: (msg: string | null) => void;
@@ -107,10 +110,10 @@ function renderBasic3DOnce(
   try {
     const type = effective.type as Basic3DType;
     const p = ensureBasic3DPreview(ctx.refs, canvasHost, type);
-    p.setMode(mode);
+    p.setMode(mode === 'path' ? 'path' : 'raster');
     p.renderOnce(effective as any, quality, {
       lighting: ctx.sheetLighting,
-      onSamples: ctx.onSheetSamples,
+      onSamples: ctx.onLightSamples,
       onTraceError: error => ctx.setRenderError('Unable to trace lighting. Showing raster preview. ' + error.message),
       cameraOnly: !!opts?.cameraOnly,
       renderSize: { width: previewWidth, height: previewHeight }
@@ -182,6 +185,25 @@ type PopsicleConfig = Extract<WallpaperConfig, { type: 'popsicle' }>;
 
 export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQuality, opts?: RenderOnceOpts): void {
   const config = ctx.getConfig();
+
+  if (ctx.getRenderMode() === 'hybrid' && supportsHybrid(config)) {
+    const host = ctx.canvasHost();
+    if (!host) return;
+    disposeBasic3DPreview(ctx.refs);
+    ctx.refs.preview?.dispose();
+    ctx.refs.preview = null;
+    ctx.refs.fallbackCanvas = null;
+    const preview = ctx.refs.hybridPreview ??= new HybridPreview(ctx.hybridLighting);
+    const size = getFallbackPreviewSize(host, config.width / config.height, quality, Math.max(1, window.devicePixelRatio));
+    try {
+      preview.render(config, host, quality === 'final', size, ctx.onLightSamples, ctx.setRenderError);
+    } catch (error) {
+      ctx.setRenderError(error instanceof Error ? error.message : String(error));
+    }
+    return;
+  }
+  ctx.refs.hybridPreview?.dispose();
+  ctx.refs.hybridPreview = null;
 
   if (config.type === 'popsicle') {
     // Popsicle has its own persistent preview.

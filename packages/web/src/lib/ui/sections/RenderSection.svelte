@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SheetLightingControls from './SheetLightingControls.svelte';
-  import type { WallpaperConfig } from '@wallpaper-maker/core';
+  import LightingControls from './LightingControls.svelte';
+  import { supportsHybrid, type WallpaperConfig } from '@wallpaper-maker/core';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
@@ -36,7 +36,7 @@
   );
 </script>
 
-<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom path traced lighting thickness roughness translucency samples">
+<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom hybrid path traced lighting thickness roughness translucency samples">
 
   {#if is3DType}
     <label class="control-row slider">
@@ -80,14 +80,15 @@
         ariaLabel="Render mode"
         options={[
           { value: 'raster', label: 'Raster' },
-          { value: 'path', label: 'Path traced', disabled: pathTraceDisabled }
+          ...(supportsHybrid(config) ? [{ value: 'hybrid', label: 'Hybrid' }] : []),
+          { value: 'path', label: config.type === 'sheets3d' ? 'Path traced' : 'Path traced · preview', disabled: pathTraceDisabled }
         ]}
       />
     </label>
   {/if}
 
-  {#if config.type === 'sheets3d' && renderMode === 'path'}
-    <SheetLightingControls sheets={config.sheets} />
+  {#if (config.type === 'sheets3d' && renderMode === 'path') || (supportsHybrid(config) && renderMode === 'hybrid')}
+    <LightingControls {config} />
   {/if}
   {#if supportsBloom}
     <details class="control-details">
