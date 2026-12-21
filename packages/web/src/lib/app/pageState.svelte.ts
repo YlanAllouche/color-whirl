@@ -26,6 +26,7 @@ import {
   createPopsicleScene,
   createSpheres3DScene,
   createSheets3DScene,
+  createPaperCut3DScene,
   createTriangles3DScene,
   createSvg3DScene,
   type WallpaperAppStateV1,
@@ -38,7 +39,7 @@ import { PopsiclePreview, type PreviewRenderMode } from '$lib/popsicle/preview';
 
 import { COLOR_PRESETS, COLOR_PRESET_GROUPS, type ColorPreset } from '$lib/color-presets';
 
-import { cloneDefaultConfig } from '$lib/app/config/config';
+import { cloneDefaultConfig, supportsSvgExport } from '$lib/app/config/config';
 import {
   mergeWithLocks as mergeWithLocksImpl,
   isLocked as isLockedImpl,
@@ -231,6 +232,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   const is3DType = $derived(
     state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
+      state.config.type === 'papercut3d' ||
       state.config.type === 'sheets3d' ||
       state.config.type === 'triangles3d' ||
       state.config.type === 'svg3d'
@@ -255,6 +257,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   const supportsEmission = $derived(
     state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
+      state.config.type === 'papercut3d' ||
       state.config.type === 'sheets3d' ||
       state.config.type === 'triangles3d' ||
       state.config.type === 'svg3d' ||
@@ -646,7 +649,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     next.lighting = { ...current.lighting, position: { ...current.lighting.position } };
     // A 2D recipe carries unused generic camera values. Use the incoming
     // generator's camera when those values would override its opening view.
-    if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && current.type !== 'sheets3d') {
+    if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && nextType !== 'papercut3d' && current.type !== 'sheets3d') {
       next.camera = { ...current.camera };
     }
     next.environment = { ...current.environment };
@@ -831,6 +834,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     const types: WallpaperType[] = [
       'popsicle',
       'spheres3d',
+      'papercut3d',
       'sheets3d',
       'svg3d',
       'bands2d',
@@ -987,6 +991,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (
       current.type !== 'popsicle' &&
       current.type !== 'spheres3d' &&
+      current.type !== 'papercut3d' &&
       current.type !== 'sheets3d' &&
       current.type !== 'triangles3d' &&
       current.type !== 'svg3d'
@@ -1009,6 +1014,8 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
         built = createSpheres3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'sheets3d') {
         built = createSheets3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
+      } else if (current.type === 'papercut3d') {
+        built = createPaperCut3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'triangles3d') {
         built = createTriangles3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'svg3d') {
@@ -1107,9 +1114,10 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   });
 
   $effect(() => {
-    if ((state.config.type === 'sheets3d' || state.config.type === 'fluidink2d') && state.exportFormat === 'svg') state.exportFormat = 'png';
+    if (state.exportFormat === 'svg' && !supportsSvgExport(state.config.type)) state.exportFormat = 'png';
     const hybrid = supportsHybrid(state.config);
-    if ((!hybrid && state.renderMode === 'hybrid') ||
+    if ((state.config.type === 'papercut3d' && state.renderMode === 'path') ||
+        (!hybrid && state.renderMode === 'hybrid') ||
         (!hybrid && state.config.type !== 'sheets3d' && state.renderMode === 'path')) {
       state.renderMode = 'raster';
     }
@@ -1147,6 +1155,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (!previewRefs.basic3dPreview) return;
     if (
       state.config.type !== 'spheres3d' &&
+      state.config.type !== 'papercut3d' &&
       state.config.type !== 'sheets3d' &&
       state.config.type !== 'triangles3d' &&
       state.config.type !== 'svg3d'

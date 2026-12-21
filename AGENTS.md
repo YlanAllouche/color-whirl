@@ -39,6 +39,6 @@ pnpm gallery:check Cobalt Candyfloss
 
 Run `pnpm -F @wallpaper-maker/web preview --host 127.0.0.1 --port 5174 --strictPort` and, in another terminal, `EDITOR_URL=http://127.0.0.1:5174 pnpm verify:editor`. Substitute the track port. Use `dev` instead of `preview` while editing.
 
-Add deterministic core tests as `packages/core/src/*.verify.ts`. The core check runs their compiled files. Use `pnpm gallery:update "New look"` to generate a specific thumbnail and `pnpm gallery:check` for the full comparison. ImageMagick 6 or 7 is required for gallery checks.
+Add deterministic core tests as `packages/core/src/*.verify.ts`. The core check runs their compiled files. Use `pnpm gallery:update "New look"` to generate a specific thumbnail and `pnpm gallery:check` for the full comparison. Use ImageMagick 7.1.2-29 for gallery checks and thumbnail updates to match CI.
 
 Include verification results, visual examples for visible changes, compatibility notes and remaining limitations in the PR. Default to squash merging after review. Leave the merge decision to the coordinator or user unless the task explicitly includes it.

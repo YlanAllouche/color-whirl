@@ -1,3 +1,4 @@
+import { createPaperCut3DScene, renderPaperCut3DToCanvas } from './papercut3d/index.js';
 import * as THREE from 'three';
 import type {
   WallpaperConfig,
@@ -53,6 +54,8 @@ export function createWallpaperScene(
   switch (config.type) {
     case 'popsicle':
       return createPopsicleScene(config as PopsicleConfig, options);
+    case 'papercut3d':
+      return createPaperCut3DScene(config, options);
     case 'spheres3d':
       return createSpheres3DScene(config as Spheres3DConfig, options);
     case 'sheets3d':
@@ -70,6 +73,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
   switch (config.type) {
     case 'popsicle':
       return renderPopsicleToCanvas(config as PopsicleConfig, canvas);
+    case 'papercut3d':
+      return renderPaperCut3DToCanvas(config, canvas);
     case 'spheres3d':
       return renderSpheres3DToCanvas(config as Spheres3DConfig, canvas);
     case 'sheets3d':

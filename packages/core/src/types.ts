@@ -7,3 +7,4 @@ export * from './config/normalize.js';
 export * from './config/prune.js';
 export * from './config/randomize.js';
 export * from './config/materials.js';
+export { paperRanges } from './config/papercut.js';

@@ -139,3 +139,19 @@ export interface Sheets3DConfig extends BaseWallpaperConfig {
     opacity: number;
   };
 }
+
+export interface PaperCut3DConfig extends BaseWallpaperConfig {
+  type: 'papercut3d';
+  paper: {
+    layers: number;
+    spacing: number;
+    aperture: number;
+    radius: number;
+    lobes: number;
+    variation: number;
+    evolution: number;
+    curl: number;
+    stretch: number;
+    rotation: number;
+  };
+}

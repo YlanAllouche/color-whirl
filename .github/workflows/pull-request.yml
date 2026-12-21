@@ -55,16 +55,28 @@ jobs:
           curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$EDITOR_URL" -o /dev/null
           pnpm verify:editor
 
+      # Ubuntu's ImageMagick 6 changes WebP thumbnails enough to fail the
+      # 1% comparison even when the input PNG is identical to the original.
+      - name: Install the gallery baseline version of ImageMagick
+        if: matrix.suite == 'Gallery'
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir gallery-tools
+          cd gallery-tools
+          curl -fsSL --retry 3 -o magick.AppImage \
+            https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-29/ImageMagick-7.1.2-29-gcc-x86_64.AppImage
+          echo 'd43978debd8c25b12c26e368f93de827a8dc45fd13396126ae9b758cd3570485  magick.AppImage' | sha256sum --check
+          chmod +x magick.AppImage
+          ./magick.AppImage --appimage-extract > /dev/null
+          ln -s squashfs-root/AppRun magick
+          ./magick -version
+          echo "$PWD" >> "$GITHUB_PATH"
+
       - name: Compare all gallery renders with their saved thumbnails
         if: matrix.suite == 'Gallery'
         env:
           GALLERY_OUTPUT: ${{ runner.temp }}/gallery
-        run: |
-          if ! command -v magick && ! command -v convert; then
-            sudo apt-get update
-            sudo apt-get install -y imagemagick
-          fi
-          pnpm gallery:check
+        run: pnpm gallery:check
       - name: Keep candidate renders for visual review
         if: failure() && matrix.suite == 'Gallery'
         uses: actions/upload-artifact@v4
