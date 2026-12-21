@@ -154,6 +154,12 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   const orderedCascade = !isWave && s.keepLayerOrder !== false;
   const sections = isWave ? wave : cascade;
   const segments = (sections[0].length - 2) / 6;
+  // At steep ripple slopes adjacent rims no longer run parallel. Tightening
+  // the rear fan then opens a crease at the crest. Ease back to guiding
+  // only the middle layers as the extra rise per cubic span grows.
+  const rippleHeight = 0.46 * (s.fluting || 0);
+  const rippleSlope = rippleHeight * (s.fluteCount || 0) * 2 * Math.PI / segments;
+  const follow = 1 - THREE.MathUtils.smoothstep(rippleSlope, 1, 4);
   const columns = segments * Math.round(24 + 36 * quality);
   const rows = Math.round(24 + 42 * quality);
   const layers: THREE.PlaneGeometry[] = [];
@@ -161,9 +167,12 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
     const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
     const path = profile(sections, isWave ? t : t ** 1.84);
     if (orderedCascade) alignTangents(path);
-    const rear = 1 - THREE.MathUtils.smoothstep(t, 0.12, 0.38);
-    const guideWeight = orderedCascade && layer > 0 ? 1 - THREE.MathUtils.smoothstep(t, 0.7, 0.8) : 0;
-    const overlap = orderedCascade && s.layers > 1 ? 1 - THREE.MathUtils.smoothstep(t, 0, 0.1) : 0;
+    const rear = follow * (1 - THREE.MathUtils.smoothstep(t, 0.12, 0.38));
+    const guideWeight = orderedCascade && layer > 0
+      ? THREE.MathUtils.lerp(THREE.MathUtils.smoothstep(t, 0.08, 0.42), 1, follow)
+        * (1 - THREE.MathUtils.smoothstep(t, 0.7, 0.8))
+      : 0;
+    const overlap = orderedCascade && s.layers > 1 ? follow * (1 - THREE.MathUtils.smoothstep(t, 0, 0.1)) : 0;
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
     const light = isWave ? null : new Float32Array(positions.count);
@@ -175,7 +184,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       const segment = Math.min(segments - 1, Math.floor(h));
       const x = (cubic(path, segment * 6, h - segment) - (isWave ? 784 : 650)) / 100;
       const y = (630 - cubic(path, segment * 6 + 1, h - segment)) / 100;
-      const flute = s.fluting ? 0.46 * s.fluting * Math.sin(s.fluteCount * u * 2 * Math.PI + t * Math.PI) : 0;
+      const flute = rippleHeight ? rippleHeight * Math.sin(s.fluteCount * u * 2 * Math.PI + t * Math.PI) : 0;
       const fold = Math.sin(u * s.folds * Math.PI * 2 + phase);
       const arch = isWave ? 0 : Math.exp(-Math.pow((h - 5.0) / 0.85, 4)) * (1 - THREE.MathUtils.smoothstep(t, 0.66, 0.76));
       const flank = isWave ? 0 : Math.exp(-Math.pow((h - 1.35) / 0.73, 4));
@@ -192,7 +201,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       // The last surface behind the stack closes the pocket. Tuck it left
       // on the descent and down on the return so its rim stays under the turn.
       const tuckX = overlap ? 0.10 * overlap * Math.exp(-Math.pow((h - 5.73) / 0.62, 4)) : 0;
-      const tuckY = overlap && layer === 0 ? 0.14 * Math.exp(-Math.pow((h - 6.26) / 0.34, 4)) : 0;
+      const tuckY = overlap && layer === 0 ? 0.14 * overlap * Math.exp(-Math.pow((h - 6.26) / 0.34, 4)) : 0;
       const span = 0.55 + 0.45 * s.amplitude / 0.67;
       for (let j = 0; j <= rows; j++) {
         const v = j / rows;
