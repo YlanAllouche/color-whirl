@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE } from '../packages/core/dist/index.js';
 
 const base = process.env.EDITOR_URL || 'http://localhost:5173';
@@ -14,8 +16,11 @@ for (const file of files) {
 }
 assert.deepEqual(new Set(byType.keys()), new Set(Object.keys(DEFAULT_CONFIG_BY_TYPE)));
 
+const downloads = await mkdtemp(join(tmpdir(), 'colorwhirl-editor-'));
 try {
   const page = await browser.newPage();
+  const client = await page.target().createCDPSession();
+  await client.send('Browser.setDownloadBehavior', {behavior:'allow', downloadPath:downloads, eventsEnabled:true});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0,280)); });
@@ -51,6 +56,21 @@ try {
   assert.equal(original.sheets.sheen, .85);
   await range('Layers',7);
   assert.equal((await current()).sheets.layers,7);
+  const saved = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(Error('Save JSON timed out')), 20000);
+    client.on('Browser.downloadProgress', event => {
+      if (event.state === 'completed') {
+        clearTimeout(timeout);
+        resolve();
+      }
+    });
+  });
+  await page.click('.tool.save');
+  await saved;
+  const [file] = await readdir(downloads);
+  const savedPath = join(downloads, file);
+  const edited = JSON.parse(await readFile(savedPath, 'utf8'));
+  assert.equal(edited.sheets.layers,7);
   await page.click('[aria-label=Undo]');
   assert.deepEqual(await current(),original);
   await page.click('[aria-label=Redo]');
@@ -99,12 +119,13 @@ try {
   await open();
   assert.ok(await page.$eval('dialog', el => el.scrollWidth <= el.clientWidth + 1));
   const input = await page.$('dialog input[type=file]');
-  await input.uploadFile(recipes+'Cobalt.json');
+  await input.uploadFile(savedPath);
   await page.waitForSelector('dialog[open]',{hidden:true});
-  assert.deepEqual(await current(),original);
+  assert.deepEqual(await current(),edited);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {
   await browser.close();
+  await rm(downloads, {recursive:true,force:true});
 }
