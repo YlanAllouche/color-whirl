@@ -253,6 +253,12 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.bands?.paletteMode;
     void c.bands?.colorWeights?.join(',');
   }
+  if (c.type === 'fluidink2d') {
+    void c.fluidInk.swirl;
+    void c.fluidInk.mixing;
+    void c.fluidInk.flowSteps;
+    void c.fluidInk.scale;
+  }
   if (c.type === 'flowlines2d') {
     void c.flowlines?.seedOffset;
     void c.flowlines?.frequency;

@@ -1,6 +1,6 @@
 # Exploring ColorWhirl
 
-[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse 63 looks across all 14 generators. Star anything you want to revisit on this device.
+[Open Cobalt](http://localhost:5173/?look=Cobalt) with the local editor running. Click **Gallery** to browse looks across all generators. Star anything you want to revisit on this device.
 
 ## A five-minute tour
 
@@ -23,6 +23,18 @@ Both comparisons show the original Matte on the left and Satin at 0.8 stretch an
 The picker keeps per-color material overrides and remembers your adjustments when you switch finishes. Old recipes keep their existing material. To try Satin in a recipe, change only `"texture": "matte"` to `"texture": "satin"`. Optional `textureParams.satin` settings are `{ "strength": 0.8, "direction": 0 }` by default. Randomize keeps its previous choices. Lock Material in All controls to keep Satin during randomization.
 
 Use Raster, Sheets path lighting or Hybrid for matching raster exports. The separate GPU path preview on other 3D shapes can approximate the finish. Simplified SVG export omits it.
+
+## Fluid Ink
+
+Start with [Malachite](http://localhost:5173/?look=Malachite). Set **Swirl** to 0 to see the original ribbons of dye. Raise it to 0.73 and advance **Flow steps** one at a time to fold the ribbons around successive vortices. **Scale** zooms in around the center. Change the seed to move the vortices.
+
+- For fine marble veins, keep **Mixing** below 0.2. Move a pale swatch between dark colors to pick out the folds.
+- For a translucent wash, try [Petal Mist](http://localhost:5173/?look=Petal%20Mist). Mixing near 0.9 softens the borders and brings the background through the dye.
+- For colorful currents, open [Riptide](http://localhost:5173/?look=Riptide). Reduce Flow steps from 24 to 8 to see how the larger shapes formed.
+
+The same seed and settings place the dye in the same coordinates at any resolution with the same aspect ratio. Dragging uses up to 57,600 samples. The settled preview and raster export use up to 8,294,400 samples and 8,192 per side. Larger exports scale this image to the requested dimensions. Very tight folds blend together below pixel size. The renderer backtracks through a sequence of vortices and blends the initial pigments procedurally. It does not simulate physical diffusion.
+
+Save the plain JSON and run `pnpm cli --config @Malachite.json --output Malachite.png` to render it again. Fluid Ink supports PNG, JPEG and WebP. Older builds do not recognize the new `fluidink2d` recipe type.
 
 ## Path traced lighting for Sheets
 

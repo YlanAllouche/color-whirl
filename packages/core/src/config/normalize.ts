@@ -466,6 +466,18 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     }
   }
 
+  if (base.type === 'fluidink2d') {
+    const ink = merged.fluidInk;
+    const bounded = (key: keyof typeof base.fluidInk, min: number, max: number) =>
+      Number.isFinite(ink[key]) ? clamp(ink[key], min, max) : base.fluidInk[key];
+    merged.fluidInk = {
+      swirl: bounded('swirl', 0, 1),
+      mixing: bounded('mixing', 0, 1),
+      flowSteps: Math.round(bounded('flowSteps', 1, 32)),
+      scale: bounded('scale', 0.4, 3)
+    };
+  }
+
   // Basic flowlines2d config validation.
   if ((merged as any).type === 'flowlines2d') {
     const baseFlow: any = (base as any).flowlines;

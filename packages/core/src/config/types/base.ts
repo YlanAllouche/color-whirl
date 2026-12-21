@@ -409,6 +409,7 @@ export type WallpaperType =
   | 'triangles3d'
   | 'hexgrid2d'
   | 'ridges2d'
+  | 'fluidink2d'
   | 'svg2d'
   | 'svg3d';
 

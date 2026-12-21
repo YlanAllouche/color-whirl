@@ -13,6 +13,7 @@ Generate visually strong wallpapers while avoiding brittle or overfit configurat
 - `triangles3d`: faceted geometric look
 - `hexgrid2d` / `diamondgrid2d`: structured geometric backgrounds
 - `flowlines2d` / `ridges2d`: organic line-heavy visuals
+- `fluidink2d`: seeded marble and washes. Set `fluidInk.swirl` and `fluidInk.mixing` from 0 to 1, `fluidInk.flowSteps` from 1 to 32 and `fluidInk.scale` from 0.4 to 3. Raster export only.
 - `svg2d` / `svg3d`: icon/logo-driven compositions
 
 ## Safe Generation Defaults

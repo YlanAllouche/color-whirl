@@ -126,6 +126,24 @@ try {
       await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
     }
     assert.equal(await page.$('.quick-side [role=alert]'),null);
+    if (type === 'fluidink2d') {
+      assert.equal(await page.$('select[aria-label="Export format"] option[value="svg"]'), null);
+      await range('Swirl', 0);
+      assert.equal((await current()).fluidInk.swirl, 0);
+      await page.click('.switch');
+      const panel = '[data-panel-id="fluidink2d"]';
+      await page.waitForSelector(panel + ' .setting-title');
+      await page.click(panel + ' .setting-title');
+      await page.click(panel + ' .panel-randomize');
+      const randomized = await current();
+      assert.equal(randomized.fluidInk.swirl, 0);
+      assert.notEqual(randomized.fluidInk.mixing, recipe.fluidInk.mixing);
+      assert.deepEqual(randomized.colors, recipe.colors);
+      await page.click(panel + ' .setting-title');
+      await page.click('.switch');
+      await page.click('[aria-label=Undo]');
+      assert.deepEqual((await current()).fluidInk, { ...recipe.fluidInk, swirl: 0 });
+    }
     console.log('Opened',name,type);
   }
   await page.setViewport({ width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:3 });
