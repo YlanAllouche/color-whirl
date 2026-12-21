@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3 } from 'three';
 import { applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
@@ -70,6 +70,27 @@ for (const quality of [0, 0.6, 1]) {
   layers.forEach(layer => layer.dispose());
 }
 
+// Cobalt and Ink share this nine-span edge. The seventh join on the right
+// wing used to have a visible kink on both middle rims.
+const cobalt = recipe({
+  form: 'cascade', layers: 11, spacing: 0.26, folds: 4, amplitude: 0.67,
+  pinch: 0.6, curlStrength: 0.86, twistDeg: 0, tiltDeg: 0, asymmetry: 0, wrap: 1
+});
+const cascade = createFoldedLayers({ ...cobalt, geometry: { quality: 0.6 } });
+const rimUV = cascade[0].getAttribute('uv');
+let columns = 0;
+while (rimUV.getX(columns) < 1) columns++;
+const span = columns / 9;
+for (const layer of [3, 4]) {
+  const rim = cascade[layer].getAttribute('position');
+  const point = (i: number) => new Vector2(rim.getX(i), rim.getY(i));
+  const k = 7 * span;
+  const before = point(k).sub(point(k - 1)).normalize();
+  const after = point(k + 1).sub(point(k)).normalize();
+  assert.ok(before.dot(after) > 0.995, `corner on cascade rim ${layer}`);
+}
+cascade.forEach(layer => layer.dispose());
+
 const stack = createFoldedLayers(recipe({}));
 assert.equal(stack.length, 8);
 const positions = stack[0].getAttribute('position');
@@ -112,8 +133,10 @@ for (const form of ['radial', 'cascade', 'wave'] as const) {
   const oldWall = free[1].getAttribute('position');
   if (form === 'cascade') {
     assert.notDeepEqual(wall.array, oldWall.array);
-    // The guide may bend the wall, but the authored free edge stays put.
+    // Smoothing can rotate the handles, but the middle rim keeps its knots.
     for (let i = 0; i < uv.count && uv.getY(i) === 1; i++) {
+      const h = uv.getX(i) * 9;
+      if (Math.abs(h - Math.round(h)) > 1e-5) continue;
       assert.equal(wall.getX(i), oldWall.getX(i));
       assert.equal(wall.getY(i), oldWall.getY(i));
     }

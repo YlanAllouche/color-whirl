@@ -80,6 +80,24 @@ function profile(sections: number[][], t: number) {
   });
 }
 
+// Interpolating the two handles independently can introduce a small corner
+// at a join. Bisect their directions while keeping the knot and both lengths.
+function alignTangents(path: number[]) {
+  const knot = new THREE.Vector2();
+  const incoming = new THREE.Vector2(), outgoing = new THREE.Vector2();
+  for (let k = 6; k < path.length - 2; k += 6) {
+    knot.fromArray(path, k);
+    incoming.fromArray(path, k - 2).sub(knot).negate();
+    outgoing.fromArray(path, k + 2).sub(knot);
+    const before = incoming.length(), after = outgoing.length();
+    const tangent = incoming.normalize().add(outgoing.normalize());
+    if (tangent.lengthSq() < 1e-10) continue;
+    tangent.normalize();
+    knot.clone().addScaledVector(tangent, -before).toArray(path, k - 2);
+    knot.addScaledVector(tangent, after).toArray(path, k + 2);
+  }
+}
+
 function cubic(path: number[], offset: number, t: number) {
   const a = 1 - t;
   return a*a*a*path[offset] + 3*a*a*t*path[offset + 2] + 3*a*t*t*path[offset + 4] + t*t*t*path[offset + 6];
@@ -133,6 +151,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   const phase = rng() * Math.PI * 2;
   const twist = THREE.MathUtils.degToRad(s.twistDeg);
   const isWave = s.form === 'wave';
+  const orderedCascade = !isWave && s.keepLayerOrder !== false;
   const sections = isWave ? wave : cascade;
   const segments = (sections[0].length - 2) / 6;
   const columns = segments * Math.round(24 + 36 * quality);
@@ -141,6 +160,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   for (let layer = 0; layer < s.layers; layer++) {
     const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
     const path = profile(sections, isWave ? t : t ** 1.84);
+    if (orderedCascade) alignTangents(path);
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
     const light = isWave ? null : new Float32Array(positions.count);
