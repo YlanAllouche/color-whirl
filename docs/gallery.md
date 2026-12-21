@@ -22,6 +22,16 @@ Open [Pearl](http://localhost:5173/?look=Pearl&mode=path), [Cobalt](http://local
 
 The renderer traces diffuse light paths with up to two additional surface bounces on a smaller mesh in a background worker. **Keep layer order** separates the swept layers on this lighting mesh. The full-resolution surface, specular highlights, rim and bloom still use the raster renderer. Thickness models a thin material without extruding a solid shell. Tight twists can still produce self-intersections. Preview and export share the same lighting model.
 
+## Hybrid lighting for the other 3D generators
+
+Open [Candyfloss](http://localhost:5173/?look=Candyfloss&mode=hybrid) and switch **Lighting** between Raster and Hybrid. Watch the shadows where the spheres overlap. Try [Citadel](http://localhost:5173/?look=Citadel&mode=hybrid) for reflected color on flat walls, [Sorbet](http://localhost:5173/?look=Sorbet&mode=hybrid) for the gaps between sticks and [Petals](http://localhost:5173/?look=Petals&mode=hybrid) for overlapping extrusions.
+
+**Hybrid** traces soft shadows and up to two diffuse bounces on a grid of visible points. The camera determines which points are visible, so orbiting starts a new calculation when you pause. The full-resolution renderer draws silhouettes, highlights and surface textures. **Shadows** toggles the darkening while keeping reflected color. Details smaller than the sampling grid can miss some shading. Glass, reflective surfaces and shader-only carving use approximations in the light calculation.
+
+Try **8** light samples for quick edits, **24** for the default render or **64** and **128** for smoother shading. The preview and PNG, JPEG or WebP export can share the same calculation. The separate GPU path tracer on these four generators is preview-only. SVG export remains a simplified vector image.
+
+**Save JSON** keeps Hybrid in the v1 editor state with `m` set to `hybrid`. Open the file through Gallery or run `pnpm cli --config @Candyfloss.json --output Candyfloss.png`. Plain recipes still open in Raster. Older versions need the recipe under `c` to reproduce the raster look.
+
 ## What else to try
 
 | Generator | Starting point | Experiment |
