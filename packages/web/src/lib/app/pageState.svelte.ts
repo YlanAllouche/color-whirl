@@ -1,4 +1,5 @@
 import { onMount, untrack } from 'svelte';
+import { looks, type ApplyMode } from '$lib/gallery/catalog';
 import { readLocalStorageBool, writeLocalStorageBool } from '$lib/ui/prefs/storage';
 import {
   DEFAULT_CONFIG_BY_TYPE,
@@ -361,6 +362,32 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     };
 
     schedulePreviewRender();
+  }
+
+  function loadRecipe(recipe: WallpaperConfig) {
+    markNextUrlWriteAsPush();
+    state.config = normalizeWallpaperConfig(recipe);
+    state.renderMode = 'raster';
+    if (state.exportFormat === 'svg' && !recipe.type.endsWith('2d')) state.exportFormat = 'png';
+    state.inspectorSearch = '';
+    schedulePreviewRender();
+  }
+
+  function applyLook(recipe: WallpaperConfig, mode: ApplyMode) {
+    const { width, height, colors, backgroundColor } = state.config;
+    if (mode === 'colors') {
+      markNextUrlWriteAsPush();
+      replaceColors([...recipe.colors]);
+      state.config.backgroundColor = recipe.backgroundColor;
+      return;
+    }
+    const palette = mode === 'shape' ? { colors: [...colors], backgroundColor } : {};
+    loadRecipe({ ...recipe, ...palette, width, height });
+  }
+
+  function saveRecipe() {
+    const json = JSON.stringify(pruneWallpaperConfigForType(state.config), null, 2);
+    downloadFile(json, 'colorwhirl-' + state.config.type + '-' + state.config.seed + '.json', 'application/json');
   }
 
   function applySelectedColorPreset() {
@@ -1079,7 +1106,10 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     state.settingsMaximizedReady = true;
     if (!options.initialRecipe && !embedded) {
       const cfg = getCfgParamFromSearch(window.location.search);
-      if (!cfg || !restoreStateFromCfgParam(cfg)) {
+      const lookName = new URLSearchParams(window.location.search).get('look');
+      const look = looks.find(entry => entry.name === lookName);
+      if (look && !cfg) state.config = normalizeWallpaperConfig(look.recipe);
+      else if (!cfg || !restoreStateFromCfgParam(cfg)) {
         state.config = generateRandomConfigNoPresets({ profile: state.randomizationProfile });
       }
     }
@@ -1231,6 +1261,9 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       schedulePreviewRender,
       clearPreviewSettleTimer,
       handleExport,
+      loadRecipe,
+      applyLook,
+      saveRecipe,
       applyResolutionPreset,
       addColor,
       moveColor,

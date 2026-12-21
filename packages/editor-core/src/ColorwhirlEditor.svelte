@@ -3,7 +3,10 @@
   import '@fontsource/geist-mono/latin.css';
   import '$lib/ui/styles/app.css';
 
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, setContext } from 'svelte';
+  import Gallery from '$lib/gallery/Gallery.svelte';
+  import { galleryKey, type OpenGallery } from '$lib/gallery/catalog';
+  import { createHistory } from '$lib/app/editor/history.svelte';
   import { normalizeWallpaperConfig, type WallpaperConfig } from '@wallpaper-maker/core';
 
   import EditorShell from '$lib/ui/layout/EditorShell.svelte';
@@ -48,6 +51,21 @@
     initialRecipe: recipe
   });
   const { state, derived, colorPresetGroups, resolutionPresets, actions } = pageState;
+
+  let gallery: Gallery;
+  const openGallery: OpenGallery = type => gallery.open(type);
+  setContext(galleryKey, openGallery);
+  const history = createHistory(state);
+
+  function handleHistory(event: KeyboardEvent) {
+    if (readonly || mode === 'embedded' || event.defaultPrevented || !(event.ctrlKey || event.metaKey)) return;
+    if ((event.target as HTMLElement)?.closest?.('dialog,textarea,input:not([type=range]),[contenteditable]')) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    if (key === 'y' || event.shiftKey) history.redo();
+    else history.undo();
+  }
 
   const dispatch = createEventDispatcher<{
     submit: SubmitPayload;
@@ -106,9 +124,15 @@
   });
 </script>
 
+<svelte:window onkeydown={handleHistory} />
 <div class="editor-core-root" class:readonly>
+  <Gallery bind:this={gallery} apply={actions.applyLook} loadFile={actions.loadRecipe} />
   <EditorShell
     appTitle="ColorWhirl"
+    {history}
+    {openGallery}
+    saveRecipe={actions.saveRecipe}
+    exporting={state.isExporting}
     quickRandomize={readonly ? undefined : actions.generateRandomGeneratedColors}
     quickExport={actions.handleExport}
     lookColumns={state.lookColumns}

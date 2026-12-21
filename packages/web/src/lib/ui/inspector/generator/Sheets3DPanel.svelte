@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { DEFAULT_SHEETS3D_CONFIG, SHEET_SWEEP_CAMERAS, normalizeWallpaperConfig, type Sheets3DConfig } from '@wallpaper-maker/core';
-  import { sheetLooks, type SheetLook } from '$lib/sheet-looks';
+  import { DEFAULT_SHEETS3D_CONFIG, SHEET_SWEEP_CAMERAS, type Sheets3DConfig } from '@wallpaper-maker/core';
+  import { getContext } from 'svelte';
+  import { galleryKey, type OpenGallery } from '$lib/gallery/catalog';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
 
@@ -15,16 +16,7 @@
 
   let { config, isLocked, toggleLock, setEqualWeights, setRandomWeights, updateWeight }: Props = $props();
 
-  const thumbnails = import.meta.glob<string>('../../../sheet-thumbnails/*.webp', {
-    eager: true, query: '?url', import: 'default'
-  });
-  let gallery: HTMLDialogElement;
-
-  function loadLook(recipe: SheetLook['recipe']) {
-    const { width, height, geometry } = config;
-    Object.assign(config, normalizeWallpaperConfig({ type: 'sheets3d', ...recipe, width, height, geometry }));
-    gallery.close();
-  }
+  const openGallery = getContext<OpenGallery>(galleryKey);
 
   function setForm(form: string | number) {
     if (form !== 'radial' && form !== 'cascade' && form !== 'wave') return;
@@ -56,24 +48,7 @@
 </script>
 
 <CollapsiblePanel id="sheets3d" title="Sheets (3D)" icon="layers-3" defaultOpen={true} searchKeys="fold ribbon petal pinch curl twist tilt layers wrap spacing asymmetry opacity shadow rim light glow wave radial cascade sheen gradient palette">
-  <button type="button" class="open-gallery" onclick={() => gallery.showModal()}>
-    Gallery <span>{sheetLooks.length} looks</span>
-  </button>
-  <dialog bind:this={gallery} aria-label="Sheets gallery">
-    <header>
-      <strong>Sheets gallery</strong>
-      <button type="button" onclick={() => gallery.close()}>Close</button>
-    </header>
-    <div class="sheet-looks">
-      {#each sheetLooks as look}
-        <button type="button" onclick={() => loadLook(look.recipe)}>
-          <img src={thumbnails[`../../../sheet-thumbnails/${look.name}.webp`]} alt="" width="320" height="180" />
-          <span>{look.name}</span>
-        </button>
-      {/each}
-    </div>
-  </dialog>
-
+  <button type="button" class="open-gallery" onclick={() => openGallery('sheets3d')}>Browse Sheets gallery</button>
   <label class="control-row">
     <button type="button" class="setting-title" class:locked={isLocked('sheets.form')} onclick={() => toggleLock('sheets.form')}>Form</button>
     <Dropdown
@@ -147,58 +122,6 @@
 </CollapsiblePanel>
 
 <style>
-  dialog {
-    color: var(--text0);
-    background: var(--bg1);
-    border: 1px solid var(--stroke1);
-    padding: 0 1rem 1rem;
-    border-radius: var(--radius-md);
-    width: min(920px, 92vw);
-    max-height: 85dvh;
-  }
-
-  dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
-
-  header, .open-gallery {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  header {
-    position: sticky;
-    top: 0;
-    background: var(--bg1);
-    padding: 1rem 0;
-  }
-
-  .open-gallery, dialog button {
-    cursor: pointer;
-    font: inherit;
-    color: var(--text0);
-    padding: 0.45rem 0.6rem;
-    border: 1px solid var(--stroke1);
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .open-gallery { width: 100%; margin-bottom: 0.65rem; font-size: 0.875rem; }
-  .open-gallery span { font-size: 0.75rem; color: var(--text2); }
-
-  .sheet-looks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
-    gap: 0.75rem;
-  }
-
-  .sheet-looks button {
-    padding: 0;
-    text-align: left;
-    overflow: hidden;
-  }
-
-  .sheet-looks img { display: block; width: 100%; height: auto; }
-  .sheet-looks span { display: block; padding: 0.5rem 0.65rem; }
-  .open-gallery:hover, dialog button:hover { border-color: var(--accent); }
+  .open-gallery { cursor:pointer; width:100%; margin-bottom:10px; padding:8px; background:var(--panel1); color:var(--text0); border:1px solid var(--stroke1); border-radius:5px; }
+  .open-gallery:hover { border-color:var(--accent); }
 </style>

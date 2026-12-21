@@ -1,11 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { createHistory } from '$lib/app/editor/history.svelte';
+  import type { OpenGallery } from '$lib/gallery/catalog';
   import LucideIcon from '$lib/ui/icons/LucideIcon.svelte';
   import { readLocalStorageNumber, writeLocalStorageNumber } from '$lib/ui/prefs/storage';
   import { installSearchShortcuts } from '$lib/ui/search/shortcuts';
 
   type Props = {
     appTitle?: string;
+    history: ReturnType<typeof createHistory>;
+    openGallery: OpenGallery;
+    saveRecipe: () => void;
+    exporting: boolean;
     quickRandomize?: () => void;
     quickExport?: () => void;
     lookColumns?: 1 | 2;
@@ -17,6 +23,7 @@
 
   let {
     appTitle = 'ColorWhirl',
+    history, openGallery, saveRecipe, exporting,
     quickRandomize,
     quickExport,
     lookColumns,
@@ -140,6 +147,16 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="tool gallery-btn" type="button" onclick={() => openGallery()}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z"/></svg>
+          Gallery
+        </button>
+        <button class="tool icon" type="button" title="Undo (Ctrl/⌘ Z)" aria-label="Undo" disabled={!history.canUndo} onclick={history.undo}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4-5 5 5 5M3 9h9q5 0 5 6"/></svg>
+        </button>
+        <button class="tool icon" type="button" title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo" disabled={!history.canRedo} onclick={history.redo}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4 5 5-5 5m5-5H8q-5 0-5 6"/></svg>
+        </button>
         <button
           type="button"
           class="topbar-btn topbar-btn-primary"
@@ -168,6 +185,8 @@
           spellcheck="false"
         />
       </label>
+      <button class="tool save" type="button" onclick={saveRecipe}>Save JSON</button>
+      <button class="tool export" type="button" disabled={exporting} onclick={quickExport}>{exporting ? 'Exporting…' : 'Export'}</button>
     </div>
   </header>
 
@@ -215,3 +234,19 @@
     </div>
   </div>
 </div>
+
+<style>
+  .tool { height:36px; display:inline-flex; align-items:center; justify-content:center; gap:8px; color:var(--text0); background:transparent; padding:0 12px; border:1px solid transparent; white-space:nowrap; border-radius:7px; cursor:pointer; font:550 13px var(--font-ui); }
+  .tool svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .tool:disabled { opacity:0.35; cursor:default; }
+  .tool:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tool:not(:disabled):hover { background:#ffffff13; }
+  .tool.icon { width:32px; padding:0; }
+  .gallery-btn { background:#292a2f; border-color:var(--stroke1); margin-left:10px; }
+  .tool.export { color:#251405; background:#ff9249; padding-inline:19px; }
+  .tool.export:not(:disabled):hover { background:#ffab75; }
+  .topbar-search { width: min(25vw, 360px); min-width:110px; }
+  .topbar-actions { gap:3px; }
+  @media(max-width:880px){ .topbar-title, .tool.save { display:none; } }
+  @media(max-width:620px){ .topbar-brand,.topbar-search { display:none; } .gallery-btn { margin:0; } .tool.export { padding-inline:10px; } .app-topbar { padding:8px; gap:4px; } }
+</style>
