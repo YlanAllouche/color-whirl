@@ -14,6 +14,7 @@ import type {
   Svg2DConfig,
   Svg3DConfig,
   Triangles2DConfig,
+  Liquid3DConfig,
   PaperCut3DConfig,
   Triangles3DConfig,
   WallpaperConfig,
@@ -194,6 +195,25 @@ export const DEFAULT_POPSICLE_CONFIG: PopsicleConfig = {
 
 // Back-compat alias (historical name)
 export const DEFAULT_CONFIG: PopsicleConfig = DEFAULT_POPSICLE_CONFIG;
+export const DEFAULT_LIQUID3D_CONFIG: Liquid3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'liquid3d',
+  seed: 132,
+  colors: ['#7645ed', '#ff609b', '#25dada', '#ffa24a'],
+  backgroundColor: '#110a30',
+  texture: 'glossy',
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, azimuth: 0, elevation: 0, mode: 'manual', zoom: 1.22 },
+  lighting: {
+    enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.22,
+    keyColor: '#ffe4db', fillColor: '#878bff', rimColor: '#55edff', rimStrength: 1.4
+  },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.75 },
+  liquid: {
+    count: 14, radius: 1.55, attraction: 0.43, blendRadius: 1.3,
+    viscosity: 0.35, turbulence: 0.45, rotation: 18
+  }
+};
+
 export const DEFAULT_PAPERCUT3D_CONFIG: PaperCut3DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'papercut3d',
@@ -602,6 +622,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   circles2d: DEFAULT_CIRCLES2D_CONFIG,
   polygon2d: DEFAULT_POLYGON2D_CONFIG,
   triangles2d: DEFAULT_TRIANGLES2D_CONFIG,
+  liquid3d: DEFAULT_LIQUID3D_CONFIG,
   papercut3d: DEFAULT_PAPERCUT3D_CONFIG,
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,

@@ -155,3 +155,16 @@ export interface PaperCut3DConfig extends BaseWallpaperConfig {
     rotation: number;
   };
 }
+
+export interface Liquid3DConfig extends BaseWallpaperConfig {
+  type: 'liquid3d';
+  liquid: {
+    count: number;
+    radius: number;
+    attraction: number;
+    blendRadius: number;
+    viscosity: number;
+    turbulence: number;
+    rotation: number;
+  };
+}

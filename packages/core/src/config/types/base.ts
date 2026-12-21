@@ -411,6 +411,7 @@ export type WallpaperType =
   | 'circles2d'
   | 'polygon2d'
   | 'triangles2d'
+  | 'liquid3d'
   | 'papercut3d'
   | 'triangles3d'
   | 'hexgrid2d'
