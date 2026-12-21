@@ -1,4 +1,4 @@
-import { verifySatin } from './satin.verify.mjs';
+import { verifyPearlescent, verifySatin } from './materials.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
@@ -252,6 +252,7 @@ try {
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   await verifySatin({ page, base, recipes, current, range });
+  await verifyPearlescent({ page, base, recipes, current, range });
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {

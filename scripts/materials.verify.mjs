@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { generateWallpaper } from '../packages/cli/dist/generate.js';
-import { encodeAppStateToBase64Url, normalizeWallpaperConfig } from '../packages/core/dist/index.js';
+import { STUDIO_PRESETS, applyStudioPreset, encodeAppStateToBase64Url, normalizeWallpaperConfig } from '../packages/core/dist/index.js';
 
 export async function verifySatin({ page, base, recipes, current, range }) {
   const sorbet = JSON.parse(await readFile(recipes + 'Sorbet.json', 'utf8'));
@@ -23,19 +23,51 @@ export async function verifySatin({ page, base, recipes, current, range }) {
   await page.click('[aria-label=Redo]');
   assert.deepEqual(await current(), edited);
 
+  await compareExport(page, edited);
+}
+
+export async function verifyPearlescent({ page, base, recipes, current, range }) {
+  const c = JSON.parse(await readFile(recipes + 'Candyfloss.json', 'utf8'));
+  const moonrise = STUDIO_PRESETS.find(p => p.name === 'Moonrise');
+  Object.assign(c, { width: 320, height: 180, lighting: applyStudioPreset(c.lighting, moonrise) });
+  const cfg = encodeAppStateToBase64Url({ v: 1, c, m: 'raster', f: 'png' });
+  await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
+  const picker = '.quick-side select[aria-label="Material"]';
+  await page.waitForSelector(picker);
+  const original = await current();
+  await page.select(picker, 'pearlescent');
+  const pearl = await current();
+  assert.deepEqual(pearl, { ...original, texture: 'pearlescent',
+    textureParams: { ...original.textureParams, pearlescent: { shift: 180, strength: 0.75, softness: 0.5 } } });
+  await range('Pearl color shift', -210);
+  const turned = await current();
+  assert.equal(turned.textureParams.pearlescent.shift, -210);
+  await page.click('[aria-label=Undo]');
+  assert.deepEqual(await current(), pearl);
+  await page.click('[aria-label=Redo]');
+  assert.deepEqual(await current(), turned);
+  await range('Pearl strength', 0.86);
+  await range('Pearl softness', 0.36);
+  const edited = await current();
+  assert.deepEqual(edited.textureParams.pearlescent, { shift: -210, strength: 0.86, softness: 0.36 });
+  assert.deepEqual(edited.lighting, original.lighting);
+  await compareExport(page, edited);
+}
+
+async function compareExport(page, edited) {
   // Read the exact export blob before the editor revokes the download URL.
   await page.evaluate(() => {
     document.addEventListener('click', event => {
       if (!event.target.matches('a[download$=".png"]')) return;
       event.preventDefault();
       const reader = new FileReader();
-      reader.onload = () => { window.satinPNG = reader.result; };
+      reader.onload = () => { window.materialPNG = reader.result; };
       fetch(event.target.href).then(r => r.blob()).then(blob => reader.readAsDataURL(blob));
     }, true);
   });
   await page.click('.tool.export');
-  await page.waitForFunction(() => window.satinPNG);
-  const png = await page.evaluate(() => window.satinPNG);
+  await page.waitForFunction(() => window.materialPNG);
+  const png = await page.evaluate(() => window.materialPNG);
   const cli = await generateWallpaper(normalizeWallpaperConfig(edited), 'png');
   // CLI captures the browser viewport while the editor encodes the canvas.
   // Compare decoded colors so PNG compression and metadata don't matter.
@@ -52,5 +84,5 @@ export async function verifySatin({ page, base, recipes, current, range }) {
     return a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
   }, [png, 'data:image/png;base64,' + Buffer.from(cli.data).toString('base64')]);
   assert.ok(error < 1, 'Editor/CLI mean channel difference: ' + error);
-  console.log('Satin history and Sorbet PNG export verified, mean channel difference', error);
+  console.log(edited.texture, edited.type, 'history and PNG export verified, mean channel difference', error);
 }
