@@ -156,6 +156,21 @@ try {
   await page.select(mode, 'raster');
   await waitForSharpSheets();
   assert.equal(await page.$('select[aria-label="Light samples"]'), null);
+  const hybrid = JSON.parse(await readFile(recipes + 'Candyfloss.json', 'utf8'));
+  hybrid.lighting.traceSamples = 4;
+  const hybridPath = join(downloads, 'hybrid.json');
+  await writeFile(hybridPath, JSON.stringify({ v: 1, c: hybrid, m: 'hybrid', f: 'png' }));
+  await open();
+  await (await page.$('dialog input[type=file]')).uploadFile(hybridPath);
+  await page.waitForSelector('dialog[open]', { hidden: true });
+  assert.equal(await page.$eval(mode, el => el.value), 'hybrid');
+  assert.equal((await current()).lighting.traceSamples, 4);
+  await page.waitForSelector('.light-progress', { hidden: true, timeout: 60000 });
+  assert.equal(await page.$('.quick-side [role=alert]'), null);
+  assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'hybrid');
+  await page.select(mode, 'raster');
+  await page.waitForSelector('select[aria-label="Light samples"]', { hidden: true });
+  assert.equal((await current()).type, 'spheres3d');
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {
