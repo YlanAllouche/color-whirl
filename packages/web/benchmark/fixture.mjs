@@ -6,6 +6,7 @@ export const spec = {
   seed: 5178, width: 384, height: 240,
   camera: { span: 8, eye: [0, 4.6, 14], target: [0, 1.55, 0], near: 0.1, far: 50 },
   key: { position: { x: -4, y: 7, z: 5 }, intensity: 3.6 },
+  fill: { position: { x: 4, y: 2, z: 3 }, intensity: 1.1 },
   spheres: [[-0.96, 1.65, 1.2], [1, 1.44, -1.4]],
   cardX: 4.5
 };
@@ -18,6 +19,7 @@ export function fixture(name, samples) {
     environment: { enabled: false }, shadows: { enabled: true }, bloom: { enabled: false }
   });
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x10192b);
   const x = lens.span / 2, y = x * height / width;
   const camera = new THREE.OrthographicCamera(-x, x, y, -y, lens.near, lens.far);
   camera.position.fromArray(lens.eye);
@@ -29,7 +31,9 @@ export function fixture(name, samples) {
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.normalBias = 0.015;
-  scene.add(keyLight);
+  const fill = new THREE.DirectionalLight(0xffffff, spec.fill.intensity);
+  fill.position.copy(spec.fill.position);
+  scene.add(keyLight, fill);
 
   function add(geometry, material, position) {
     const mesh = new THREE.Mesh(geometry, material);
