@@ -1,3 +1,4 @@
+import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
 import type { SheetLighting } from './sheet-lighting';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -357,23 +358,7 @@ export class Basic3DPreview {
       // Ignore; setSceneAsync will throw if unsupported.
     }
 
-    this.pathTracer.renderToCanvas = true;
-    this.pathTracer.dynamicLowRes = true;
-    this.pathTracer.lowResScale = 0.5;
-    this.pathTracer.synchronizeRenderSize = true;
-    this.pathTracer.rasterizeScene = true;
-    this.pathTracer.enablePathTracing = true;
-    this.pathTracer.pausePathTracing = false;
-    this.pathTracer.bounces = 4;
-    this.pathTracer.transmissiveBounces = 2;
-    this.pathTracer.filterGlossyFactor = 0.5;
-
-    // Reduce internal texture atlas size for previews.
-    try {
-      this.pathTracer.textureSize?.set?.(512, 512);
-    } catch {
-      // Ignore.
-    }
+    configurePathPreview(this.pathTracer);
   }
 
   private stopPathTracingLoop(): void {
@@ -437,7 +422,7 @@ export class Basic3DPreview {
       this.startPathTracingLoop(2);
     } else {
       this.pathTracer.renderScale = 1.0;
-      this.startPathTracingLoop(48);
+      this.startPathTracingLoop(finalPathSamples);
     }
   }
 
