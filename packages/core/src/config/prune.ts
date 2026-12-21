@@ -59,6 +59,7 @@ const KEYS_BY_TYPE: Record<WallpaperType, ReadonlyArray<string>> = {
   hexgrid2d: [...COMMON_KEYS, 'hexgrid'],
   ridges2d: [...COMMON_KEYS, 'ridges'],
   fluidink2d: [...COMMON_KEYS, 'fluidInk'],
+  moire2d: [...COMMON_KEYS, 'moire'],
   bands2d: [...COMMON_KEYS, 'bands'],
   flowlines2d: [...COMMON_KEYS, 'flowlines'],
   diamondgrid2d: [...COMMON_KEYS, 'diamondgrid']
