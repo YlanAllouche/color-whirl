@@ -242,6 +242,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     state.config.type !== 'hexgrid2d' &&
       state.config.type !== 'ridges2d' &&
       state.config.type !== 'fluidink2d' &&
+      state.config.type !== 'moire2d' &&
       state.config.type !== 'bands2d' &&
       state.config.type !== 'flowlines2d' &&
       state.config.type !== 'diamondgrid2d'
@@ -846,6 +847,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       'triangles2d',
       'ridges2d',
       'fluidink2d',
+      'moire2d',
       'triangles3d',
       'hexgrid2d'
     ];
@@ -1301,7 +1303,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       window.removeEventListener('popstate', handlePopState);
       cancelExport();
       previewScheduler.dispose();
-      previewRefs.fluidInk?.dispose();
+      previewRefs.sampled2D?.dispose();
       previewRefs.hybridPreview?.dispose();
       previewRefs.preview?.dispose();
       previewRefs.preview = null;

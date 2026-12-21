@@ -32,6 +32,7 @@
         { value: 'bands2d', label: 'Bands (2D)' },
         { value: 'flowlines2d', label: 'Flowlines (2D)' },
         { value: 'fluidink2d', label: 'Fluid Ink (2D)' },
+        { value: 'moire2d', label: 'Moiré (2D)' },
         { value: 'diamondgrid2d', label: 'Diamond Grid (2D)' },
         { value: 'circles2d', label: 'Circles (2D)' },
         { value: 'polygon2d', label: 'Polygon (2D)' },

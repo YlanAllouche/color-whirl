@@ -1,3 +1,4 @@
+import { normalizeMoire } from './moire.js';
 import { normalizeSatin } from './materials.js';
 import { normalizeStudio } from './studio.js';
 import { normalizePaper } from './papercut.js';
@@ -47,6 +48,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   }
   normalizeStudio(merged.lighting);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
+  if (base.type === 'moire2d') merged.moire = normalizeMoire(merged.moire, base.moire);
 
   // Back-compat: migrate historical `edges` -> `facades`.
   const legacyEdges = (merged as any).edges;

@@ -377,6 +377,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
           grouping: { ...src.hexgrid.grouping }
         }
       };
+    case 'moire2d':
     case 'fluidink2d': return cloneAny(src);
     case 'ridges2d':
       return {

@@ -1,0 +1,45 @@
+{
+  "type": "moire2d",
+  "seed": 1,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#6647ee",
+    "#ff438c",
+    "#ff9840",
+    "#ffc678"
+  ],
+  "backgroundColor": "#120a34",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "moire": {
+    "a": {
+      "pattern": "lines",
+      "pitch": 24,
+      "angleDeg": 40,
+      "phase": 0
+    },
+    "b": {
+      "pattern": "waves",
+      "pitch": 26,
+      "angleDeg": 40,
+      "phase": 0.25
+    },
+    "detail": 0.86
+  }
+}

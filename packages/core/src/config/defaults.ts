@@ -8,6 +8,7 @@ import type {
   PopsicleConfig,
   Ridges2DConfig,
   FluidInk2DConfig,
+  Moire2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
@@ -377,6 +378,18 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
   }
 };
 
+export const DEFAULT_MOIRE2D_CONFIG: Moire2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'moire2d',
+  colors: ['#5434ee', '#259efc', '#6effda', '#efff9a'],
+  backgroundColor: '#060c2e',
+  moire: {
+    a: { pattern: 'waves', pitch: 14, phase: 0, angleDeg: -24 },
+    b: { pattern: 'waves', pitch: 14.5, phase: 0.25, angleDeg: -20 },
+    detail: 0.65
+  }
+};
+
 export const DEFAULT_FLUIDINK2D_CONFIG: FluidInk2DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'fluidink2d',
@@ -594,6 +607,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,
   ridges2d: DEFAULT_RIDGES2D_CONFIG,
   fluidink2d: DEFAULT_FLUIDINK2D_CONFIG,
+  moire2d: DEFAULT_MOIRE2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };
