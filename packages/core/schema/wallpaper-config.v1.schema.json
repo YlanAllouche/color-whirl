@@ -22,9 +22,19 @@
         "triangles3d",
         "hexgrid2d",
         "ridges2d",
+        "fluidink2d",
         "svg2d",
         "svg3d"
       ]
+    },
+    "fluidInk": {
+      "type": "object",
+      "properties": {
+        "swirl": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mixing": { "type": "number", "minimum": 0, "maximum": 1 },
+        "flowSteps": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "scale": { "type": "number", "minimum": 0.4, "maximum": 3 }
+      }
     },
     "seed": { "type": "number" },
     "width": { "type": "number", "minimum": 1 },

@@ -26,6 +26,7 @@ import { renderCircles2DToCanvas } from './circles2d.js';
 import { renderPolygon2DToCanvas } from './polygon2d.js';
 import { renderTriangles2DToCanvas } from './triangles2d.js';
 import { renderHexGrid2DToCanvas } from './hexgrid2d.js';
+import { renderFluidInk2DToCanvas } from './fluidink2d.js';
 import { renderRidges2DToCanvas } from './ridges2d.js';
 import { renderSvg2DToCanvas } from './svg2d.js';
 import { createSvg3DScene, renderSvg3DToCanvas } from './svg3d.js';
@@ -94,6 +95,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderTriangles2DToCanvas(config as Triangles2DConfig, canvas);
     case 'hexgrid2d':
       return renderHexGrid2DToCanvas(config as HexGrid2DConfig, canvas);
+    case 'fluidink2d':
+      return renderFluidInk2DToCanvas(config, canvas);
     case 'ridges2d':
       return renderRidges2DToCanvas(config as Ridges2DConfig, canvas);
     case 'svg2d':

@@ -1,4 +1,5 @@
 import { paperControls } from '../inspector/generator/paperControls';
+import { fluidInkControls } from '../inspector/generator/fluidInk';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 
 // Bind to the live fields used by the full inspector. Nothing is rescaled or
@@ -87,6 +88,8 @@ export function controls(c: WallpaperConfig) {
       ...(c.hexgrid.effect.kind === 'none' ? [] : [range(c.hexgrid.effect,'amount','Surface effect',0,1,.01)]),
       range(c.hexgrid,'fillOpacity','Opacity',0,1,.01)
     ];
+    case 'fluidink2d': return fluidInkControls.map(({ key, label, min, max, step }) =>
+      range(c.fluidInk, key, label, min, max, step));
     case 'ridges2d': return [
       range(c.ridges,'levels','Contours',2,60), range(c.ridges,'frequency','Frequency',.1,9,.05),
       range(c.ridges,'warpAmount','Warp',0,3,.01), range(c.ridges,'lineWidthPx','Line width',.1,8,.1),

@@ -7,6 +7,7 @@ import type {
   Polygon2DConfig,
   PopsicleConfig,
   Ridges2DConfig,
+  FluidInk2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
@@ -376,6 +377,14 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
   }
 };
 
+export const DEFAULT_FLUIDINK2D_CONFIG: FluidInk2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'fluidink2d',
+  colors: ['#072543', '#006474', '#57c3bc', '#fff1cf', '#c58a49'],
+  backgroundColor: '#031732',
+  fluidInk: { swirl: 0.68, mixing: 0.26, flowSteps: 16, scale: 1 }
+};
+
 export const DEFAULT_RIDGES2D_CONFIG: Ridges2DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'ridges2d',
@@ -584,6 +593,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,
   ridges2d: DEFAULT_RIDGES2D_CONFIG,
+  fluidink2d: DEFAULT_FLUIDINK2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };

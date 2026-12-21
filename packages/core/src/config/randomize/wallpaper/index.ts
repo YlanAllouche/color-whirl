@@ -10,6 +10,7 @@ import { createFlowlines2dConfig } from './flowlines2d.js';
 import { createHexgrid2dConfig } from './hexgrid2d.js';
 import { createPolygon2dConfig } from './polygon2d.js';
 import { createPopsicleConfig } from './popsicle.js';
+import { createFluidInk2dConfig } from './fluidink2d.js';
 import { createRidges2dConfig } from './ridges2d.js';
 import { createSpheres3dConfig } from './spheres3d.js';
 import { createSheets3dConfig } from './sheets3d.js';
@@ -68,6 +69,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createSvg3dConfig(context);
     case 'hexgrid2d':
       return createHexgrid2dConfig(context);
+    case 'fluidink2d':
+      return createFluidInk2dConfig(context);
     case 'ridges2d':
       return createRidges2dConfig(context);
     case 'popsicle':

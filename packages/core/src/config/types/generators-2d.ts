@@ -337,3 +337,13 @@ export interface DiamondGrid2DConfig extends BaseWallpaperConfig {
     };
   };
 }
+
+export interface FluidInk2DConfig extends BaseWallpaperConfig {
+  type: 'fluidink2d';
+  fluidInk: {
+    swirl: number;
+    mixing: number;
+    flowSteps: number;
+    scale: number;
+  };
+}

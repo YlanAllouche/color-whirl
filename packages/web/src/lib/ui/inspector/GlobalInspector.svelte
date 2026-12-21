@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { supportsSvgExport } from '$lib/app/config/config';
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
   import type { PerfState } from '$lib/app/perf/metrics';
@@ -106,7 +107,7 @@
       <RenderSection {config} {is3DType} {supportsBloom} {isLocked} {toggleLock} bind:renderMode />
     {/if}
     <ResolutionSection {config} {RESOLUTION_PRESETS} applyResolutionPreset={applyResolutionPreset} />
-    <ExportSection supportsSvg={config.type !== 'papercut3d' && config.type !== 'sheets3d'} bind:exportFormat {isExporting} {handleExport} />
+    <ExportSection allowSvg={supportsSvgExport(config.type)} bind:exportFormat {isExporting} {handleExport} />
     <PerformanceSection {performance} {togglePerformanceHud} {runBenchmarkIterations} />
     <CliSection {cliCommand} {copyCliCommand} bind:cliViewMode />
   </InspectorColumn>

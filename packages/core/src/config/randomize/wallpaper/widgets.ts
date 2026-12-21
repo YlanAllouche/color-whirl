@@ -111,6 +111,7 @@ const WIDGET_RANDOMIZE_MAP: Record<string, WidgetRandomizeConfig> = {
     paths: ['triangles'],
     types: ['triangles2d']
   },
+  fluidink2d: { paths: ['fluidInk'], types: ['fluidink2d'] },
   ridges2d: {
     paths: ['ridges'],
     types: ['ridges2d']

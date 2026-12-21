@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { supportsSvgExport } from '$lib/app/config/config';
   import LightingControls from './LightingControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
   import { supportsHybrid, DEFAULT_SHEETS3D_CONFIG, RESOLUTION_PRESETS, SHEET_SWEEP_CAMERAS, type ResolutionPreset, type WallpaperType } from '@wallpaper-maker/core';
@@ -118,7 +119,7 @@
       </select>
       <select aria-label="Export format" bind:value={editor.state.exportFormat}>
         <option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option>
-        {#if config.type !== 'sheets3d' && config.type !== 'papercut3d'}<option value="svg">SVG</option>{/if}
+        {#if supportsSvgExport(config.type)}<option value="svg">SVG</option>{/if}
       </select>
       <button class="link mobile-save" type="button" onclick={actions.saveRecipe}>Save JSON</button>
     </div>

@@ -1,5 +1,9 @@
 import { DEFAULT_CONFIG, type WallpaperConfig, type WallpaperType, DEFAULT_CONFIG_BY_TYPE } from '@wallpaper-maker/core';
 
+export function supportsSvgExport(type: WallpaperType): boolean {
+  return type !== 'sheets3d' && type !== 'papercut3d' && type !== 'fluidink2d';
+}
+
 function cloneAny<T>(value: T): T {
   try {
     return structuredClone(value);
@@ -346,6 +350,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
           grouping: { ...src.hexgrid.grouping }
         }
       };
+    case 'fluidink2d': return cloneAny(src);
     case 'ridges2d':
       return {
         ...(src as any),

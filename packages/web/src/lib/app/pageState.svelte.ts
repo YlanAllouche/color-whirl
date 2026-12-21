@@ -38,7 +38,7 @@ import { PopsiclePreview, type PreviewRenderMode } from '$lib/popsicle/preview';
 
 import { COLOR_PRESETS, COLOR_PRESET_GROUPS, type ColorPreset } from '$lib/color-presets';
 
-import { cloneDefaultConfig } from '$lib/app/config/config';
+import { cloneDefaultConfig, supportsSvgExport } from '$lib/app/config/config';
 import {
   mergeWithLocks as mergeWithLocksImpl,
   isLocked as isLockedImpl,
@@ -240,6 +240,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   const supportsBloom = $derived(
     state.config.type !== 'hexgrid2d' &&
       state.config.type !== 'ridges2d' &&
+      state.config.type !== 'fluidink2d' &&
       state.config.type !== 'bands2d' &&
       state.config.type !== 'flowlines2d' &&
       state.config.type !== 'diamondgrid2d'
@@ -847,6 +848,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       'svg2d',
       'triangles2d',
       'ridges2d',
+      'fluidink2d',
       'triangles3d',
       'hexgrid2d'
     ];
@@ -1115,7 +1117,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   });
 
   $effect(() => {
-    if ((state.config.type === 'sheets3d' || state.config.type === 'papercut3d') && state.exportFormat === 'svg') state.exportFormat = 'png';
+    if (state.exportFormat === 'svg' && !supportsSvgExport(state.config.type)) state.exportFormat = 'png';
     const hybrid = supportsHybrid(state.config);
     if ((state.config.type === 'papercut3d' && state.renderMode === 'path') ||
         (!hybrid && state.renderMode === 'hybrid') ||
@@ -1139,7 +1141,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       }
     }
 
-    if (state.config.type === 'hexgrid2d' || state.config.type === 'ridges2d' || state.config.type === 'bands2d' || state.config.type === 'flowlines2d' || state.config.type === 'diamondgrid2d') {
+    if (!supportsBloom) {
       if (state.config.emission.enabled) state.config.emission.enabled = false;
       if (state.config.bloom.enabled) state.config.bloom.enabled = false;
     }
@@ -1302,6 +1304,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       window.removeEventListener('popstate', handlePopState);
       cancelExport();
       previewScheduler.dispose();
+      previewRefs.fluidInk?.dispose();
       previewRefs.hybridPreview?.dispose();
       previewRefs.preview?.dispose();
       previewRefs.preview = null;
