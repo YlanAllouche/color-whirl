@@ -1,3 +1,5 @@
+import { DirectionalLight, Scene } from 'three';
+import { addSceneLighting, addStudioLights } from './generators/studio.js';
 import assert from 'node:assert/strict';
 import { applyStudioPreset, STUDIO_PRESETS, studioSettings } from './config/studio.js';
 import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from './types.js';
@@ -27,3 +29,25 @@ assert.deepEqual(studioSettings(invalid.lighting), {
   keyColor: '#ffaabb', fillColor: '#ffffff', rimColor: '#ffffff', rimStrength: 2
 });
 assert.equal('lighting' in pruneWallpaperConfigForType(normalizeWallpaperConfig({ type: 'bands2d' })), false);
+
+const { lighting, shadows } = normalizeWallpaperConfig({ type: 'spheres3d', shadows: { enabled: true } });
+const lights = (scene: Scene) => scene.children.filter((obj): obj is DirectionalLight => obj instanceof DirectionalLight);
+const legacy = new Scene();
+addSceneLighting(legacy, lighting, shadows);
+assert.deepEqual(lights(legacy).map(l => l.intensity), [lighting.intensity, lighting.intensity * 0.3]);
+const popsicle = new Scene();
+addStudioLights(popsicle, lighting, 'popsicle-web');
+assert.equal(lights(popsicle)[2].intensity, lighting.intensity * 0.25);
+const colored = { ...lighting, keyColor: '#ff0000', fillColor: '#00ff00', rimColor: '#0000ff' };
+for (const rig of ['standard', 'sheets', 'popsicle-web'] as const) {
+  const scene = new Scene();
+  addSceneLighting(scene, colored, shadows, rig);
+  const lamps = lights(scene);
+  assert.deepEqual(lamps.map(l => l.color.getHexString()), ['ff0000', '00ff00', '0000ff']);
+  assert.deepEqual(lamps.map(l => l.castShadow), [true, false, false]);
+  assert.equal(lamps[1].intensity, lighting.intensity * (rig === 'sheets' ? 0.26 : 0.3));
+  assert.ok(lamps[2].position.z < 0);
+}
+const disabled = new Scene();
+addSceneLighting(disabled, { ...colored, enabled: false }, shadows);
+assert.equal(lights(disabled).length, 0);

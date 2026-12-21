@@ -74,6 +74,7 @@ export function traceSheetLight(input: SheetLightInput, publish?: (frame: SheetL
   const { columns, rows, positions, albedo, emission, samples } = input;
   const size = (columns + 1) * (rows + 1);
   const sums = new Float32Array(positions.length * 2);
+  const color = input.keyColor ?? [1, 1, 1];
   const key = new Vector3(...input.light).normalize();
   const normal = new Vector3(), throughput = new Vector3(), ray = new Ray();
   let completed = 0;
@@ -104,11 +105,11 @@ export function traceSheetLight(input: SheetLightInput, publish?: (frame: SheetL
             }
             if (!hit?.face) {
               // Broad softbox in the same direction as the raster key.
-              const sky = input.ambient * (0.8 + 0.35 * ray.direction.y)
-                + input.intensity * 1.6 * Math.pow(Math.max(0, ray.direction.dot(key)), 5);
-              sums[dst] += sky * throughput.x;
-              sums[dst + 1] += sky * throughput.y;
-              sums[dst + 2] += sky * throughput.z;
+              const sky = input.ambient * (0.8 + 0.35 * ray.direction.y);
+              const direct = input.intensity * 1.6 * Math.pow(Math.max(0, ray.direction.dot(key)), 5);
+              sums[dst] += throughput.x * (sky + direct * color[0]);
+              sums[dst + 1] += throughput.y * (sky + direct * color[1]);
+              sums[dst + 2] += throughput.z * (sky + direct * color[2]);
               break;
             }
             const index = hit.face.a;

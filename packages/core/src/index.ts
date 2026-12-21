@@ -27,3 +27,4 @@ export * from './svg-tone-extraction.js';
 export * from './config/randomize.js';
 export * from './config/prune.js';
 export * from './config/studio.js';
+export { addStudioLights, updateStudioLights } from './generators/studio.js';

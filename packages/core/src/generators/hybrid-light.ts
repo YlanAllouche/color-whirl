@@ -34,6 +34,7 @@ export interface HybridInput {
   objects: { surface: number; matrix: number[]; finishes: Finish[] }[];
   light: number[];
   up: number[];
+  keyColor?: number[];
   intensity: number;
   ambient: number;
   samples: number;
@@ -117,6 +118,7 @@ export function createHybridInput(config: HybridConfig, scene: THREE.Scene, came
     spanX: 2 / camera.projectionMatrix.elements[0], spanY: 2 / camera.projectionMatrix.elements[5],
     light: new THREE.Vector3(x, y, z).transformDirection(view).toArray(),
     up: new THREE.Vector3(0, 1, 0).transformDirection(view).toArray(),
+    keyColor: new THREE.Color(lighting.keyColor ?? '#ffffff').toArray(),
     intensity: lighting.enabled ? lighting.intensity : 0,
     ambient: (lighting.enabled ? lighting.ambientIntensity : 1) + (environment.enabled ? environment.intensity * 0.45 : 0)
   };
