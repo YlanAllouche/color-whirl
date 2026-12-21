@@ -579,73 +579,22 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     }
   }
 
-  // Basic sheets3d config validation.
-  if ((merged as any).type === 'sheets3d') {
-    const baseSheets: any = (base as any).sheets;
-    const sAny: any = (merged as any).sheets;
-    if (!sAny || typeof sAny !== 'object') {
-      (merged as any).sheets = cloneJson(baseSheets);
-    } else {
-      const count = Number(sAny.count);
-      sAny.count = Number.isFinite(count) ? Math.max(0, Math.round(count)) : Math.max(0, Math.round(Number(baseSheets?.count) || 0));
-
-      const spread = Number(sAny.spread);
-      sAny.spread = Number.isFinite(spread) ? Math.max(0.01, spread) : Math.max(0.01, Number(baseSheets?.spread) || 0.01);
-
-      const depth = Number(sAny.depth);
-      sAny.depth = Number.isFinite(depth) ? Math.max(0, depth) : Math.max(0, Number(baseSheets?.depth) || 0);
-
-      const layers = Number(sAny.layers);
-      sAny.layers = Number.isFinite(layers)
-        ? Math.max(1, Math.min(64, Math.round(layers)))
-        : Math.max(1, Math.min(64, Math.round(Number(baseSheets?.layers) || 1)));
-
-      const centerBias = Number(sAny.centerBias);
-      sAny.centerBias = Number.isFinite(centerBias) ? clamp(centerBias, 0, 1) : clamp(Number(baseSheets?.centerBias) || 0, 0, 1);
-
-      const radialFlow = Number(sAny.radialFlow);
-      sAny.radialFlow = Number.isFinite(radialFlow) ? clamp(radialFlow, 0, 1) : clamp(Number(baseSheets?.radialFlow) || 0, 0, 1);
-
-      const stagger = Number(sAny.stagger);
-      sAny.stagger = Number.isFinite(stagger) ? clamp(stagger, 0, 1) : clamp(Number(baseSheets?.stagger) || 0, 0, 1);
-
-      const tiltDeg = Number(sAny.tiltDeg);
-      sAny.tiltDeg = Number.isFinite(tiltDeg) ? tiltDeg : Number(baseSheets?.tiltDeg) || 0;
-
-      const widthMin = Number(sAny.widthMin);
-      const widthMax = Number(sAny.widthMax);
-      sAny.widthMin = Number.isFinite(widthMin) ? Math.max(0.0001, widthMin) : Math.max(0.0001, Number(baseSheets?.widthMin) || 0.0001);
-      sAny.widthMax = Number.isFinite(widthMax) ? Math.max(sAny.widthMin, widthMax) : Math.max(sAny.widthMin, Number(baseSheets?.widthMax) || sAny.widthMin);
-
-      const lengthMin = Number(sAny.lengthMin);
-      const lengthMax = Number(sAny.lengthMax);
-      sAny.lengthMin = Number.isFinite(lengthMin) ? Math.max(0.0001, lengthMin) : Math.max(0.0001, Number(baseSheets?.lengthMin) || 0.0001);
-      sAny.lengthMax = Number.isFinite(lengthMax)
-        ? Math.max(sAny.lengthMin, lengthMax)
-        : Math.max(sAny.lengthMin, Number(baseSheets?.lengthMax) || sAny.lengthMin);
-
-      const bendStrength = Number(sAny.bendStrength);
-      sAny.bendStrength = Number.isFinite(bendStrength)
-        ? clamp(bendStrength, 0, 1)
-        : clamp(Number(baseSheets?.bendStrength) || 0, 0, 1);
-
-      const curlStrength = Number(sAny.curlStrength);
-      sAny.curlStrength = Number.isFinite(curlStrength)
-        ? clamp(curlStrength, 0, 1)
-        : clamp(Number(baseSheets?.curlStrength) || 0, 0, 1);
-
-      const twistDeg = Number(sAny.twistDeg);
-      sAny.twistDeg = Number.isFinite(twistDeg) ? twistDeg : Number(baseSheets?.twistDeg) || 0;
-
-      const jitter = Number(sAny.jitter);
-      sAny.jitter = Number.isFinite(jitter) ? clamp(jitter, 0, 1) : clamp(Number(baseSheets?.jitter) || 0, 0, 1);
-
-      sAny.paletteMode = sAny.paletteMode === 'cycle' ? 'cycle' : 'weighted';
-      if (!Array.isArray(sAny.colorWeights)) sAny.colorWeights = Array.isArray(baseSheets?.colorWeights) ? baseSheets.colorWeights.slice() : [];
-
-      const opacity = Number(sAny.opacity);
-      sAny.opacity = Number.isFinite(opacity) ? clamp(opacity, 0, 1) : clamp(Number(baseSheets?.opacity) || 1, 0, 1);
+  if (base.type === 'sheets3d') {
+    const sheets = merged.sheets;
+    const bounded = (key: keyof typeof base.sheets, min = 0, max = 1) => {
+      const value = Number(sheets[key]);
+      return Number.isFinite(value) ? clamp(value, min, max) : Number(base.sheets[key]);
+    };
+    sheets.layers = Math.round(bounded('layers', 1, 24));
+    sheets.spacing = bounded('spacing', 0.05, 1);
+    sheets.folds = Math.round(bounded('folds', 1, 10));
+    sheets.twistDeg = bounded('twistDeg', -180, 180);
+    sheets.tiltDeg = bounded('tiltDeg', -90, 90);
+    sheets.wrap = bounded('wrap', 0.1, 1);
+    for (const key of ['amplitude', 'pinch', 'curlStrength', 'asymmetry', 'opacity'] as const) {
+      sheets[key] = bounded(key);
     }
+    sheets.paletteMode = sheets.paletteMode === 'weighted' ? 'weighted' : 'cycle';
   }
 
   return merged as WallpaperConfig;
