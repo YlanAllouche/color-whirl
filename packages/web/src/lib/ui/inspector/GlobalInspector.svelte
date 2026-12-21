@@ -106,7 +106,7 @@
       <RenderSection {config} {is3DType} {supportsBloom} {isLocked} {toggleLock} bind:renderMode />
     {/if}
     <ResolutionSection {config} {RESOLUTION_PRESETS} applyResolutionPreset={applyResolutionPreset} />
-    <ExportSection bind:exportFormat {isExporting} {handleExport} />
+    <ExportSection supportsSvg={config.type !== 'papercut3d' && config.type !== 'sheets3d'} bind:exportFormat {isExporting} {handleExport} />
     <PerformanceSection {performance} {togglePerformanceHud} {runBenchmarkIterations} />
     <CliSection {cliCommand} {copyCliCommand} bind:cliViewMode />
   </InspectorColumn>

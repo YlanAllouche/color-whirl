@@ -202,6 +202,6 @@
 
     <ResolutionSection {config} {RESOLUTION_PRESETS} applyResolutionPreset={applyResolutionPreset} />
 
-    <ExportSection bind:exportFormat {isExporting} {handleExport} />
+    <ExportSection supportsSvg={config.type !== 'papercut3d' && config.type !== 'sheets3d'} bind:exportFormat {isExporting} {handleExport} />
   </div>
 </aside>

@@ -361,6 +361,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.triangles?.shading?.lightDeg;
     void c.triangles?.shading?.strength;
   }
+  if (c.type === 'papercut3d') void Object.values(c.paper);
   if (c.type === 'triangles3d') {
     void c.prisms?.mode;
     void c.prisms?.count;

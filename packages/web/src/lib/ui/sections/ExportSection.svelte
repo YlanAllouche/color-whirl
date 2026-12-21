@@ -5,12 +5,13 @@
   type ExportFormat = 'png' | 'jpg' | 'webp' | 'svg';
 
   type Props = {
+    supportsSvg: boolean;
     exportFormat: ExportFormat;
     isExporting: boolean;
     handleExport: () => void | Promise<void>;
   };
 
-  let { exportFormat = $bindable(), isExporting, handleExport }: Props = $props();
+  let { supportsSvg, exportFormat = $bindable(), isExporting, handleExport }: Props = $props();
 </script>
 
 <CollapsiblePanel id="export" title="Export" icon="download" defaultOpen={true} searchKeys="download save">
@@ -22,7 +23,7 @@
         { value: 'png', label: 'PNG' },
         { value: 'jpg', label: 'JPG' },
         { value: 'webp', label: 'WebP' },
-        { value: 'svg', label: 'SVG' }
+        ...(supportsSvg ? [{ value: 'svg', label: 'SVG' }] : [])
       ]}
     />
     <button type="button" onclick={handleExport} disabled={isExporting}>{isExporting ? 'Exporting...' : 'Export'}</button>

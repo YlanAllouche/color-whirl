@@ -1,3 +1,4 @@
+import { paperControls } from '../inspector/generator/paperControls';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 
 // Bind to the live fields used by the full inspector. Nothing is rescaled or
@@ -11,6 +12,8 @@ function range<T extends object, K extends keyof T>(object: T, key: K, label: st
 
 export function controls(c: WallpaperConfig) {
   switch (c.type) {
+    case 'papercut3d': return paperControls.filter(control => control.quick).map(({ key, label, min, max, step }) =>
+      range(c.paper, key, label, min, max, step));
     case 'sheets3d': {
       const s = c.sheets;
       return [

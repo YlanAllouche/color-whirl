@@ -56,6 +56,8 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
   } as any;
 
   switch (src.type) {
+    case 'papercut3d':
+      return cloneAny(src);
     case 'popsicle':
       return {
         ...src,

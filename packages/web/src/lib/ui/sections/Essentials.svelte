@@ -43,7 +43,7 @@
           <option value="raster">Raster</option>
           {#if supportsHybrid(config)}
             <option value="hybrid">Hybrid</option>
-            <option value="path">Path traced · preview</option>
+            {#if config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
           {:else}
             <option value="path">Path traced</option>
           {/if}
@@ -118,7 +118,7 @@
       </select>
       <select aria-label="Export format" bind:value={editor.state.exportFormat}>
         <option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option>
-        {#if config.type !== 'sheets3d'}<option value="svg">SVG</option>{/if}
+        {#if config.type !== 'sheets3d' && config.type !== 'papercut3d'}<option value="svg">SVG</option>{/if}
       </select>
       <button class="link mobile-save" type="button" onclick={actions.saveRecipe}>Save JSON</button>
     </div>
