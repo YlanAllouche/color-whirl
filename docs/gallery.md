@@ -24,6 +24,26 @@ The picker keeps per-color material overrides and remembers your adjustments whe
 
 Use Raster, Sheets path lighting or Hybrid for matching raster exports. The separate GPU path preview on other 3D shapes can approximate the finish. Simplified SVG export omits it.
 
+## Pearlescent finish
+
+Open [Candyfloss](http://localhost:5173/?look=Candyfloss), choose **Material → Pearlescent** and orbit under fixed lights. The fronts of the spheres keep more of their base color. As the surface turns away, a violet tint shifts toward aqua. Try these controls in Essentials or All controls.
+
+- **Color shift** sets how far the hue travels from face to edge. Try −210° for warm gold or 0° for a neutral sheen.
+- **Strength** blends in the pearl color and reflection. At 0 the surface keeps a plain, soft highlight.
+- **Softness** broadens the highlight and softens the color transition. Try 0.2 and 0.8 on the same fold.
+
+Both pairs are 1920 × 1080 Raster exports reduced for display. Only the material changes within each pair. Candyfloss uses its saved lights and seed 1147, with Glossy on the left and Pearlescent on the right.
+
+![Candyfloss with sharp white highlights on the left and soft violet and aqua edges on the right.](materials/Candyfloss-pearl.webp)
+
+For a single-color comparison, open [Cobalt](http://localhost:5173/?look=Cobalt) and select **Moonrise** under **Lighting → Studio presets**. Both views below use Moonrise and seed 15. Compare Matte on the left with Pearlescent on the right.
+
+![Cobalt under Moonrise, with pink and violet highlights following the blue folds on the right.](materials/Cobalt-pearl.webp)
+
+Set `"texture": "pearlescent"` in a 3D recipe. The optional `textureParams.pearlescent` block defaults to `{ "shift": 180, "strength": 0.75, "softness": 0.5 }`. Older recipes keep their original finish. Per-color overrides still take priority. Switching finishes retains your adjustments.
+
+This is an artistic approximation of pearl luster. Flat faces show less variation than curves. Raster, Hybrid and Sheets path lighting shade the finish at full surface resolution. Diffuse bounces use the base palette. The separate GPU path preview and simplified SVG exports omit the angle-dependent tint.
+
 ## Fluid Ink
 
 Start with [Malachite](http://localhost:5173/?look=Malachite). Set **Swirl** to 0 to see the original ribbons of dye. Raise it to 0.73 and advance **Flow steps** one at a time to fold the ribbons around successive vortices. **Scale** zooms in around the center. Change the seed to move the vortices.
