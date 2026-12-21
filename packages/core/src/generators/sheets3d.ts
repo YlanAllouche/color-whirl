@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 import type { EnvironmentStyle, Sheets3DConfig } from '../types.js';
 import { createRng } from '../types.js';
+import { chainOnBeforeCompile } from '../materials/utils.js';
 import { createSurfaceMaterial } from '../materials.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
@@ -28,6 +29,32 @@ function pickPaletteIndex(mode: 'cycle' | 'weighted', i: number, rng: () => numb
     if (u <= acc) return k;
   }
   return Math.max(0, n - 1);
+}
+
+// Approximate soft occlusion inside the pleats and light scattering at
+// the thin upper rim. The derivative keeps the glint legible at preview size.
+function shadePleats(material: THREE.Material, spacing: number): void {
+  chainOnBeforeCompile(material, (shader) => {
+    shader.uniforms.sheetGap = { value: spacing };
+    shader.vertexShader = 'varying float sheetDepth;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       sheetDepth = 7.5 * (1.0 - uv.y);`
+    );
+    shader.fragmentShader = 'varying float sheetDepth;\nuniform float sheetGap;\n' + shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float sky = exp(-sheetDepth / (1.9 * sheetGap));
+      float grazing = pow(1.0 - abs(normal.z), 3.0);
+      float rimWidth = max(0.012, 0.85 * fwidth(sheetDepth));
+      float lip = 1.0 - smoothstep(0.0, rimWidth * 1.65, sheetDepth);
+      outgoingLight *= 0.28 + 0.95 * sky;
+      outgoingLight += diffuseColor.rgb * (0.05 + 0.48 * sky);
+      outgoingLight += sqrt(diffuseColor.rgb) * (0.42 * sky * sky + 0.24 * grazing);
+      outgoingLight += vec3(0.55) * lip;
+      #include <opaque_fragment>`
+    );
+  }, 'sheets-v1');
 }
 
 export function createSheets3DScene(
@@ -122,8 +149,9 @@ export function createSheets3DScene(
 
   const paletteMaterials = Array.from({ length: nColors }, (_, pi) => {
     const mat = createSurfaceMaterial(config, pi, colors[pi], envIntensity, opacity) as THREE.Material;
-    (mat as any).side = THREE.DoubleSide;
-    if ((mat as any).transparent) (mat as any).depthWrite = false;
+    shadePleats(mat, config.sheets.spacing);
+    mat.side = THREE.DoubleSide;
+    if (mat.transparent) mat.depthWrite = false;
     return mat;
   });
 

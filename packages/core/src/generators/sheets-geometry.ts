@@ -20,7 +20,7 @@ export function createFoldedLayers(config: Sheets3DConfig): THREE.BufferGeometry
   return Array.from({ length: s.layers }, (_, layer) => {
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
-    const radius = 0.65 + layer * s.spacing;
+    const radius = 0.38 + layer * s.spacing;
     for (let i = 0; i <= columns; i++) {
       const a = TAU * s.wrap * i / columns;
       const angle = a + s.asymmetry * (0.38 * Math.sin(a + phase) + 0.14 * Math.sin(2 * a + secondary));
@@ -29,17 +29,34 @@ export function createFoldedLayers(config: Sheets3DConfig): THREE.BufferGeometry
       const rim = radius * pleat;
       const rise = 1.2 * Math.sin(a + phase) + 0.55 * Math.cos(2 * a + secondary);
       for (let j = 0; j <= rows; j++) {
-        const t = j / rows;
-        const r = rim * (1 - s.pinch * Math.sin(1.8 * t));
-        const theta = a + twist * t + s.curlStrength * (r * 0.5 - 1);
+        // Parameterize deformations by world height. Using the local row
+        // here would rotate neighboring layers differently at the same height.
+        const y = 3.8 - 0.48 * radius + s.asymmetry * rise - 7.5 * j / rows;
+        const t = (3.8 - y) / 7.5;
+        const r = rim * (1 - 0.85 * s.pinch * Math.sin(2.25 * t));
+        const theta = a + twist * t + s.curlStrength * (r * 0.45 - 1);
         const x = r * Math.cos(theta);
         const z = r * Math.sin(theta);
-        const y = 3 - 6 * t + s.asymmetry * rise + 0.25 * r;
+
         positions.setXYZ(j * (columns + 1) + i, x, y, z);
       }
     }
     geometry.rotateZ(tilt);
     geometry.computeVertexNormals();
+    if (s.wrap === 1) {
+      // The UV seam has two copies of each vertex. Share their normals.
+      const normals = geometry.getAttribute('normal');
+      const normal = new THREE.Vector3();
+      const other = new THREE.Vector3();
+      for (let row = 0; row <= rows; row++) {
+        const start = row * (columns + 1);
+        normal.fromBufferAttribute(normals, start);
+        other.fromBufferAttribute(normals, start + columns);
+        normal.add(other).normalize();
+        normals.setXYZ(start, normal.x, normal.y, normal.z);
+        normals.setXYZ(start + columns, normal.x, normal.y, normal.z);
+      }
+    }
     return geometry;
   });
 }

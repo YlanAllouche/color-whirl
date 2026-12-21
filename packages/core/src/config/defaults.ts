@@ -220,7 +220,7 @@ export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
   texture: 'matte',
   colors: ['#1760ef'],
   backgroundColor: '#b8c9e4',
-  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 0, elevation: 43, zoom: 1.25, panY: 0.7 },
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 0, elevation: 54, zoom: 1.15, panY: 1.25 },
   lighting: { enabled: true, intensity: 3, ambientIntensity: 0.35, position: { x: -4, y: 7, z: 2 } },
   environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.35 },
   shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
