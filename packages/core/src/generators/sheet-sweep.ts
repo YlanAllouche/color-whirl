@@ -89,10 +89,11 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
   const rows = Math.round(24 + 42 * quality);
   return Array.from({ length: s.layers }, (_, layer) => {
     const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
-    const path = profile(sections, isWave ? t : t ** 1.55);
+    const path = profile(sections, isWave ? t : t ** 1.84);
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
-    const light = new Float32Array(positions.count);
+    const light = isWave ? null : new Float32Array(positions.count);
+    const returns = isWave ? null : new Float32Array(positions.count);
     const gaps = new Float32Array(positions.count);
     for (let i = 0; i <= columns; i++) {
       const u = 0.5 + (i / columns - 0.5) * s.wrap;
@@ -108,7 +109,7 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       // Keep the lips close at the throat while giving each fan room to open.
       const fan = THREE.MathUtils.smoothstep(t, 0, 0.3);
       const turn = isWave ? 0 : THREE.MathUtils.smoothstep(t, 0.87, 1) * (1 - THREE.MathUtils.smoothstep(h, 3, 4.5));
-      const contraction = isWave ? s.pinch * 0.18 : s.pinch * (0.35 + 1.2 * arch * (0.07 + 0.93 * fan));
+      const contraction = isWave ? s.pinch * 0.18 : s.pinch * (0.35 + 1.10 * arch * (0.07 + 0.93 * fan));
       const span = 0.55 + 0.45 * s.amplitude / 0.67;
       for (let j = 0; j <= rows; j++) {
         const v = j / rows;
@@ -116,10 +117,10 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
         const index = j * (columns + 1) + i;
         const taper = Math.exp(-depth * contraction);
         const roll = 1 - Math.exp(-1.7 * depth);
-        let px = (x + 0.58) * taper - 0.58 + wing * roll * 0.78 + 0.18 * flank * roll;
-        let py = y - depth + 0.50 * arch * roll * fan;
+        let px = (x + 0.58) * taper - 0.58 + wing * roll * 0.78 + 0.18 * flank * roll - 0.28 * arch * roll * fan;
+        let py = y - depth + 0.45 * arch * roll * fan;
         let pz = (layer - (s.layers - 1) / 2) * s.spacing * 2 - depth * 0.80 + 0.25 * Math.cos(u * 8)
-          + 0.4 * s.curlStrength * roll * Math.sin(2.45 * h);
+          + 0.4 * s.curlStrength * roll * Math.sin(2.45 * h) + 0.50 * arch * depth * fan;
         if (isWave) {
           const drift = 0.38 * s.curlStrength * Math.cos(h * 1.9 + 0.5) + (1 - t) * 0.55 * THREE.MathUtils.smoothstep(h, 1.4, 2.2);
           px = x * taper + depth * drift + 0.42 * roll * Math.cos(h);
@@ -127,28 +128,38 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
           pz += 0.44 * Math.cos(h * 2.1 + v * 4.5);
         }
         // Roll the outer lip back toward the viewer to form a second pocket.
-        if (turn > 0) {
+        if (returns && turn > 0) {
+          returns[index] = turn;
           const shrink = 1 - Math.exp(-0.64 * depth);
           const bend = THREE.MathUtils.smoothstep(depth, 0.7, 2.9);
-          const rollX = -2.19 + 0.42 * (h - 0.66) ** 2;
-          const rollY = -0.78 - 1.25 * (h - 1.58) ** 2 - (depth - 2.9) * 0.9;
+          const rollX = -2.19 + 0.41 * (h - 0.62) ** 2 + 0.13 * (depth - 2.6);
+          const rollY = -0.78 - 1.07 * (h - 1.67) ** 2 - (depth - 2.9) * 0.9;
           px += turn * (THREE.MathUtils.lerp(x + (-1.68 - x) * shrink, rollX, bend) - px);
           py += turn * (THREE.MathUtils.lerp(y - 1.57 * shrink - 0.43 * depth, rollY, bend) - py);
-          pz += turn * (0.85 * depth - 0.69 * Math.sin(depth * 1.54));
+          pz += turn * (0.86 * depth - 0.69 * Math.sin(depth * 1.54) + 0.72 * bend);
         }
         const angle = twist * (0.52 * t + 0.5 * v - 0.26);
         const lateral = px * span + s.asymmetry * fold + (s.amplitude - 0.67) * Math.sin(h * 1.35);
         const height = py + s.asymmetry * Math.cos(phase + h) + (s.amplitude - 0.67) * fold;
         positions.setXYZ(index, lateral * Math.cos(angle) - height * Math.sin(angle),
           lateral * Math.sin(angle) + height * Math.cos(angle), pz);
-        const curl = turn * Math.exp(-(((h - 1.7) / 0.58) ** 2 + ((depth - 1.29) / 0.64) ** 2));
-        const bounce = Math.exp(-(((h - 6.91) / 0.34) ** 2 + ((depth - 0.48) / 0.32) ** 2));
-        light[index] = 1.28 * curl + bounce * (0.52 + 0.4 * Math.cos(t * 15))
-          + turn * 0.32 * Math.exp(-(((depth - 2.89) / 0.085) ** 2));
-        gaps[index] = isWave ? (0.16 + 1.50 * (1 - THREE.MathUtils.smoothstep(h, 1.4, 2.13)) + 0.80 * (1 - t) * THREE.MathUtils.smoothstep(depth, 0.7, 3)) : (0.50 - 0.28 * sweep - 0.39 * wing) * (1 + 0.40 * Math.cos(h * 3 + t * 4));
+        if (light) {
+          const curl = turn * Math.exp(-(((h - 1.7) / 0.58) ** 2 + ((depth - 1.29) / 0.64) ** 2));
+          const bounce = Math.exp(-(((h - 6.91) / 0.34) ** 2 + ((depth - 0.48) / 0.32) ** 2));
+          light[index] = 1.4 * curl + bounce * (0.21 + 0.21 * Math.cos(t * 15))
+            + turn * (0.12 * Math.exp(-(((depth - 3.15) / 0.19) ** 2))
+              + 0.04 * Math.exp(-(((depth - 4.6) / 0.8) ** 2)));
+        }
+        gaps[index] = isWave
+          ? 0.16 + 1.5 * (1 - THREE.MathUtils.smoothstep(h, 1.4, 2.13))
+            + 0.8 * (1 - t) * THREE.MathUtils.smoothstep(depth, 0.7, 3)
+          : (0.5 - 0.28 * sweep - 0.39 * wing) * (1 + 0.4 * Math.cos(h * 3 + t * 4));
       }
     }
-    geometry.setAttribute('bounceLight', new THREE.BufferAttribute(light, 1));
+    if (light && returns) {
+      geometry.setAttribute('bounceLight', new THREE.BufferAttribute(light, 1));
+      geometry.setAttribute('returnFold', new THREE.BufferAttribute(returns, 1));
+    }
     geometry.setAttribute('sheetGap', new THREE.BufferAttribute(gaps, 1));
     geometry.rotateZ(THREE.MathUtils.degToRad(s.tiltDeg));
     geometry.computeVertexNormals();
