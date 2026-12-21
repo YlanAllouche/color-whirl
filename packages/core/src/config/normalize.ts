@@ -1,3 +1,4 @@
+import { normalizeSatin } from './materials.js';
 import type { GrazingMode, WallpaperConfig, WallpaperType } from './types/index.js';
 import { DEFAULT_CONFIG_BY_TYPE } from './defaults.js';
 
@@ -39,6 +40,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   const base = cloneJson(DEFAULT_CONFIG_BY_TYPE[type]);
   const merged = deepMerge(base, input ?? {});
   merged.type = type;
+  if (merged.texture === 'satin' || merged.textureParams.satin !== undefined) {
+    merged.textureParams.satin = normalizeSatin(merged.textureParams.satin);
+  }
 
   // Back-compat: migrate historical `edges` -> `facades`.
   const legacyEdges = (merged as any).edges;
