@@ -268,6 +268,9 @@ try {
   assert.deepEqual(await current(), neutral);
   await page.click('[aria-label=Redo]');
   assert.deepEqual(await current(), colored);
+  // Keep the panel enabled while randomizing so its controls stay mounted.
+  const enableLock = lighting + ' label.checkbox > .setting-title';
+  await page.click(enableLock);
   const softbox = await verifySoftbox({ page, current, lighting, colored });
   await page.click(lighting + ' .colors .setting-title');
   await page.click(lighting + ' .panel-randomize');
@@ -277,6 +280,7 @@ try {
   assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
 
   // Restore the mobile inspector before verifySatin opens its own recipe.
+  await page.click(enableLock);
   await page.click(lighting + ' .softbox .setting-title');
   await page.click(lighting + ' .colors .setting-title');
   await page.click(lighting + ' .panel-header');
