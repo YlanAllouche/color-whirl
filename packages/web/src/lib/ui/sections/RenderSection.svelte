@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { WallpaperConfig } from '@wallpaper-maker/core';
+  import LightingControls from './LightingControls.svelte';
+  import { supportsHybrid, type WallpaperConfig } from '@wallpaper-maker/core';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
@@ -27,14 +28,15 @@
   ];
 
   const pathTraceDisabled = $derived(
-    config.type !== 'popsicle' &&
+    config.type !== 'sheets3d' &&
+      config.type !== 'popsicle' &&
       config.type !== 'spheres3d' &&
       config.type !== 'triangles3d' &&
       config.type !== 'svg3d'
   );
 </script>
 
-<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom">
+<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom hybrid path traced lighting thickness roughness translucency samples">
 
   {#if is3DType}
     <label class="control-row slider">
@@ -74,16 +76,20 @@
       <span class="setting-title">Mode</span>
       <Dropdown
         bind:value={renderMode}
-        title="Raster is instant; Path traced refines progressively"
+        title="Path traced lighting refines progressively"
         ariaLabel="Render mode"
         options={[
           { value: 'raster', label: 'Raster' },
-          { value: 'path', label: 'Path traced', disabled: pathTraceDisabled }
+          ...(supportsHybrid(config) ? [{ value: 'hybrid', label: 'Hybrid' }] : []),
+          { value: 'path', label: config.type === 'sheets3d' ? 'Path traced' : 'Path traced · preview', disabled: pathTraceDisabled }
         ]}
       />
     </label>
   {/if}
 
+  {#if (config.type === 'sheets3d' && renderMode === 'path') || (supportsHybrid(config) && renderMode === 'hybrid')}
+    <LightingControls {config} />
+  {/if}
   {#if supportsBloom}
     <details class="control-details">
       <summary class="control-details-summary">Bloom</summary>
@@ -253,63 +259,65 @@
           Shadows
         </button>
       </label>
-      <label class="control-row">
-        <button
-          type="button"
-          class="setting-title"
-          class:locked={isLocked('shadows.type')}
-          onclick={() => toggleLock('shadows.type')}
-          title="Click to lock/unlock for randomize"
-        >
-          Shadow Type
-        </button>
-        <Dropdown
-          bind:value={config.shadows.type}
-          ariaLabel="Shadow type"
-          disabled={!config.shadows.enabled}
-          options={shadowTypeOptions}
-        />
-      </label>
-      <label class="control-row slider">
-        <button
-          type="button"
-          class="setting-title"
-          class:locked={isLocked('shadows.mapSize')}
-          onclick={() => toggleLock('shadows.mapSize')}
-          title="Click to lock/unlock for randomize"
-        >
-          Shadow Map: {config.shadows.mapSize}
-        </button>
-        <input type="range" bind:value={config.shadows.mapSize} min="256" max="4096" step="256" disabled={!config.shadows.enabled} />
-      </label>
+      {#if renderMode !== 'hybrid'}
+        <label class="control-row">
+          <button
+            type="button"
+            class="setting-title"
+            class:locked={isLocked('shadows.type')}
+            onclick={() => toggleLock('shadows.type')}
+            title="Click to lock/unlock for randomize"
+          >
+            Shadow Type
+          </button>
+          <Dropdown
+            bind:value={config.shadows.type}
+            ariaLabel="Shadow type"
+            disabled={!config.shadows.enabled}
+            options={shadowTypeOptions}
+          />
+        </label>
+        <label class="control-row slider">
+          <button
+            type="button"
+            class="setting-title"
+            class:locked={isLocked('shadows.mapSize')}
+            onclick={() => toggleLock('shadows.mapSize')}
+            title="Click to lock/unlock for randomize"
+          >
+            Shadow Map: {config.shadows.mapSize}
+          </button>
+          <input type="range" bind:value={config.shadows.mapSize} min="256" max="4096" step="256" disabled={!config.shadows.enabled} />
+        </label>
 
-      <details class="control-details">
-        <summary class="control-details-summary">Shadow tuning</summary>
-        <label class="control-row slider">
-          <button
-            type="button"
-            class="setting-title"
-            class:locked={isLocked('shadows.normalBias')}
-            onclick={() => toggleLock('shadows.normalBias')}
-            title="Click to lock/unlock for randomize"
-          >
-            Normal Bias: {config.shadows.normalBias.toFixed(3)}
-          </button>
-          <input type="range" bind:value={config.shadows.normalBias} min="0" max="0.2" step="0.001" disabled={!config.shadows.enabled} />
-        </label>
-        <label class="control-row slider">
-          <button
-            type="button"
-            class="setting-title"
-            class:locked={isLocked('shadows.bias')}
-            onclick={() => toggleLock('shadows.bias')}
-            title="Click to lock/unlock for randomize"
-          >
-            Shadow Bias: {config.shadows.bias.toFixed(5)}
-          </button>
-          <input type="range" bind:value={config.shadows.bias} min="-0.01" max="0.01" step="0.00001" disabled={!config.shadows.enabled} />
-        </label>
-      </details>
+        <details class="control-details">
+          <summary class="control-details-summary">Shadow tuning</summary>
+          <label class="control-row slider">
+            <button
+              type="button"
+              class="setting-title"
+              class:locked={isLocked('shadows.normalBias')}
+              onclick={() => toggleLock('shadows.normalBias')}
+              title="Click to lock/unlock for randomize"
+            >
+              Normal Bias: {config.shadows.normalBias.toFixed(3)}
+            </button>
+            <input type="range" bind:value={config.shadows.normalBias} min="0" max="0.2" step="0.001" disabled={!config.shadows.enabled} />
+          </label>
+          <label class="control-row slider">
+            <button
+              type="button"
+              class="setting-title"
+              class:locked={isLocked('shadows.bias')}
+              onclick={() => toggleLock('shadows.bias')}
+              title="Click to lock/unlock for randomize"
+            >
+              Shadow Bias: {config.shadows.bias.toFixed(5)}
+            </button>
+            <input type="range" bind:value={config.shadows.bias} min="-0.01" max="0.01" step="0.00001" disabled={!config.shadows.enabled} />
+          </label>
+        </details>
+      {/if}
     </div>
 
     <div style="border-top: 1px solid #333; margin-top: 0.75rem; padding-top: 0.75rem;">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PaletteAdjustments from './PaletteAdjustments.svelte';
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import type { ColorPreset } from '$lib/color-presets';
 
@@ -460,6 +461,7 @@
 </script>
 
 <CollapsiblePanel id="colors" title="Colors" icon="palette" defaultOpen={true} searchKeys="palette preset background">
+  <PaletteAdjustments {config} />
   <label class="control-row">
     <button
       type="button"

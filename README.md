@@ -2,6 +2,8 @@
 
 ColorWhirl generates wallpaper images from structured recipes.
 
+[Explore the gallery and editing guide](docs/gallery.md)
+
 You can use it in three ways:
 
 - Web editor (standalone SvelteKit shell)

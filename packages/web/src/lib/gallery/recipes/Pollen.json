@@ -1,0 +1,69 @@
+{
+  "type": "hexgrid2d",
+  "seed": 370,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#f9cc4f",
+    "#ff993b",
+    "#e86f37",
+    "#fdea9c"
+  ],
+  "backgroundColor": "#291916",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "hexgrid": {
+    "radiusPx": 52,
+    "marginPx": 5,
+    "originPx": {
+      "x": 0,
+      "y": 0
+    },
+    "overscanPx": 32,
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.6,
+      "join": "round"
+    },
+    "coloring": {
+      "weightsMode": "preset",
+      "preset": "accents",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "paletteMode": "weighted"
+    },
+    "effect": {
+      "kind": "bevel",
+      "amount": 0.85,
+      "frequency": 1
+    },
+    "grouping": {
+      "mode": "voronoi",
+      "strength": 0.87,
+      "targetGroupCount": 16
+    },
+    "fillOpacity": 0.96
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "type": "diamondgrid2d",
+  "seed": 555,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#27334d",
+    "#2c4665",
+    "#324060",
+    "#122133",
+    "#455776"
+  ],
+  "backgroundColor": "#111624",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "diamondgrid": {
+    "tileWidthPx": 128,
+    "tileHeightPx": 68,
+    "marginPx": 1,
+    "sizeVariance": 0.1,
+    "originPx": {
+      "x": 0,
+      "y": 0
+    },
+    "overscanPx": 64,
+    "panel": {
+      "enabled": false,
+      "rectFrac": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      }
+    },
+    "fillOpacity": 0.96,
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.6,
+      "join": "round"
+    },
+    "coloring": {
+      "paletteMode": "weighted",
+      "colorWeights": [
+        0.34,
+        0.28,
+        0.18,
+        0.12,
+        0.08
+      ]
+    },
+    "bevel": {
+      "enabled": true,
+      "amount": 0.93,
+      "mode": "concave",
+      "lightDeg": 315,
+      "variation": 0.58
+    }
+  }
+}

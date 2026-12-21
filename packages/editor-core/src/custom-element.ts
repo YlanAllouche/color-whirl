@@ -1,13 +1,9 @@
 import { mount, unmount } from 'svelte';
+import type { WallpaperConfig } from '@wallpaper-maker/core';
 import ColorwhirlEditor from './ColorwhirlEditor.svelte';
 
 const ATTR_MODE = 'mode';
 const ATTR_READONLY = 'readonly';
-
-type EditorElementInstance = {
-  recipe?: unknown;
-  initialMeta?: unknown;
-};
 
 function createColorwhirlEditorElement() {
   return class ColorwhirlEditorElement extends HTMLElement {
@@ -17,6 +13,8 @@ function createColorwhirlEditorElement() {
 
     private app: ReturnType<typeof mount> | null = null;
     private root: ShadowRoot;
+    private currentRecipe: WallpaperConfig | null = null;
+    private currentMeta: Record<string, unknown> = {};
 
     constructor() {
       super();
@@ -39,20 +37,20 @@ function createColorwhirlEditorElement() {
     }
 
     get recipe() {
-      return (this as EditorElementInstance).recipe;
+      return this.currentRecipe;
     }
 
-    set recipe(value: unknown) {
-      (this as EditorElementInstance).recipe = value;
+    set recipe(value: WallpaperConfig | null) {
+      this.currentRecipe = value;
       this.render();
     }
 
     get initialMeta() {
-      return (this as EditorElementInstance).initialMeta;
+      return this.currentMeta;
     }
 
-    set initialMeta(value: unknown) {
-      (this as EditorElementInstance).initialMeta = value;
+    set initialMeta(value: Record<string, unknown>) {
+      this.currentMeta = value;
       this.render();
     }
 

@@ -99,3 +99,43 @@ export interface Triangles3DConfig extends BaseWallpaperConfig {
     opacity: number;
   };
 }
+
+export interface Sheets3DConfig extends BaseWallpaperConfig {
+  type: 'sheets3d';
+  sheets: {
+    form: 'radial' | 'cascade' | 'wave';
+    /** Keep swept folds in stack order, preserving depth within each sheet. */
+    keepLayerOrder: boolean;
+    /** Thin sheet lighting controls for the path traced renderer. */
+    thickness: number;
+    roughness: number;
+    translucency: number;
+    traceSamples: number;
+    /** Fine, periodic ripples on the open edge. */
+    fluting: number;
+    fluteCount: number;
+    /** Vertical rise from first sheet to last, in scene units. */
+    layerRise: number;
+    sheen: number;
+    sheenColor: string;
+    layers: number;
+    /** Separation between nested rims, in scene units. */
+    spacing: number;
+    folds: number;
+    amplitude: number;
+    pinch: number;
+    curlStrength: number;
+    twistDeg: number;
+    tiltDeg: number;
+    asymmetry: number;
+    /** Fraction of a complete turn around the axis. */
+    wrap: number;
+    occlusion: number;
+    rimLight: number;
+    halo: number;
+    paletteMode: PaletteAssignMode | 'layers' | 'along' | 'depth';
+    colorWeights: number[];
+    /** 0..1 */
+    opacity: number;
+  };
+}

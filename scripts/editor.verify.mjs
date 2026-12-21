@@ -1,0 +1,179 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import puppeteer from 'puppeteer';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE } from '../packages/core/dist/index.js';
+
+const base = process.env.EDITOR_URL || 'http://localhost:5173';
+const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+const recipes = 'packages/web/src/lib/gallery/recipes/';
+const files = await readdir(recipes);
+const byType = new Map();
+for (const file of files) {
+  const recipe = JSON.parse(await readFile(recipes + file, 'utf8'));
+  byType.set(recipe.type, file.slice(0, -5));
+}
+assert.deepEqual(new Set(byType.keys()), new Set(Object.keys(DEFAULT_CONFIG_BY_TYPE)));
+
+const downloads = await mkdtemp(join(tmpdir(), 'colorwhirl-editor-'));
+try {
+  const page = await browser.newPage();
+  const client = await page.target().createCDPSession();
+  await client.send('Browser.setDownloadBehavior', {behavior:'allow', downloadPath:downloads, eventsEnabled:true});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0,280)); });
+  page.setDefaultTimeout(20000);
+  await page.setViewport({ width: 1360, height: 820 });
+  await page.goto(base + '/?look=Cobalt', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.canvas-host canvas');
+  const current = async () => {
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 420)));
+    return decodeAppStateFromBase64Url(new URL(await page.evaluate(() => location.href)).searchParams.get('cfg')).c;
+  };
+  const open = async () => {
+    await page.click('.gallery-btn');
+    await page.waitForSelector('dialog[open] .pick');
+  };
+  const pick = async (name, mode='look') => {
+    await open();
+    await page.select('[aria-label="Apply recipe"]',mode);
+    await page.type('[aria-label="Search gallery"]', name);
+    await page.evaluate(value => {
+      const tile = [...document.querySelectorAll('dialog[open] .pick')].find(el => el.querySelector('strong').textContent === value);
+      if (!tile) throw Error('Missing ' + value);
+      tile.click();
+    }, name);
+  };
+  const range = (label, value) => page.$eval('input[aria-label="'+label+'"]', (el, v) => {
+    el.value = v;
+    el.dispatchEvent(new Event('input',{ bubbles:true }));
+  },value);
+  const waitForSharpSheets = () => page.waitForFunction(() => {
+    const canvas = document.querySelector('.canvas-host canvas');
+    if (!canvas?.clientWidth) return false;
+    const density = Math.max(2, devicePixelRatio);
+    return Math.abs(canvas.width - canvas.clientWidth * density) <= 2 &&
+      Math.abs(canvas.height - canvas.clientHeight * density) <= 2;
+  });
+
+  const original = await current();
+  assert.equal(original.type, 'sheets3d');
+  assert.equal(original.sheets.sheen, .85);
+  assert.equal(original.sheets.keepLayerOrder, true);
+  await waitForSharpSheets();
+  await page.click('.quick-side .order input');
+  assert.equal((await current()).sheets.keepLayerOrder, false);
+  await page.click('[aria-label=Undo]');
+  assert.deepEqual(await current(), original);
+  await range('Layers',7);
+  assert.equal((await current()).sheets.layers,7);
+  await waitForSharpSheets();
+  const saved = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(Error('Save JSON timed out')), 20000);
+    client.on('Browser.downloadProgress', event => {
+      if (event.state === 'completed') {
+        clearTimeout(timeout);
+        resolve();
+      }
+    });
+  });
+  await page.click('.tool.save');
+  await saved;
+  const [file] = await readdir(downloads);
+  const savedPath = join(downloads, file);
+  const edited = JSON.parse(await readFile(savedPath, 'utf8'));
+  assert.equal(edited.sheets.layers,7);
+  await page.click('[aria-label=Undo]');
+  assert.deepEqual(await current(),original);
+  await page.click('[aria-label=Redo]');
+  assert.equal((await current()).sheets.layers,7);
+  await page.click('.quick-side summary');
+  await range('Hue',120);
+  assert.notDeepEqual((await current()).colors,original.colors);
+  await range('Hue',0);
+  assert.deepEqual((await current()).colors,original.colors);
+
+  await open();
+  assert.equal((await page.$$('dialog[open] .pick')).length, files.length);
+  await page.click('[aria-label="Favorite Cobalt"]');
+  await page.click('dialog .close');
+  await open();
+  assert.equal(await page.$eval('[aria-label="Favorite Cobalt"]',el=>el.getAttribute('aria-pressed')),'true');
+  await page.keyboard.press('Escape');
+  await pick('Dunes','colors');
+  const recolored = await current();
+  assert.equal(recolored.type, 'sheets3d');
+  assert.equal(recolored.sheets.layers,7);
+  assert.notDeepEqual(recolored.colors,original.colors);
+  await pick('Cabana','shape');
+  const remix = await current();
+  assert.equal(remix.type,'bands2d');
+  assert.deepEqual(remix.colors,recolored.colors);
+  await page.click('.switch');
+  await page.waitForSelector('.panel-right .inspector');
+  await page.click('.switch');
+  assert.deepEqual(await current(),remix);
+
+  for (const [type,name] of byType) {
+    await pick(name);
+    const recipe = await current();
+    assert.equal(recipe.type,type);
+    await page.waitForSelector('.canvas-host canvas');
+    if (type.endsWith('2d')) {
+      await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
+    }
+    assert.equal(await page.$('.quick-side [role=alert]'),null);
+    console.log('Opened',name,type);
+  }
+  await page.setViewport({ width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:3 });
+  await page.waitForSelector('.canvas-host canvas');
+  await page.waitForFunction(() => document.querySelector('.quick-side select')?.value === 'polygon2d');
+  await open();
+  assert.ok(await page.$eval('dialog', el => el.scrollWidth <= el.clientWidth + 1));
+  const input = await page.$('dialog input[type=file]');
+  await input.uploadFile(savedPath);
+  await page.waitForSelector('dialog[open]',{hidden:true});
+  assert.deepEqual(await current(),edited);
+  await waitForSharpSheets();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
+  // Exercise the worker on a small saved state. A traced import must settle
+  // with the same high-density edges and allow switching back to raster.
+  const traced = structuredClone(edited);
+  Object.assign(traced.sheets, { layers: 2, traceSamples: 4 });
+  const tracedPath = join(downloads, 'traced.json');
+  await writeFile(tracedPath, JSON.stringify({ v: 1, c: traced, m: 'path', f: 'png' }));
+  await open();
+  await (await page.$('dialog input[type=file]')).uploadFile(tracedPath);
+  await page.waitForSelector('dialog[open]', { hidden: true });
+  const mode = 'select[aria-label="Render mode"]';
+  assert.equal(await page.$eval(mode, el => el.value), 'path');
+  await page.waitForSelector('.light-progress', { hidden: true, timeout: 60000 });
+  await waitForSharpSheets();
+  assert.equal(await page.$('.quick-side [role=alert]'), null);
+  assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'path');
+  await page.select(mode, 'raster');
+  await waitForSharpSheets();
+  assert.equal(await page.$('select[aria-label="Light samples"]'), null);
+  const hybrid = JSON.parse(await readFile(recipes + 'Candyfloss.json', 'utf8'));
+  hybrid.lighting.traceSamples = 4;
+  const hybridPath = join(downloads, 'hybrid.json');
+  await writeFile(hybridPath, JSON.stringify({ v: 1, c: hybrid, m: 'hybrid', f: 'png' }));
+  await open();
+  await (await page.$('dialog input[type=file]')).uploadFile(hybridPath);
+  await page.waitForSelector('dialog[open]', { hidden: true });
+  assert.equal(await page.$eval(mode, el => el.value), 'hybrid');
+  assert.equal((await current()).lighting.traceSamples, 4);
+  await page.waitForSelector('.light-progress', { hidden: true, timeout: 60000 });
+  assert.equal(await page.$('.quick-side [role=alert]'), null);
+  assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'hybrid');
+  await page.select(mode, 'raster');
+  await page.waitForSelector('select[aria-label="Light samples"]', { hidden: true });
+  assert.equal((await current()).type, 'spheres3d');
+  assert.deepEqual(errors, []);
+  console.log('Editor gallery, history, palettes and mobile import verified.');
+} finally {
+  await browser.close();
+  await rm(downloads, {recursive:true,force:true});
+}

@@ -197,6 +197,35 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.spheres?.shape?.roundness;
     void c.spheres?.shape?.faceting;
   }
+  if (c.type === 'sheets3d') {
+    void c.sheets?.form;
+    void c.sheets?.keepLayerOrder;
+    void c.sheets?.roughness;
+    void c.sheets?.translucency;
+    void c.sheets?.thickness;
+    void c.sheets?.traceSamples;
+    void c.sheets?.fluting;
+    void c.sheets?.fluteCount;
+    void c.sheets?.layerRise;
+    void c.sheets?.sheen;
+    void c.sheets?.sheenColor;
+    void c.sheets?.layers;
+    void c.sheets?.spacing;
+    void c.sheets?.folds;
+    void c.sheets?.amplitude;
+    void c.sheets?.pinch;
+    void c.sheets?.curlStrength;
+    void c.sheets?.twistDeg;
+    void c.sheets?.tiltDeg;
+    void c.sheets?.asymmetry;
+    void c.sheets?.wrap;
+    void c.sheets?.occlusion;
+    void c.sheets?.rimLight;
+    void c.sheets?.halo;
+    void c.sheets?.paletteMode;
+    void c.sheets?.colorWeights?.join(',');
+    void c.sheets?.opacity;
+  }
   if (c.type === 'bands2d') {
     void c.bands?.mode;
     void c.bands?.seedOffset;
@@ -230,6 +259,8 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.flowlines?.warpFrequency;
     void c.flowlines?.strength;
     void c.flowlines?.epsilonPx;
+    void c.flowlines?.vortex;
+    void c.flowlines?.spiralDeg;
     void c.flowlines?.spawn;
     void c.flowlines?.density;
     void c.flowlines?.spacingPx;
@@ -414,6 +445,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   void c.camera?.azimuth;
   void c.camera?.elevation;
   void c.lighting?.enabled;
+  void c.lighting?.traceSamples;
   void c.lighting?.intensity;
   void c.lighting?.position?.x;
   void c.lighting?.position?.y;

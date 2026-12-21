@@ -3,9 +3,13 @@
   import '@fontsource/geist-mono/latin.css';
   import '$lib/ui/styles/app.css';
 
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, setContext, untrack } from 'svelte';
+  import Gallery from '$lib/gallery/Gallery.svelte';
+  import { galleryKey, type OpenGallery } from '$lib/gallery/catalog';
+  import { createHistory } from '$lib/app/editor/history.svelte';
   import { normalizeWallpaperConfig, type WallpaperConfig } from '@wallpaper-maker/core';
 
+  import Essentials from '$lib/ui/sections/Essentials.svelte';
   import EditorShell from '$lib/ui/layout/EditorShell.svelte';
   import EditorLeftSection from '$lib/ui/sections/EditorLeftSection.svelte';
   import EditorCenterSection from '$lib/ui/sections/EditorCenterSection.svelte';
@@ -43,11 +47,24 @@
     initialMeta = {}
   }: Props = $props();
 
-  const pageState = createPageState({
-    mode,
-    initialRecipe: recipe
-  });
+  const initial = untrack(() => ({ mode, initialRecipe: recipe }));
+  const pageState = createPageState(initial);
   const { state, derived, colorPresetGroups, resolutionPresets, actions } = pageState;
+
+  let gallery: Gallery;
+  const openGallery: OpenGallery = type => gallery.open(type);
+  setContext(galleryKey, openGallery);
+  const history = createHistory(state);
+
+  function handleHistory(event: KeyboardEvent) {
+    if (readonly || mode === 'embedded' || event.defaultPrevented || !(event.ctrlKey || event.metaKey)) return;
+    if ((event.target as HTMLElement)?.closest?.('dialog,textarea,input:not([type=range]),[contenteditable]')) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    if (key === 'y' || event.shiftKey) history.redo();
+    else history.undo();
+  }
 
   const dispatch = createEventDispatcher<{
     submit: SubmitPayload;
@@ -106,18 +123,25 @@
   });
 </script>
 
+<svelte:window onkeydown={handleHistory} />
 <div class="editor-core-root" class:readonly>
+  <Gallery bind:this={gallery} apply={actions.applyLook} loadFile={actions.loadRecipe} />
   <EditorShell
     appTitle="ColorWhirl"
-    quickRandomize={readonly ? undefined : actions.generateRandomGeneratedColors}
+    {history}
+    {openGallery}
+    saveRecipe={actions.saveRecipe}
+    exporting={state.isExporting}
     quickExport={actions.handleExport}
-    lookColumns={state.lookColumns}
-    toggleLookColumns={readonly ? undefined : actions.toggleLookColumns}
     bind:searchQuery={state.inspectorSearch}
     settingsMaximized={state.settingsMaximized}
     settingsOverlayVisible={state.settingsOverlayVisible}
   >
-    <svelte:fragment slot="left">
+    {#snippet essentials()}
+      <Essentials editor={pageState} {openGallery} />
+    {/snippet}
+
+    {#snippet left()}
       <EditorLeftSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -146,9 +170,20 @@
         togglePerformanceHud={actions.togglePerformanceHud}
         runBenchmarkIterations={actions.runBenchmarkIterations}
       />
-    </svelte:fragment>
+    {/snippet}
 
-    <svelte:fragment slot="center">
+    {#snippet center()}
+      {#if state.exportProgress}
+        <div class="light-progress" role="status">
+          {state.exportProgress}
+          <button type="button" onclick={actions.cancelExport}>Cancel export</button>
+        </div>
+      {:else if state.lightSamples < derived.targetSamples && !state.renderError}
+        <div class="light-progress" role="status">
+          <progress value={state.lightSamples} max={derived.targetSamples} aria-label="Light samples"></progress>
+          Tracing light {state.lightSamples} / {derived.targetSamples}
+        </div>
+      {/if}
       <EditorCenterSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -170,9 +205,9 @@
         }}
         performance={state.performance}
       />
-    </svelte:fragment>
+    {/snippet}
 
-    <svelte:fragment slot="right">
+    {#snippet right()}
       <EditorRightSection
         config={state.config}
         is3DType={derived.is3DType}
@@ -207,11 +242,20 @@
         bind:selectedColorPresetId={state.selectedColorPresetId}
         bind:collisionDragActive={state.collisionDragActive}
       />
-    </svelte:fragment>
+    {/snippet}
   </EditorShell>
 </div>
 
 <style>
+  .light-progress {
+    position:absolute; z-index:5; top:22px; left:28px; display:flex; align-items:center;
+    gap:10px; background:#18191eee; border:1px solid var(--stroke1); border-radius:7px;
+    padding:9px 12px; color:var(--text0); font:12px var(--font-ui); font-variant-numeric:tabular-nums;
+  }
+  .light-progress progress { width:55px; height:5px; accent-color:var(--accent); }
+  .light-progress button { color:inherit; cursor:pointer; background:none; border:0; text-decoration:underline; }
+  @media(max-width:750px) { .light-progress { top:10px; left:12px; } }
+
   .editor-core-root {
     width: 100%;
     height: 100%;

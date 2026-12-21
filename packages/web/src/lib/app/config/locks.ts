@@ -86,9 +86,17 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
 
   // 3D collisions are not randomized; preserve them when the type stays 3D.
   const currentIs3D =
-    current.type === 'popsicle' || current.type === 'spheres3d' || current.type === 'triangles3d' || current.type === 'svg3d';
+    current.type === 'popsicle' ||
+    current.type === 'spheres3d' ||
+    current.type === 'sheets3d' ||
+    current.type === 'triangles3d' ||
+    current.type === 'svg3d';
   const nextIs3D =
-    merged.type === 'popsicle' || merged.type === 'spheres3d' || merged.type === 'triangles3d' || merged.type === 'svg3d';
+    merged.type === 'popsicle' ||
+    merged.type === 'spheres3d' ||
+    merged.type === 'sheets3d' ||
+    merged.type === 'triangles3d' ||
+    merged.type === 'svg3d';
   if (currentIs3D && nextIs3D) {
     merged.collisions = cloneAny(current.collisions);
   }

@@ -6,7 +6,8 @@
   import OutlinePanel from '$lib/ui/inspector/generator/OutlinePanel.svelte';
   import BubblesPanel from '$lib/ui/inspector/generator/BubblesPanel.svelte';
   import PopsiclePanel from '$lib/ui/inspector/generator/PopsiclePanel.svelte';
-  import Spheres3DPanel from '$lib/ui/inspector/generator/Spheres3DPanel.svelte';
+import Spheres3DPanel from '$lib/ui/inspector/generator/Spheres3DPanel.svelte';
+import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   import Bands2DPanel from '$lib/ui/inspector/generator/Bands2DPanel.svelte';
   import Flowlines2DPanel from '$lib/ui/inspector/generator/Flowlines2DPanel.svelte';
   import DiamondGrid2DPanel from '$lib/ui/inspector/generator/DiamondGrid2DPanel.svelte';
@@ -53,6 +54,8 @@
   <PopsiclePanel config={config as any} {isLocked} {toggleLock} />
 {:else if config.type === 'spheres3d'}
   <Spheres3DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
+{:else if config.type === 'sheets3d'}
+  <Sheets3DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'bands2d'}
   <Bands2DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'flowlines2d'}

@@ -7,6 +7,7 @@ import type {
   Polygon2DConfig,
   PopsicleConfig,
   Ridges2DConfig,
+  Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
   Svg3DConfig,
@@ -213,6 +214,54 @@ export const DEFAULT_SPHERES3D_CONFIG: Spheres3DConfig = {
   }
 };
 
+// Swept profiles face the camera. Their free edges sit above the stack's midpoint.
+export const SHEET_SWEEP_CAMERAS = {
+  cascade: { azimuth: 0, elevation: 0, zoom: 1.18, panY: 5.04 },
+  wave: { azimuth: 0, elevation: 0, panX: -0.05, zoom: 1.14, panY: 6.05 }
+} as const;
+
+export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'sheets3d',
+  seed: 15,
+  texture: 'matte',
+  colors: ['#1760ef'],
+  backgroundColor: '#b8c9e4',
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 24, elevation: 56, zoom: 1.58, panY: 2.29 },
+  lighting: { enabled: true, intensity: 3, ambientIntensity: 0.35, position: { x: -4, y: 7, z: 2 } },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.35 },
+  shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
+  sheets: {
+    form: 'radial',
+    keepLayerOrder: true,
+    thickness: 0.012,
+    roughness: 0.55,
+    translucency: 0.18,
+    traceSamples: 24,
+    fluting: 0,
+    fluteCount: 12,
+    layerRise: 0,
+    sheen: 0,
+    sheenColor: '#a9dfff',
+    layers: 8,
+    spacing: 0.26,
+    folds: 4,
+    amplitude: 0.67,
+    pinch: 0.48,
+    curlStrength: 0.86,
+    twistDeg: -63,
+    tiltDeg: -2,
+    asymmetry: 0.82,
+    wrap: 1,
+    occlusion: 0.86,
+    rimLight: 0.72,
+    halo: 0.6,
+    paletteMode: 'cycle',
+    colorWeights: [1],
+    opacity: 1
+  }
+};
+
 export const DEFAULT_CIRCLES2D_CONFIG: Circles2DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'circles2d',
@@ -402,6 +451,8 @@ export const DEFAULT_FLOWLINES2D_CONFIG: Flowlines2DConfig = {
     warpFrequency: 1.8,
     strength: 1.0,
     epsilonPx: 1.0,
+    vortex: 0,
+    spiralDeg: 0,
 
     spawn: 'grid',
     density: 0.9,
@@ -506,6 +557,7 @@ export const DEFAULT_SVG3D_CONFIG: Svg3DConfig = {
 export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   popsicle: DEFAULT_POPSICLE_CONFIG,
   spheres3d: DEFAULT_SPHERES3D_CONFIG,
+  sheets3d: DEFAULT_SHEETS3D_CONFIG,
   bands2d: DEFAULT_BANDS2D_CONFIG,
   flowlines2d: DEFAULT_FLOWLINES2D_CONFIG,
   diamondgrid2d: DEFAULT_DIAMONDGRID2D_CONFIG,

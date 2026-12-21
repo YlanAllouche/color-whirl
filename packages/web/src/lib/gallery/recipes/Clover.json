@@ -1,0 +1,69 @@
+{
+  "type": "svg2d",
+  "seed": 925,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#0f4a3c",
+    "#357160",
+    "#78ab8e",
+    "#c8ceb0",
+    "#f2eacb"
+  ],
+  "backgroundColor": "#0e221b",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 2.5
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 0.9,
+    "radius": 0.35,
+    "threshold": 0.85
+  },
+  "svg": {
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#000\" d=\"M50 38 C6 -8 -10 48 37 50 C-8 96 48 107 50 63 C95 108 108 52 63 50 C109 6 51 -9 50 38 Z\"/></svg>",
+    "renderMode": "auto",
+    "colorMode": "palette",
+    "maxTones": 8,
+    "mode": "grid",
+    "count": 96,
+    "rMinPx": 94,
+    "rMaxPx": 110,
+    "jitter": 0,
+    "rotateJitterDeg": 0,
+    "fillOpacity": 1,
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.7
+    },
+    "paletteMode": "cycle",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ]
+  }
+}

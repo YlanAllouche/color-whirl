@@ -1,4 +1,7 @@
-import { onMount } from 'svelte';
+import { onMount, untrack } from 'svelte';
+import { HybridLighting } from '$lib/basic3d/hybrid-lighting';
+import { SheetLighting } from '$lib/basic3d/sheet-lighting';
+import { looks, type ApplyMode } from '$lib/gallery/catalog';
 import { readLocalStorageBool, writeLocalStorageBool } from '$lib/ui/prefs/storage';
 import {
   DEFAULT_CONFIG_BY_TYPE,
@@ -15,8 +18,13 @@ import {
   exportToSVG,
   downloadFile,
   renderWallpaperToCanvas,
+  renderSheets3DToCanvas,
+  createHybridView,
+  supportsHybrid,
+  hybridSamples,
   createPopsicleScene,
   createSpheres3DScene,
+  createSheets3DScene,
   createTriangles3DScene,
   createSvg3DScene,
   type WallpaperAppStateV1,
@@ -73,7 +81,19 @@ import {
   type PerfState
 } from '$lib/app/perf/metrics';
 
-type WeightTarget = 'spheres' | 'circles' | 'polygons' | 'triangles2d' | 'prisms' | 'hexgrid' | 'ridges' | 'svg' | 'bands' | 'flowlines' | 'diamondgrid';
+type WeightTarget =
+  | 'spheres'
+  | 'sheets'
+  | 'circles'
+  | 'polygons'
+  | 'triangles2d'
+  | 'prisms'
+  | 'hexgrid'
+  | 'ridges'
+  | 'svg'
+  | 'bands'
+  | 'flowlines'
+  | 'diamondgrid';
 type ExportFormat = 'png' | 'jpg' | 'webp' | 'svg';
 type RandomizationProfile = 'safe' | 'exploratory';
 type PaletteRandomizeScheme = 'auto' | 'analogous' | 'triadic' | 'complementary' | 'split-complementary' | 'hue-between';
@@ -85,9 +105,12 @@ const PERF_SAMPLE_WINDOW = 180;
 
 export type PageState = ReturnType<typeof createPageState>;
 
-export function createPageState() {
+export type EditorCoreMode = 'embedded' | 'standalone';
+
+export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?: WallpaperConfig | null } = {}) {
+  const embedded = options.mode === 'embedded';
   const state = $state({
-    config: cloneDefaultConfig() as WallpaperConfig,
+    config: options.initialRecipe ? normalizeWallpaperConfig(options.initialRecipe) : cloneDefaultConfig() as WallpaperConfig,
     inspectorSearch: '',
     lookColumns: 2 as 1 | 2,
     canvasContainer: null as HTMLDivElement | null,
@@ -101,6 +124,8 @@ export function createPageState() {
     settingsMaximizedReady: false,
     exportFormat: 'png' as ExportFormat,
     isExporting: false,
+    lightSamples: 0,
+    exportProgress: '',
     urlSyncEnabled: false,
     cliCommand: '',
     cliViewMode: 'bash' as 'bash' | 'json',
@@ -120,6 +145,7 @@ export function createPageState() {
   const previewRefs: PreviewRefs = {
     preview: null,
     basic3dPreview: null,
+    hybridPreview: null,
     fallbackCanvas: null
   };
 
@@ -201,7 +227,13 @@ export function createPageState() {
   const selectedColorPreset = $derived(COLOR_PRESETS.find((p) => p.id === state.selectedColorPresetId) ?? null);
 
   const aspectRatio = $derived(state.config.width / state.config.height);
-  const is3DType = $derived(state.config.type === 'popsicle' || state.config.type === 'spheres3d' || state.config.type === 'triangles3d' || state.config.type === 'svg3d');
+  const is3DType = $derived(
+    state.config.type === 'popsicle' ||
+      state.config.type === 'spheres3d' ||
+      state.config.type === 'sheets3d' ||
+      state.config.type === 'triangles3d' ||
+      state.config.type === 'svg3d'
+  );
   const supportsOutlineOnly = $derived(state.config.type === 'spheres3d' || state.config.type === 'triangles3d' || state.config.type === 'svg3d');
   const supportsBloom = $derived(
     state.config.type !== 'hexgrid2d' &&
@@ -221,6 +253,7 @@ export function createPageState() {
   const supportsEmission = $derived(
     state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
+      state.config.type === 'sheets3d' ||
       state.config.type === 'triangles3d' ||
       state.config.type === 'svg3d' ||
       state.config.type === 'circles2d' ||
@@ -232,7 +265,13 @@ export function createPageState() {
     supportsEmission && (state.config.type === 'circles2d' || state.config.type === 'polygon2d' || state.config.type === 'triangles2d' || state.config.type === 'svg2d' ? state.config.bloom.enabled : true)
   );
 
+  const hybridLighting = new HybridLighting();
+  const sheetLighting = new SheetLighting();
+  let exportAbort: AbortController | undefined;
   const previewRendererCtx: PreviewRendererCtx = {
+    sheetLighting,
+    hybridLighting,
+    onLightSamples: count => { state.lightSamples = count; },
     getConfig: () => state.config,
     getRenderMode: () => state.renderMode,
     setRenderError: (msg) => {
@@ -279,13 +318,16 @@ export function createPageState() {
     }
   }
 
-  function getPaletteRandomizeOptions() {
+  function getRandomizeOptions(widgetOnly = false) {
     const anchors = state.config.colors.length > 0
       ? [state.config.colors[0], state.config.colors[state.config.colors.length - 1]]
       : [];
 
     return {
       profile: state.randomizationProfile,
+      // A single panel changes either the camera or the geometry. Keep their framing compatible.
+      sheetForm: state.config.type === 'sheets3d' && (widgetOnly || isLocked('sheets.form'))
+        ? state.config.sheets.form : undefined,
       paletteScheme: state.paletteRandomizeScheme,
       paletteSchemeSteps:
         state.paletteRandomizeScheme === 'hue-between' && Number.isFinite(state.paletteRandomizeHueBetweenSteps)
@@ -337,6 +379,39 @@ export function createPageState() {
     schedulePreviewRender();
   }
 
+  function savedMode(): PreviewRenderMode {
+    if (state.renderMode === 'hybrid' && supportsHybrid(state.config)) return 'hybrid';
+    if (state.renderMode === 'path' && state.config.type === 'sheets3d') return 'path';
+    return 'raster';
+  }
+
+  function loadRecipe(recipe: WallpaperConfig, mode: PreviewRenderMode = 'raster') {
+    markNextUrlWriteAsPush();
+    state.config = normalizeWallpaperConfig(recipe);
+    state.renderMode = mode === 'hybrid' && supportsHybrid(recipe) ? 'hybrid'
+      : mode === 'path' && recipe.type === 'sheets3d' ? 'path' : 'raster';
+    state.inspectorSearch = '';
+    schedulePreviewRender();
+  }
+
+  function applyLook(recipe: WallpaperConfig, mode: ApplyMode) {
+    const { width, height, colors, backgroundColor } = state.config;
+    if (mode === 'colors') {
+      markNextUrlWriteAsPush();
+      replaceColors([...recipe.colors]);
+      state.config.backgroundColor = recipe.backgroundColor;
+      return;
+    }
+    const palette = mode === 'shape' ? { colors: [...colors], backgroundColor } : {};
+    loadRecipe({ ...recipe, ...palette, width, height }, savedMode());
+  }
+
+  function saveRecipe() {
+    const traced = savedMode() !== 'raster';
+    const json = JSON.stringify(traced ? getAppState() : pruneWallpaperConfigForType(state.config), null, 2);
+    downloadFile(json, 'colorwhirl-' + state.config.type + '-' + state.config.seed + '.json', 'application/json');
+  }
+
   function applySelectedColorPreset() {
     const preset = COLOR_PRESETS.find((p) => p.id === state.selectedColorPresetId);
     if (!preset) return;
@@ -355,7 +430,12 @@ export function createPageState() {
     applyColorPreset(next);
   }
 
+  function cancelExport() {
+    exportAbort?.abort();
+  }
+
   async function handleExport() {
+    if (state.isExporting) return;
     const startedAt = performance.now();
     state.isExporting = true;
 
@@ -367,10 +447,40 @@ export function createPageState() {
         return;
       }
 
-      const canvas = renderWallpaperToCanvas(state.config);
+      const format = state.exportFormat;
+      let canvas: HTMLCanvasElement;
+      if (state.config.type === 'sheets3d' && state.renderMode === 'path') {
+        const snapshot = $state.snapshot(state.config);
+        const controller = exportAbort = new AbortController();
+        state.exportProgress = 'Tracing…';
+        const frame = await sheetLighting.trace(snapshot, controller.signal, partial => {
+          state.exportProgress = 'Tracing ' + partial.samples + '/' + snapshot.sheets.traceSamples;
+        });
+        controller.signal.throwIfAborted();
+        state.exportProgress = 'Rendering…';
+        canvas = renderSheets3DToCanvas(snapshot, undefined, frame);
+      } else if (state.renderMode === 'hybrid' && supportsHybrid(state.config)) {
+        const snapshot = $state.snapshot(state.config);
+        const controller = exportAbort = new AbortController();
+        state.exportProgress = 'Tracing…';
+        const view = createHybridView(snapshot);
+        try {
+          const frame = await hybridLighting.trace(snapshot, view, controller.signal, partial => {
+            state.exportProgress = 'Tracing ' + partial.samples + '/' + hybridSamples(snapshot);
+          });
+          controller.signal.throwIfAborted();
+          state.exportProgress = 'Rendering…';
+          view.draw(snapshot.width, snapshot.height, frame);
+          canvas = view.canvas;
+        } finally {
+          view.dispose();
+        }
+      } else {
+        canvas = renderWallpaperToCanvas(state.config);
+      }
       let result;
 
-      switch (state.exportFormat) {
+      switch (format) {
         case 'png':
           result = await exportToPNG(canvas, { format: 'png', quality: 0.95 });
           break;
@@ -382,12 +492,16 @@ export function createPageState() {
           break;
       }
 
-      const filename = `wallpaper-${Date.now()}.${state.exportFormat}`;
+      exportAbort?.signal.throwIfAborted();
+      const filename = `wallpaper-${Date.now()}.${format}`;
       downloadFile(result.data, filename, result.mimeType);
     } catch (error) {
+      if (exportAbort?.signal.aborted) return;
       console.error('Export failed:', error);
       alert('Export failed. Please try again.');
     } finally {
+      exportAbort = undefined;
+      state.exportProgress = '';
       state.isExporting = false;
       updateActionMetrics('export', performance.now() - startedAt);
     }
@@ -532,7 +646,11 @@ export function createPageState() {
     next.bloom = { ...current.bloom };
     next.collisions = { ...current.collisions, carve: { ...current.collisions.carve } };
     next.lighting = { ...current.lighting, position: { ...current.lighting.position } };
-    next.camera = { ...current.camera };
+    // A 2D recipe carries unused generic camera values. Use the incoming
+    // generator's camera when those values would override its opening view.
+    if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && current.type !== 'sheets3d') {
+      next.camera = { ...current.camera };
+    }
     next.environment = { ...current.environment };
     next.shadows = { ...current.shadows };
     next.rendering = { ...current.rendering };
@@ -546,6 +664,9 @@ export function createPageState() {
       }
     }
 
+    if (state.renderMode === 'path' && (nextType === 'sheets3d' || current.type === 'sheets3d')) {
+      state.renderMode = 'raster';
+    }
     state.config = next;
     schedulePreviewRender();
   }
@@ -555,6 +676,7 @@ export function createPageState() {
     const w = Array.from({ length: n }, () => 1);
 
     if (target === 'spheres' && state.config.type === 'spheres3d') state.config.spheres.colorWeights = w;
+    if (target === 'sheets' && state.config.type === 'sheets3d') state.config.sheets.colorWeights = w;
     if (target === 'circles' && state.config.type === 'circles2d') state.config.circles.colorWeights = w;
     if (target === 'polygons' && state.config.type === 'polygon2d') state.config.polygons.colorWeights = w;
     if (target === 'triangles2d' && state.config.type === 'triangles2d') state.config.triangles.colorWeights = w;
@@ -586,6 +708,7 @@ export function createPageState() {
     const w = Array.from({ length: n }, (_, i) => Number(Math.max(0.01, rand01(i)).toFixed(3)));
 
     if (target === 'spheres' && state.config.type === 'spheres3d') state.config.spheres.colorWeights = w;
+    if (target === 'sheets' && state.config.type === 'sheets3d') state.config.sheets.colorWeights = w;
     if (target === 'circles' && state.config.type === 'circles2d') state.config.circles.colorWeights = w;
     if (target === 'polygons' && state.config.type === 'polygon2d') state.config.polygons.colorWeights = w;
     if (target === 'triangles2d' && state.config.type === 'triangles2d') state.config.triangles.colorWeights = w;
@@ -606,6 +729,12 @@ export function createPageState() {
       const a = [...(state.config.spheres.colorWeights ?? [])];
       a[i] = v;
       state.config.spheres.colorWeights = a;
+    }
+
+    if (target === 'sheets' && state.config.type === 'sheets3d') {
+      const a = [...(state.config.sheets.colorWeights ?? [])];
+      a[i] = v;
+      state.config.sheets.colorWeights = a;
     }
 
     if (target === 'circles' && state.config.type === 'circles2d') {
@@ -673,7 +802,7 @@ export function createPageState() {
     const seed = randomSeedU32();
     markNextUrlWriteAsPush();
     state.config = mergeWithLocks(
-      (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getPaletteRandomizeOptions()) as any
+      (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getRandomizeOptions()) as any
     ) as WallpaperConfig;
     schedulePreviewRender();
   }
@@ -686,7 +815,7 @@ export function createPageState() {
 
   function generateRandomColorsOnly() {
     const seed = randomSeedU32();
-    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getPaletteRandomizeOptions()) as WallpaperConfig;
+    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getRandomizeOptions(true)) as WallpaperConfig;
     const targeted = applyRandomizedWidgetPaths({
       currentConfig: state.config,
       randomizedConfig: randomized,
@@ -704,6 +833,7 @@ export function createPageState() {
     const types: WallpaperType[] = [
       'popsicle',
       'spheres3d',
+      'sheets3d',
       'svg3d',
       'bands2d',
       'flowlines2d',
@@ -723,7 +853,7 @@ export function createPageState() {
     }
     markNextUrlWriteAsPush();
     state.config = mergeWithLocks(
-      (generateRandomConfigNoPresetsFromSeed as any)(seed, nextType, getPaletteRandomizeOptions()) as any
+      (generateRandomConfigNoPresetsFromSeed as any)(seed, nextType, getRandomizeOptions()) as any
     ) as WallpaperConfig;
     schedulePreviewRender();
     updateActionMetrics('randomizeAll', performance.now() - startedAt);
@@ -738,7 +868,7 @@ export function createPageState() {
     const startedAt = performance.now();
 
     const seed = randomSeedU32();
-    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getPaletteRandomizeOptions()) as WallpaperConfig;
+    const randomized = (generateRandomConfigNoPresetsFromSeed as any)(seed, state.config.type, getRandomizeOptions(true)) as WallpaperConfig;
 
     const targeted = applyRandomizedWidgetPaths({
       currentConfig: state.config,
@@ -812,15 +942,19 @@ export function createPageState() {
     return JSON.stringify(value);
   }
 
+  function cliInput() {
+    return savedMode() !== 'raster' ? getAppState() : state.config;
+  }
+
   function buildCliCommandString(): string {
     const parts: string[] = [];
     parts.push('pnpm', 'cli', 'generate');
-    parts.push('--config', quoteCliArg(JSON.stringify(state.config)));
+    parts.push('--config', quoteCliArg(JSON.stringify(cliInput())));
     return parts.join(' ');
   }
 
   function buildCliJsonString(): string {
-    return JSON.stringify(state.config, null, 2);
+    return JSON.stringify(cliInput(), null, 2);
   }
 
   function buildCliWidgetText(): string {
@@ -851,7 +985,14 @@ export function createPageState() {
   function fitManualCamera() {
     const startedAt = performance.now();
     const current = state.config;
-    if (current.type !== 'popsicle' && current.type !== 'spheres3d' && current.type !== 'triangles3d' && current.type !== 'svg3d') return;
+    if (
+      current.type !== 'popsicle' &&
+      current.type !== 'spheres3d' &&
+      current.type !== 'sheets3d' &&
+      current.type !== 'triangles3d' &&
+      current.type !== 'svg3d'
+    )
+      return;
 
     const source = cloneConfigDeep(current as any) as any;
     source.camera = {
@@ -867,6 +1008,8 @@ export function createPageState() {
         built = createPopsicleScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'spheres3d') {
         built = createSpheres3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
+      } else if (current.type === 'sheets3d') {
+        built = createSheets3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'triangles3d') {
         built = createTriangles3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'svg3d') {
@@ -922,7 +1065,7 @@ export function createPageState() {
 
   $effect(() => {
     if (!state.urlSyncEnabled) return;
-    if (typeof window === 'undefined') return;
+    if (embedded || typeof window === 'undefined') return;
 
     const cfg = encodeCfgParam(getAppState());
     const url = new URL(window.location.href);
@@ -939,7 +1082,7 @@ export function createPageState() {
     if (!state.canvasHost) return;
     void state.config.type;
 
-    if (state.config.type === 'popsicle') {
+    if (state.config.type === 'popsicle' && state.renderMode !== 'hybrid') {
       if (!previewRefs.preview) {
         disposeBasic3DPreview();
         previewRefs.fallbackCanvas = null;
@@ -954,9 +1097,8 @@ export function createPageState() {
       previewRefs.preview.dispose();
       previewRefs.preview = null;
     }
-    previewRefs.fallbackCanvas = null;
-    state.renderMode = 'raster';
-    renderCurrentOnce('final');
+    // Editor field changes are already batched by the preview scheduler.
+    untrack(schedulePreviewRender);
   });
 
   $effect(() => {
@@ -966,12 +1108,10 @@ export function createPageState() {
   });
 
   $effect(() => {
-    const supportsPath =
-      state.config.type === 'popsicle' ||
-      state.config.type === 'spheres3d' ||
-      state.config.type === 'triangles3d' ||
-      state.config.type === 'svg3d';
-    if (!supportsPath && state.renderMode === 'path') {
+    if (state.config.type === 'sheets3d' && state.exportFormat === 'svg') state.exportFormat = 'png';
+    const hybrid = supportsHybrid(state.config);
+    if ((!hybrid && state.renderMode === 'hybrid') ||
+        (!hybrid && state.config.type !== 'sheets3d' && state.renderMode === 'path')) {
       state.renderMode = 'raster';
     }
   });
@@ -1006,7 +1146,14 @@ export function createPageState() {
 
   $effect(() => {
     if (!previewRefs.basic3dPreview) return;
-    if (state.config.type !== 'spheres3d' && state.config.type !== 'triangles3d' && state.config.type !== 'svg3d') return;
+    if (
+      state.config.type !== 'spheres3d' &&
+      state.config.type !== 'sheets3d' &&
+      state.config.type !== 'triangles3d' &&
+      state.config.type !== 'svg3d'
+    )
+      return;
+    if (state.renderMode === 'hybrid') return;
     previewRefs.basic3dPreview.setMode(state.renderMode);
     schedulePreviewRender();
   });
@@ -1027,23 +1174,18 @@ export function createPageState() {
     const storedHudVisible = readLocalStorageBool(PERFORMANCE_HUD_VISIBLE_KEY);
     if (storedHudVisible !== null) setHudVisible(storedHudVisible);
     state.settingsMaximizedReady = true;
-    const hasUrlParams = window.location.search.length > 0;
-
-    try {
-      if (hasUrlParams) {
-        const cfg = getCfgParamFromSearch(window.location.search);
-        if (cfg) {
-          if (!restoreStateFromCfgParam(cfg)) {
-            state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
-          }
-        } else {
-          state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
-        }
-      } else {
-        state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
+    if (!options.initialRecipe && !embedded) {
+      const cfg = getCfgParamFromSearch(window.location.search);
+      const lookName = new URLSearchParams(window.location.search).get('look');
+      const look = looks.find(entry => entry.name === lookName);
+      if (look && !cfg) {
+        state.config = normalizeWallpaperConfig(look.recipe);
+        const mode = new URLSearchParams(window.location.search).get('mode');
+        if (state.config.type === 'sheets3d' && mode === 'path') state.renderMode = 'path';
+        if (supportsHybrid(state.config) && mode === 'hybrid') state.renderMode = 'hybrid';
+      } else if (!cfg || !restoreStateFromCfgParam(cfg)) {
+        state.config = generateRandomConfigNoPresets({ profile: state.randomizationProfile });
       }
-    } catch {
-      state.config = (generateRandomConfigNoPresets as any)({ profile: state.randomizationProfile }) as WallpaperConfig;
     }
 
     state.urlSyncEnabled = true;
@@ -1054,13 +1196,12 @@ export function createPageState() {
     previewRefs.fallbackCanvas = null;
     if (state.canvasHost) state.canvasHost.innerHTML = '';
 
-    if (state.config.type === 'popsicle') {
+    if (state.config.type === 'popsicle' && state.renderMode !== 'hybrid') {
       if (state.canvasHost) {
         previewRefs.preview = new PopsiclePreview(state.canvasHost);
         previewRefs.preview.setMode(state.renderMode);
       }
     } else {
-      state.renderMode = 'raster';
       renderCurrentOnce('final');
     }
 
@@ -1135,7 +1276,7 @@ export function createPageState() {
       schedulePreviewRender();
     };
 
-    window.addEventListener('popstate', handlePopState);
+    if (!embedded) window.addEventListener('popstate', handlePopState);
 
     if (state.canvasContainer) {
       resizeObserver.observe(state.canvasContainer);
@@ -1150,7 +1291,9 @@ export function createPageState() {
       window.removeEventListener('pointercancel', handleGlobalPointerUp);
       window.removeEventListener('blur', handleGlobalBlur);
       window.removeEventListener('popstate', handlePopState);
+      cancelExport();
       previewScheduler.dispose();
+      previewRefs.hybridPreview?.dispose();
       previewRefs.preview?.dispose();
       previewRefs.preview = null;
       disposeBasic3DPreview();
@@ -1166,6 +1309,11 @@ export function createPageState() {
       return selectedColorPreset;
     },
     derived: {
+      get targetSamples() {
+        if (state.renderMode === 'hybrid' && supportsHybrid(state.config)) return hybridSamples(state.config);
+        if (state.renderMode === 'path' && state.config.type === 'sheets3d') return state.config.sheets.traceSamples;
+        return 0;
+      },
       get aspectRatio() {
         return aspectRatio;
       },
@@ -1193,6 +1341,10 @@ export function createPageState() {
       schedulePreviewRender,
       clearPreviewSettleTimer,
       handleExport,
+      cancelExport,
+      loadRecipe,
+      applyLook,
+      saveRecipe,
       applyResolutionPreset,
       addColor,
       moveColor,

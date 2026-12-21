@@ -36,7 +36,9 @@ export function createFlowlines2dConfig(context: RandomConfigContext): Wallpaper
       },
       paletteMode: rng() < 0.65 ? 'weighted' : 'cycle',
       colorWeights: [0.34, 0.28, 0.18, 0.12, 0.08],
-      colorJitter: clamp(tri(0, 0.12, 0.45), 0, 1)
+      colorJitter: clamp(tri(0, 0.12, 0.45), 0, 1),
+      vortex: rng() < 0.35 ? tri(0.3, 0.7, 1) : 0,
+      spiralDeg: Math.round(tri(-75, 0, 75))
     }
   };
 }

@@ -22,13 +22,13 @@ program
 
 async function runGenerate(options: any) {
   try {
-    const { config, format } = await buildConfigAndFormat(options);
+    const { config, format, mode } = await buildConfigAndFormat(options);
     console.log('Generating wallpaper...');
     console.log(`Type: ${config.type}`);
     console.log(`Resolution: ${config.width}x${config.height}`);
     console.log(`Colors: ${config.colors.join(', ')}`);
 
-    const result = await generateWallpaper(config, format);
+    const result = await generateWallpaper(config, format, mode);
 
     const outputPath = options.output || `colorwhirl-${Date.now()}.${format}`;
     const resolvedPath = resolve(outputPath);
@@ -63,6 +63,7 @@ registerGenerateOptions(program.command('generate').description('Backward-compat
 type ParsedInput = {
   config: WallpaperConfig;
   formatFromState?: ExportFormat;
+  mode?: WallpaperAppStateV1['m'];
 };
 
 function cloneJson<T>(value: T): T {
@@ -82,6 +83,7 @@ function parseJsonPayload(payload: any): ParsedInput {
     const state = payload as WallpaperAppStateV1;
     return {
       config: normalizeWallpaperConfig(state.c as any),
+      mode: state.m,
       formatFromState: parseExportFormat(state.f)
     };
   }
@@ -128,7 +130,7 @@ async function parseConfigArg(value: unknown): Promise<ParsedInput> {
   // Fallback: base64url-encoded app state (same payload as web URL cfg).
   try {
     const state = decodeAppStateFromBase64Url(raw) as WallpaperAppStateV1;
-    return { config: normalizeWallpaperConfig(state.c as any), formatFromState: parseExportFormat(state.f) };
+    return parseJsonPayload(state);
   } catch {
     // Ignore.
   }
@@ -136,10 +138,10 @@ async function parseConfigArg(value: unknown): Promise<ParsedInput> {
   throw new Error('Invalid --config: expected inline JSON, a JSON file path, or a base64url app-state payload');
 }
 
-async function buildConfigAndFormat(options: any): Promise<{ config: WallpaperConfig; format: ExportFormat }> {
+async function buildConfigAndFormat(options: any) {
   const parsed = await parseConfigArg(options.config);
   const format = options.format ? parseExportFormat(options.format) : (parsed.formatFromState ?? 'png');
-  return { config: parsed.config, format };
+  return { config: parsed.config, format, mode: parsed.mode };
 }
 
 program.parse();

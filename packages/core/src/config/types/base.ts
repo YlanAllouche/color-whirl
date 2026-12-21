@@ -345,6 +345,7 @@ export interface CameraConfig {
 }
 
 export interface LightingConfig {
+  traceSamples?: number;
   enabled: boolean;
   intensity: number;
   position: { x: number; y: number; z: number };
@@ -390,6 +391,7 @@ export type PaletteAssignMode = 'cycle' | 'weighted';
 export type WallpaperType =
   | 'popsicle'
   | 'spheres3d'
+  | 'sheets3d'
   | 'bands2d'
   | 'flowlines2d'
   | 'diamondgrid2d'

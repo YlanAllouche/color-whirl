@@ -481,6 +481,8 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
       fAny.warpFrequency = Number.isFinite(wf) ? Math.max(0.000001, wf) : Math.max(0.000001, Number(baseFlow?.warpFrequency) || 1);
       const st = Number(fAny.strength);
       fAny.strength = Number.isFinite(st) ? Math.max(0, st) : Math.max(0, Number(baseFlow?.strength) || 0);
+      fAny.vortex = clamp(Number(fAny.vortex) || 0, 0, 1);
+      fAny.spiralDeg = clamp(Number(fAny.spiralDeg) || 0, -90, 90);
       const eps = Number(fAny.epsilonPx);
       fAny.epsilonPx = Number.isFinite(eps) ? Math.max(0.1, eps) : Math.max(0.1, Number(baseFlow?.epsilonPx) || 1);
       fAny.spawn = fAny.spawn === 'random' ? 'random' : 'grid';
@@ -577,6 +579,37 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
       dAny.bevel.variation = Number.isFinite(bv) ? clamp(bv, 0, 1) : clamp(Number(baseDg?.bevel?.variation) || 0, 0, 1);
       if (Object.prototype.hasOwnProperty.call(dAny, 'sparkles')) delete dAny.sparkles;
     }
+  }
+
+  if (base.type === 'sheets3d') {
+    const sheets = merged.sheets;
+    const bounded = (key: keyof typeof base.sheets, min = 0, max = 1) => {
+      const value = Number(sheets[key]);
+      return Number.isFinite(value) ? clamp(value, min, max) : Number(base.sheets[key]);
+    };
+    sheets.form = sheets.form === 'cascade' || sheets.form === 'wave' ? sheets.form : 'radial';
+    sheets.keepLayerOrder = sheets.keepLayerOrder !== false;
+    sheets.thickness = bounded('thickness', 0, 0.06);
+    sheets.roughness = bounded('roughness');
+    sheets.translucency = bounded('translucency');
+    sheets.traceSamples = Math.round(bounded('traceSamples', 4, 128));
+    sheets.fluting = bounded('fluting');
+    sheets.fluteCount = Math.round(bounded('fluteCount', 2, 28));
+    sheets.layerRise = bounded('layerRise', -3, 3);
+    sheets.sheen = bounded('sheen');
+    if (typeof sheets.sheenColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(sheets.sheenColor)) {
+      sheets.sheenColor = base.sheets.sheenColor;
+    }
+    sheets.layers = Math.round(bounded('layers', 1, 24));
+    sheets.spacing = bounded('spacing', 0.05, 1);
+    sheets.folds = Math.round(bounded('folds', 1, 10));
+    sheets.twistDeg = bounded('twistDeg', -180, 180);
+    sheets.tiltDeg = bounded('tiltDeg', -90, 90);
+    sheets.wrap = bounded('wrap', 0.1, 1);
+    for (const key of ['amplitude', 'pinch', 'curlStrength', 'asymmetry', 'occlusion', 'rimLight', 'halo', 'opacity'] as const) {
+      sheets[key] = bounded(key);
+    }
+    if (!['cycle', 'weighted', 'layers', 'along', 'depth'].includes(sheets.paletteMode)) sheets.paletteMode = 'cycle';
   }
 
   return merged as WallpaperConfig;

@@ -263,6 +263,9 @@ export interface Flowlines2DConfig extends BaseWallpaperConfig {
     warpFrequency: number;
     strength: number;
     epsilonPx: number;
+    /** Amount of circular flow and radial angle away from its tangent. */
+    vortex: number;
+    spiralDeg: number;
 
     spawn: Flowlines2DSpawn;
     /** 0..1: higher = more seeds */

@@ -123,6 +123,41 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
           shape: { ...src.spheres.shape }
         }
       };
+    case 'sheets3d':
+      return {
+        ...src,
+        colors: [...src.colors],
+        palette,
+        textureParams: {
+          drywall: { ...src.textureParams.drywall },
+          glass: { ...src.textureParams.glass },
+          cel: { ...src.textureParams.cel }
+        },
+        facades: {
+          side: { ...src.facades.side },
+          grazing: { ...src.facades.grazing },
+          outline: { ...src.facades.outline }
+        },
+        voronoi,
+        edge: { ...src.edge, seam: { ...src.edge.seam }, band: { ...src.edge.band } },
+        bubbles: { ...(src as any).bubbles },
+        emission: { ...src.emission },
+        bloom: { ...src.bloom },
+        collisions: { ...src.collisions, carve: { ...src.collisions.carve } },
+        lighting: {
+          ...src.lighting,
+          position: { ...src.lighting.position }
+        },
+        camera: { ...src.camera },
+        environment: { ...src.environment },
+        shadows: { ...src.shadows },
+        rendering: { ...src.rendering },
+        geometry: { ...src.geometry },
+        sheets: {
+          ...src.sheets,
+          colorWeights: [...(src.sheets.colorWeights ?? [])]
+        }
+      };
     case 'circles2d':
       return {
         ...src,

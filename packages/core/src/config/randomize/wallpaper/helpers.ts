@@ -88,7 +88,8 @@ export function createRandomConfigContext(seed: number, type: WallpaperType, opt
   const fallbackGlobalEmission = chance(RANDOMIZE_TUNING.global.fallbackEmissionChance);
   const bloomEnabled = chance(RANDOMIZE_TUNING.global.bloomEnabledChance);
 
-  const is3DType = type === 'popsicle' || type === 'spheres3d' || type === 'triangles3d' || type === 'svg3d';
+  const is3DType =
+    type === 'popsicle' || type === 'spheres3d' || type === 'sheets3d' || type === 'triangles3d' || type === 'svg3d';
 
   // Rare: procedural cavity cutouts (raster-only; best-effort for other renderers).
   const bubblesEnabled = (type === 'popsicle' || type === 'spheres3d') && chance(RANDOMIZE_TUNING.global.bubblesEnabledChance);

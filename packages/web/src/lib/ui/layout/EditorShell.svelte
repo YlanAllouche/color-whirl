@@ -1,26 +1,32 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
+  import type { createHistory } from '$lib/app/editor/history.svelte';
+  import type { OpenGallery } from '$lib/gallery/catalog';
   import LucideIcon from '$lib/ui/icons/LucideIcon.svelte';
-  import { readLocalStorageNumber, writeLocalStorageNumber } from '$lib/ui/prefs/storage';
+  import { readLocalStorageBool, writeLocalStorageBool, readLocalStorageNumber, writeLocalStorageNumber } from '$lib/ui/prefs/storage';
   import { installSearchShortcuts } from '$lib/ui/search/shortcuts';
 
   type Props = {
+    essentials: Snippet;
+    left: Snippet;
+    center: Snippet;
+    right: Snippet;
     appTitle?: string;
-    quickRandomize?: () => void;
+    history: ReturnType<typeof createHistory>;
+    openGallery: OpenGallery;
+    saveRecipe: () => void;
+    exporting: boolean;
     quickExport?: () => void;
-    lookColumns?: 1 | 2;
-    toggleLookColumns?: () => void;
     searchQuery?: string;
     settingsMaximized?: boolean;
     settingsOverlayVisible?: boolean;
   };
 
   let {
+    left, center, right, essentials,
     appTitle = 'ColorWhirl',
-    quickRandomize,
+    history, openGallery, saveRecipe, exporting,
     quickExport,
-    lookColumns,
-    toggleLookColumns,
     searchQuery = $bindable(''),
     settingsMaximized = false,
     settingsOverlayVisible = false
@@ -40,6 +46,14 @@
   let rightW = $state(430);
 
   let searchInput: HTMLInputElement | null = null;
+
+  let simple = $state(true);
+  function changeView(essentials: boolean) {
+    simple = essentials;
+    if (simple) searchQuery = '';
+    mobileOpen = !simple;
+    writeLocalStorageBool('ui.layout.essentials', simple);
+  }
 
   let mobileOpen = $state(false);
   let mobileTab = $state<'global' | 'look'>('global');
@@ -65,6 +79,8 @@
   }
 
   onMount(() => {
+    simple = readLocalStorageBool('ui.layout.essentials') ?? true;
+    mobileOpen = !simple;
     const l = readLocalStorageNumber(leftKey);
     const r = readLocalStorageNumber(rightKey);
     if (l !== null) leftW = clamp(l, LEFT_MIN, LEFT_MAX);
@@ -80,6 +96,14 @@
 
   onMount(() => {
     if (!searchInput) return;
+    function revealSearch(e: KeyboardEvent) {
+      if (!simple || document.querySelector('dialog[open]') || (e.target as HTMLElement)?.closest?.('textarea,input,select,[contenteditable]')) return;
+      if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        changeView(false);
+        requestAnimationFrame(() => searchInput?.focus());
+      }
+    }
+    window.addEventListener('keydown', revealSearch);
     const shortcuts = installSearchShortcuts({
       getInput: () => searchInput,
       getQuery: () => searchQuery,
@@ -87,7 +111,7 @@
         searchQuery = next;
       }
     });
-    return () => shortcuts.destroy();
+    return () => { window.removeEventListener('keydown', revealSearch); shortcuts.destroy(); };
   });
 
   $effect(() => {
@@ -123,6 +147,7 @@
 
 <div
   class="editor-shell"
+  class:simple
   class:settings-maximized={settingsMaximized}
   class:settings-overlay-visible={settingsOverlayVisible}
   style={`--left-w:${leftW}px;--right-w:${rightW}px`}
@@ -140,6 +165,17 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="tool gallery-btn" type="button" onclick={() => openGallery()}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z"/></svg>
+          Gallery
+        </button>
+        <button class="tool icon" type="button" title="Undo (Ctrl/⌘ Z)" aria-label="Undo" disabled={!history.canUndo} onclick={history.undo}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4-5 5 5 5M3 9h9q5 0 5 6"/></svg>
+        </button>
+        <button class="tool icon" type="button" title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo" disabled={!history.canRedo} onclick={history.redo}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4 5 5-5 5m5-5H8q-5 0-5 6"/></svg>
+        </button>
+        {#if !simple}
         <button
           type="button"
           class="topbar-btn topbar-btn-primary"
@@ -150,8 +186,9 @@
           title="Settings"
           data-mobile-only
         >
-          <LucideIcon name={mobileOpen ? 'x' : 'sliders-horizontal'} size={18} />
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={mobileOpen ? 'M4 4 16 16M4 16 16 4' : 'M3 6h14M3 14h14M7 3v6m6 2v6'} /></svg>
         </button>
+        {/if}
       </div>
     </div>
 
@@ -168,28 +205,38 @@
           spellcheck="false"
         />
       </label>
+      <button type="button" class="tool switch" onclick={() => changeView(!simple)}>{simple ? 'All controls' : 'Essentials'}</button>
+      <button class="tool save" type="button" onclick={saveRecipe}>Save JSON</button>
+      <button class="tool export" type="button" disabled={exporting} onclick={quickExport}>{exporting ? 'Exporting…' : 'Export'}</button>
     </div>
   </header>
 
   <div class="desktop-grid">
-    <div class="panel-left" data-settings-overlay>
-      <slot name="left" />
-    </div>
+    {#if !simple}
+      <div class="panel-left" data-settings-overlay>
+        {@render left()}
+      </div>
 
-    <div class="panel-handle" data-handle="left" onpointerdown={(e) => startResize('left', e)} aria-hidden="true"></div>
+      <div class="panel-handle" data-handle="left" onpointerdown={(e) => startResize('left', e)} aria-hidden="true"></div>
 
+    {/if}
     <main class="panel-center">
-      <slot name="center" />
+      {@render center()}
     </main>
 
-    <div class="panel-handle" data-handle="right" onpointerdown={(e) => startResize('right', e)} aria-hidden="true"></div>
+    {#if simple}
+      <div class="quick-side" data-settings-overlay>{@render essentials()}</div>
+    {:else}
+      <div class="panel-handle" data-handle="right" onpointerdown={(e) => startResize('right', e)} aria-hidden="true"></div>
 
-    <div class="panel-right" data-settings-overlay>
-      <slot name="right" />
-    </div>
+      <div class="panel-right" data-settings-overlay>
+        {@render right()}
+      </div>
+    {/if}
   </div>
 
-  <div class="mobile-drawer" class:open={mobileOpen} aria-hidden={!mobileOpen}>
+  {#if !simple}
+  <div class="mobile-drawer" inert={!mobileOpen} class:open={mobileOpen} aria-hidden={!mobileOpen}>
     <div class="mobile-drawer-tabs">
       <button
         type="button"
@@ -208,10 +255,53 @@
 
     <div class="mobile-drawer-body">
       {#if mobileTab === 'global'}
-        <slot name="left" />
+        {@render left()}
       {:else}
-        <slot name="right" />
+        {@render right()}
       {/if}
     </div>
   </div>
+  {/if}
 </div>
+
+<style>
+  .tool { height:36px; display:inline-flex; align-items:center; justify-content:center; gap:8px; color:var(--text0); background:transparent; padding:0 12px; border:1px solid transparent; white-space:nowrap; border-radius:7px; cursor:pointer; font:550 13px var(--font-ui); }
+  .tool svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .tool:disabled { opacity:0.35; cursor:default; }
+  .tool:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tool:not(:disabled):hover { background:#ffffff13; }
+  .tool.icon { width:32px; padding:0; }
+  .gallery-btn { background:#292a2f; border-color:var(--stroke1); margin-left:10px; }
+  .tool.export { color:#251405; background:#ff9249; padding-inline:19px; }
+  .tool.export:not(:disabled):hover { background:#ffab75; }
+  .topbar-search { width: min(25vw, 360px); min-width:110px; }
+  .topbar-actions { gap:3px; }
+  @media(max-width:880px){ .topbar-title, .tool.save { display:none; } }
+  @media(max-width:620px){ .topbar-brand,.topbar-search { display:none; } .gallery-btn { margin:0; } .tool.export { padding-inline:10px; } .app-topbar { padding:8px; gap:4px; } }
+  .simple .desktop-grid { grid-template-columns:minmax(0,1fr) 345px; }
+  .quick-side { min-width:0; }
+  .simple .topbar-search,.simple.settings-maximized .quick-side { display:none; }
+  .simple.settings-maximized .desktop-grid { grid-template-columns:1fr; }
+  .switch { border-color:var(--stroke1); }
+  .mobile-drawer { z-index:8; background:#16171a; }
+  .editor-shell { height:100dvh; }
+  @media(max-width:750px) {
+    .simple .desktop-grid { grid-template-columns:1fr; grid-template-rows:minmax(150px,39%) minmax(0,1fr); }
+    .simple.settings-maximized .desktop-grid { grid-template-rows:1fr; }
+    .topbar-search { display:none; }
+    .topbar-btn { width:28px; }
+    .tool { font-size:12px; padding-inline:7px; }
+    .tool.icon { width:27px; }
+    .topbar-right,.topbar-actions { gap:2px; }
+    .gallery-btn svg { display:none; }
+    .mobile-drawer { height:min(68dvh,600px); }
+  }
+  @media(max-width:360px) {
+    .tool,.tool.export { padding-inline:5px; }
+    .tool.icon { width:24px; }
+    .app-topbar { padding-inline:4px; }
+  }
+  @media(max-height:500px) and (orientation:landscape) {
+    .simple .desktop-grid { grid-template-columns:minmax(0,1fr) 310px; grid-template-rows:1fr; }
+  }
+</style>

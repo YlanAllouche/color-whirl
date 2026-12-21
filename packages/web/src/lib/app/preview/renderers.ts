@@ -1,20 +1,25 @@
 import type { WallpaperConfig } from '@wallpaper-maker/core';
-import { renderWallpaperToCanvas } from '@wallpaper-maker/core';
+import { renderWallpaperToCanvas, shouldSupersampleSheets, supportsHybrid } from '@wallpaper-maker/core';
 
 import type { PopsiclePreview, PreviewRenderMode } from '$lib/popsicle/preview';
 import { Basic3DPreview, type Basic3DType } from '$lib/basic3d/preview';
+import { HybridPreview, type HybridLighting } from '$lib/basic3d/hybrid-lighting';
 
 export type FallbackQuality = 'interactive' | 'final';
 
 export type RenderOnceOpts = { cameraOnly?: boolean };
 
 export type PreviewRefs = {
+  hybridPreview: HybridPreview | null;
   preview: PopsiclePreview | null;
   basic3dPreview: Basic3DPreview | null;
   fallbackCanvas: HTMLCanvasElement | null;
 };
 
 export type PreviewRendererCtx = {
+  hybridLighting: HybridLighting;
+  sheetLighting: import('$lib/basic3d/sheet-lighting').SheetLighting;
+  onLightSamples: (samples: number) => void;
   getConfig: () => WallpaperConfig;
   getRenderMode: () => PreviewRenderMode;
   setRenderError: (msg: string | null) => void;
@@ -31,7 +36,8 @@ export function disposeBasic3DPreview(refs: PreviewRefs): void {
 function getFallbackPreviewSize(
   canvasContainer: HTMLDivElement | null,
   aspect: number,
-  quality: FallbackQuality
+  quality: FallbackQuality,
+  rasterScale?: number
 ): {
   previewWidth: number;
   previewHeight: number;
@@ -45,7 +51,15 @@ function getFallbackPreviewSize(
   const cssWidth = Math.min(cw, ch * safeAspect);
   const cssHeight = cssWidth / safeAspect;
 
-  const scale = quality === 'interactive' ? 0.6 : 1.0;
+  // Bound the drawing buffer to a 4K frame, including on high-DPI displays.
+  let scale = quality === 'interactive' ? 0.6 : 1;
+  if (quality === 'final' && rasterScale !== undefined) {
+    scale = Math.min(
+      rasterScale,
+      Math.sqrt((3840 * 2160) / (cssWidth * cssHeight)),
+      4096 / Math.max(cssWidth, cssHeight)
+    );
+  }
   const previewWidth = Math.max(1, Math.round(cssWidth * scale));
   const previewHeight = Math.max(1, Math.round(cssHeight * scale));
 
@@ -76,7 +90,12 @@ function renderBasic3DOnce(
 
   const config = ctx.getConfig();
   const aspect = config.width / config.height;
-  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasContainer, aspect, quality);
+  // The sheet highlights can be thinner than a CSS pixel. Supersample them
+  // even at 1x, and let the browser resolve the image at its displayed size.
+  const mode = ctx.getRenderMode();
+  const supersample = config.type === 'sheets3d' && shouldSupersampleSheets(config);
+  const scale = mode === 'path' && config.type !== 'sheets3d' ? undefined : Math.max(supersample ? 2 : 1, window.devicePixelRatio);
+  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality, scale);
 
   let effective: WallpaperConfig = { ...config } as any;
 
@@ -91,8 +110,11 @@ function renderBasic3DOnce(
   try {
     const type = effective.type as Basic3DType;
     const p = ensureBasic3DPreview(ctx.refs, canvasHost, type);
-    p.setMode(ctx.getRenderMode());
+    p.setMode(mode === 'path' ? 'path' : 'raster');
     p.renderOnce(effective as any, quality, {
+      lighting: ctx.sheetLighting,
+      onSamples: ctx.onLightSamples,
+      onTraceError: error => ctx.setRenderError('Unable to trace lighting. Showing raster preview. ' + error.message),
       cameraOnly: !!opts?.cameraOnly,
       renderSize: { width: previewWidth, height: previewHeight }
     });
@@ -117,8 +139,12 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
 
   const config = ctx.getConfig();
   const aspect = config.width / config.height;
-  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasContainer, aspect, quality);
-  let effective: WallpaperConfig = { ...(config as any), width: previewWidth, height: previewHeight } as any;
+  const { previewWidth, previewHeight, cssWidth, cssHeight } = getFallbackPreviewSize(canvasHost, aspect, quality);
+  // Pixel coordinates determine 2D placement and density. Scale the displayed
+  // canvas, not the recipe, so changing panels cannot rearrange a wallpaper.
+  const fullSize = config.width * config.height <= 16_777_216 &&
+    (quality === 'final' || config.width * config.height <= 2_100_000);
+  let effective: WallpaperConfig = fullSize ? config : { ...config, width: previewWidth, height: previewHeight };
 
   // Performance knobs for heavy 2D generators.
   // We intentionally bias the interactive preview toward responsiveness.
@@ -160,6 +186,25 @@ type PopsicleConfig = Extract<WallpaperConfig, { type: 'popsicle' }>;
 export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQuality, opts?: RenderOnceOpts): void {
   const config = ctx.getConfig();
 
+  if (ctx.getRenderMode() === 'hybrid' && supportsHybrid(config)) {
+    const host = ctx.canvasHost();
+    if (!host) return;
+    disposeBasic3DPreview(ctx.refs);
+    ctx.refs.preview?.dispose();
+    ctx.refs.preview = null;
+    ctx.refs.fallbackCanvas = null;
+    const preview = ctx.refs.hybridPreview ??= new HybridPreview(ctx.hybridLighting);
+    const size = getFallbackPreviewSize(host, config.width / config.height, quality, Math.max(1, window.devicePixelRatio));
+    try {
+      preview.render(config, host, quality === 'final', size, ctx.onLightSamples, ctx.setRenderError);
+    } catch (error) {
+      ctx.setRenderError(error instanceof Error ? error.message : String(error));
+    }
+    return;
+  }
+  ctx.refs.hybridPreview?.dispose();
+  ctx.refs.hybridPreview = null;
+
   if (config.type === 'popsicle') {
     // Popsicle has its own persistent preview.
     if (quality === 'interactive') {
@@ -181,7 +226,7 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
     return;
   }
 
-  if (config.type === 'spheres3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
+  if (config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
     ctx.refs.fallbackCanvas = null;
     renderBasic3DOnce(ctx, quality, opts);
     return;

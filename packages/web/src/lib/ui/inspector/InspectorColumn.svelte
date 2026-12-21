@@ -5,6 +5,7 @@
   import { filterDom } from '$lib/ui/inspector/filterDom';
 
   type Props = {
+    children: import('svelte').Snippet;
     id: string;
     title: string;
     icon: string;
@@ -17,6 +18,7 @@
   };
 
   let {
+    children,
     id,
     title,
     icon,
@@ -117,7 +119,7 @@
       {#if hasQuery && !hasResults}
         <div class="inspector-empty" role="status">No matching settings.</div>
       {/if}
-      <slot />
+      {@render children()}
     </div>
   </div>
 </aside>

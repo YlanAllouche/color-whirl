@@ -19,7 +19,10 @@
     "dev": "pnpm -F @wallpaper-maker/web dev",
     "build:cli": "pnpm -F @wallpaper-maker/core build && pnpm -F colorwhirl build",
     "build": "npm run build:cli && pnpm -F @wallpaper-maker/web build",
-    "cli": "node packages/cli/dist/index.js"
+    "cli": "node packages/cli/dist/index.js",
+    "gallery:check": "node scripts/gallery.mjs",
+    "gallery:update": "node scripts/gallery.mjs --update",
+    "verify:editor": "node scripts/editor.verify.mjs"
   },
   "dependencies": {
     "@wallpaper-maker/core": "file:packages/core",

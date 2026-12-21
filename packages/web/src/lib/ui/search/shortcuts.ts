@@ -27,6 +27,7 @@ export function installSearchShortcuts(options: SearchShortcutOptions) {
 
   function handleKeydown(event: KeyboardEvent) {
     const input = options.getInput();
+    if (document.querySelector('dialog[open]')) return;
     const isInputFocused = !!input && document.activeElement === input;
     const hasQuery = options.getQuery().trim().length > 0;
 
