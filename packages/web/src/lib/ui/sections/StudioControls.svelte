@@ -74,6 +74,7 @@
   .dots span { width: 11px; height: 11px; margin-left: -3px; border-radius: 50%; box-shadow: 0 0 0 1px #232328; }
   .colors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .colors button { height: 26px; }
+  .studio input[type=range] { margin-inline: 0; }
   input[type=color] {
     display: block; width: 100%; height: 32px; padding: 2px; background: transparent;
     border: 1px solid var(--stroke1); border-radius: var(--radius-md); cursor: pointer;
