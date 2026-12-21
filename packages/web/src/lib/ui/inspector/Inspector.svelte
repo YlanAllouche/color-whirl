@@ -202,6 +202,6 @@
 
     <ResolutionSection {config} {RESOLUTION_PRESETS} applyResolutionPreset={applyResolutionPreset} />
 
-    <ExportSection bind:exportFormat {isExporting} {handleExport} />
+    <ExportSection allowSvg={config.type !== 'sheets3d' && config.type !== 'fluidink2d'} bind:exportFormat {isExporting} {handleExport} />
   </div>
 </aside>

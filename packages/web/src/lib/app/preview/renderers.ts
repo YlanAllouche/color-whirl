@@ -1,3 +1,4 @@
+import { FluidInkPreview } from './fluid-ink';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 import { renderWallpaperToCanvas, shouldSupersampleSheets, supportsHybrid } from '@wallpaper-maker/core';
 
@@ -10,6 +11,7 @@ export type FallbackQuality = 'interactive' | 'final';
 export type RenderOnceOpts = { cameraOnly?: boolean };
 
 export type PreviewRefs = {
+  fluidInk?: FluidInkPreview;
   hybridPreview: HybridPreview | null;
   preview: PopsiclePreview | null;
   basic3dPreview: Basic3DPreview | null;
@@ -166,7 +168,13 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
   }
 
   try {
-    const next = renderWallpaperToCanvas(effective, ctx.refs.fallbackCanvas ?? undefined);
+    const next = effective.type === 'fluidink2d'
+      ? ctx.refs.fallbackCanvas ?? document.createElement('canvas')
+      : renderWallpaperToCanvas(effective, ctx.refs.fallbackCanvas ?? undefined);
+    if (config.type === 'fluidink2d') {
+      const ink = ctx.refs.fluidInk ??= new FluidInkPreview();
+      ink.render(config, next, quality === 'interactive', ctx.setRenderError);
+    }
     next.style.width = `${Math.max(1, Math.round(cssWidth))}px`;
     next.style.height = `${Math.max(1, Math.round(cssHeight))}px`;
     ctx.refs.fallbackCanvas = next;
@@ -184,6 +192,7 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
 type PopsicleConfig = Extract<WallpaperConfig, { type: 'popsicle' }>;
 
 export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQuality, opts?: RenderOnceOpts): void {
+  ctx.refs.fluidInk?.dispose();
   const config = ctx.getConfig();
 
   if (ctx.getRenderMode() === 'hybrid' && supportsHybrid(config)) {
