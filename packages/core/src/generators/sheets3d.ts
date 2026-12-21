@@ -229,6 +229,29 @@ export function createSheets3DScene(
     scene.environment = null;
   }
 
+  const group = addSheetLayers(scene, config);
+
+  const box = new THREE.Box3().setFromObject(group, true);
+  group.position.sub(box.getCenter(new THREE.Vector3()));
+
+  if (config.camera.mode !== 'manual') {
+    try {
+      scene.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(scene);
+      const padding = clamp(Number(config.camera.padding), 0.5, 0.999);
+      autoFitOrthographicCameraToBox(camera, bounds, { padding, minNear: 0.001, pushBackIfSlicing: true });
+    } catch {
+      // Ignore auto-fit failures.
+    }
+  }
+
+  return { scene, camera, renderer };
+}
+
+// Light transport is independent of output size and camera. An export can
+// start tracing before the preview has created its WebGL context.
+export function addSheetLayers(scene: THREE.Scene, config: Sheets3DConfig) {
+  const useShadows = !!config.shadows.enabled;
   const envIntensity = config.environment.enabled ? Number(config.environment.intensity) || 0 : 0;
   const colors = config.colors.length > 0 ? config.colors : ['#ffffff'];
   const nColors = colors.length;
@@ -288,21 +311,7 @@ export function createSheets3DScene(
     };
   }
 
-  const box = new THREE.Box3().setFromObject(group, true);
-  group.position.sub(box.getCenter(new THREE.Vector3()));
-
-  if (config.camera.mode !== 'manual') {
-    try {
-      scene.updateWorldMatrix(true, true);
-      const bounds = new THREE.Box3().setFromObject(scene);
-      const padding = clamp(Number(config.camera.padding), 0.5, 0.999);
-      autoFitOrthographicCameraToBox(camera, bounds, { padding, minNear: 0.001, pushBackIfSlicing: true });
-    } catch {
-      // Ignore auto-fit failures.
-    }
-  }
-
-  return { scene, camera, renderer };
+  return group;
 }
 
 // Swept sheets have long, exposed hairline edges. Radial stacks can shade
