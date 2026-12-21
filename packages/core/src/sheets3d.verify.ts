@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { Color } from 'three';
+import { applySheetGradient } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
 
@@ -46,12 +48,47 @@ const edge = open[0].getAttribute('position');
 assert.ok(edge.array.every(Number.isFinite));
 assert.ok(edge.count < positions.count);
 
+const stops = [new Color(0xff0000), new Color(0x0000ff)];
+for (const form of ['radial', 'cascade', 'wave'] as const) {
+  const config = recipe({ form, layers: 3, paletteMode: 'along' });
+  const layers = createFoldedLayers(config);
+  assert.equal(layers.length, 3);
+  const first = layers[0];
+  const uv = first.getAttribute('uv');
+  assert.deepEqual(first.getAttribute('position').array, createFoldedLayers(config)[0].getAttribute('position').array);
+  for (const layer of layers) {
+    for (const attribute of Object.values(layer.attributes)) {
+      assert.ok(attribute.array.every(Number.isFinite), form);
+    }
+  }
+  applySheetGradient(first, config.sheets, 0, stops);
+  const along = first.getAttribute('color');
+  assert.equal(along.getX(0), 1);
+  assert.equal(along.getX(uv.count - 1), form === 'radial' ? 1 : 0);
+  applySheetGradient(first, { ...config.sheets, paletteMode: 'depth' }, 0, stops);
+  const depth = first.getAttribute('color');
+  assert.equal(depth.getX(0), 1);
+  assert.equal(depth.getZ(uv.count - 1), 1);
+  applySheetGradient(first, { ...config.sheets, paletteMode: 'layers' }, 1, stops);
+  assert.equal(first.getAttribute('color').getX(0), 0.5);
+  const fixed = generateRandomConfigNoPresetsFromSeed(8, 'sheets3d', { sheetForm: form });
+  assert.equal(fixed.type, 'sheets3d');
+  assert.equal(fixed.sheets.form, form);
+}
+
+const forms = new Set<string>();
+const modes = new Set<string>();
 for (let seed = 1; seed <= 50; seed++) {
   const config = generateRandomConfigNoPresetsFromSeed(seed, 'sheets3d');
   assert.equal(config.type, 'sheets3d');
   const normalized = normalizeWallpaperConfig(config);
   assert.equal(normalized.type, 'sheets3d');
   assert.deepEqual(config.sheets, normalized.sheets);
-  assert.ok(config.camera.elevation > 0);
+  forms.add(config.sheets.form);
+  modes.add(config.sheets.paletteMode);
+  if (config.sheets.form === 'radial') assert.ok(config.camera.elevation > 0);
+  else assert.equal(config.camera.elevation, 0);
 }
-console.log('Sheets geometry, seam continuity and seeded recipes verified.');
+assert.deepEqual(forms, new Set(['radial', 'cascade', 'wave']));
+assert.deepEqual(modes, new Set(['cycle', 'weighted', 'along', 'depth', 'layers']));
+console.log('Sheet geometry, gradients, seam continuity and seeded recipes verified.');
