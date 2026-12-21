@@ -267,14 +267,20 @@ try {
   assert.deepEqual(await current(), neutral);
   await page.click('[aria-label=Redo]');
   assert.deepEqual(await current(), colored);
-  await page.click(lighting + ' .colors .setting-title');
+  // Disabling lighting hides the Studio controls, including the Key lock.
+  const enableLock = lighting + ' .checkbox > button.setting-title';
+  const keyLock = lighting + ' .colors button.setting-title:has(+ input[aria-label="Key light color"])';
+  await page.click(enableLock);
+  await page.click(keyLock);
   await page.click(lighting + ' .panel-randomize');
   const randomized = await current();
+  assert.equal(randomized.lighting.enabled, true);
   assert.equal(randomized.lighting.keyColor, preset.keyColor);
   assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
 
   // Restore the mobile inspector before verifySatin opens its own recipe.
-  await page.click(lighting + ' .colors .setting-title');
+  await page.click(keyLock);
+  await page.click(enableLock);
   await page.click(lighting + ' .panel-header');
   await page.click('.tool.switch');
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
