@@ -143,6 +143,8 @@ try {
   // with the same high-density edges and allow switching back to raster.
   const traced = structuredClone(edited);
   Object.assign(traced.sheets, { layers: 2, traceSamples: 4 });
+  traced.texture = 'satin';
+  traced.textureParams.satin = { strength: 0, direction: 75 };
   const tracedPath = join(downloads, 'traced.json');
   await writeFile(tracedPath, JSON.stringify({ v: 1, c: traced, m: 'path', f: 'png' }));
   await open();
@@ -154,6 +156,10 @@ try {
   await waitForSharpSheets();
   assert.equal(await page.$('.quick-side [role=alert]'), null);
   assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'path');
+  assert.equal(await page.$eval('[aria-label="Satin direction"]', el => el.value), '75');
+  await range('Satin stretch', 0.84);
+  assert.equal((await current()).textureParams.satin.strength, 0.84);
+  assert.ok(await page.$eval('.quick-side aside', el => el.scrollWidth <= el.clientWidth + 1));
   await page.select(mode, 'raster');
   await waitForSharpSheets();
   assert.equal(await page.$('select[aria-label="Light samples"]'), null);
