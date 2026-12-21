@@ -1,19 +1,26 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { measureMemory } from './memory.mjs';
 import { variance, regions } from './metrics.mjs';
 
 const seeds = [5178, 8093, 12011];
 const checkpoints = [1, 8, 48];
+const samplers = ['stable', 'preview', 'pcg'];
 const jobs = [];
-for (const stableNoise of [true, false]) {
+for (const sampler of samplers) {
   for (const noiseSeed of seeds) {
-    jobs.push({ name: 'diffuse', stableNoise, noiseSeed, extra: 2, checkpoints });
+    jobs.push({ name: 'diffuse', sampler, noiseSeed, extra: 2, checkpoints });
   }
 }
-for (const extra of [2, 4, 6]) {
-  jobs.push({ name: 'glass', stableNoise: false, noiseSeed: seeds[0], extra, checkpoints });
+const glass = { name: 'glass', sampler: 'pcg', noiseSeed: seeds[0], extra: 2, checkpoints };
+jobs.push({ ...glass, sampler: 'preview' });
+// Rotate the order so each depth gets a turn first and last.
+for (const [i, noiseSeed] of seeds.entries()) {
+  for (let j = 0; j < 3; j++) jobs.push({ ...glass, noiseSeed, extra: [2, 4, 6][(i + j) % 3] });
 }
-jobs.push({ name: 'mirror', stableNoise: false, noiseSeed: seeds[0], extra: 2, checkpoints });
+jobs.push({ ...glass, name: 'mirror' });
+const full = { ...glass, scale: 5, extra: 4, checkpoints: [48] };
+jobs.push({ ...full, cancel: true }, full);
 
 async function run(browser, job) {
   const page = await browser.newPage();
@@ -22,10 +29,11 @@ async function run(browser, job) {
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   try {
     await page.goto('http://127.0.0.1:5178/benchmark/index.html');
-    const result = await page.evaluate(async job => {
+    const render = () => page.evaluate(async job => {
       const { probe } = await import('/benchmark/probe.mjs');
       return probe(job);
     }, job);
+    const result = job.scale && !job.cancel ? await measureMemory(browser, render) : await render();
     if (errors.length) throw new Error(errors.join('\n'));
     return result;
   } finally {
@@ -37,12 +45,27 @@ export async function study(browser, output, report) {
   report.regions = regions;
   const save = () => writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
   for (const job of jobs) {
-    const id = [job.name, job.stableNoise ? 'stable' : 'seeded', job.noiseSeed, job.extra].join('-');
-    const result = await run(browser, job);
+    const id = [job.name, job.sampler, job.noiseSeed, job.extra, job.scale ?? 1, job.cancel ? 'cancel' : 'render'].join('-');
+    let result;
+    try {
+      result = await run(browser, job);
+      if (!result.unsupported && report.results.length && result.backend !== report.results[0].backend) {
+        throw new Error('WebGL backend changed mid-study');
+      }
+    } catch (error) {
+      report.results.push({ ...job, error: error.message });
+      await save();
+      throw error;
+    }
     console.log(id, result.unsupported ?? result.frames.map(f => Math.round(f.elapsedMs)));
     for (const frame of result.frames ?? []) {
       frame.file = id + '-' + frame.samples + '.png';
-      await writeFile(join(output, frame.file), Buffer.from(frame.png.split(',')[1], 'base64'));
+      const buffer = Buffer.from(frame.png.split(',')[1], 'base64');
+      if (buffer.readUInt32BE(16) !== result.width || buffer.readUInt32BE(20) !== result.height) {
+        throw new Error('PNG size mismatch');
+      }
+      frame.pngBytes = buffer.length;
+      await writeFile(join(output, frame.file), buffer);
       delete frame.png;
     }
     report.results.push({ ...job, ...result });
@@ -53,16 +76,31 @@ export async function study(browser, output, report) {
     }
   }
   report.convergence = [];
-  for (const stableNoise of [true, false]) {
-    const rows = report.results.filter(r => r.name === 'diffuse' && r.stableNoise === stableNoise);
+  for (const sampler of samplers) {
+    const rows = report.results.filter(r => r.name === 'diffuse' && r.sampler === sampler);
     for (const [i, samples] of checkpoints.entries()) {
-      const item = { stableNoise, samples };
+      const item = { sampler, samples };
       for (const label of Object.keys(regions.diffuse)) {
         item[label] = variance(rows.map(r => r.frames[i].patches[label].luminance));
       }
       report.convergence.push(item);
     }
   }
+  for (const row of report.results) {
+    for (const frame of row.frames) {
+      for (const patch of Object.values(frame.patches)) delete patch.luminance;
+    }
+  }
+  report.transmission = [2, 4, 6].map(extra => {
+    const rows = report.results.filter(r => r.name === 'glass' && r.sampler === 'pcg' && !r.scale && r.extra === extra);
+    const final = rows.map(r => r.frames.at(-1));
+    return {
+      extra,
+      medianTraceMs: final.map(f => f.traceMs).sort((a, b) => a - b)[1],
+      overlapMean: final.reduce((sum, f) => sum + f.patches.overlap.mean, 0) / final.length
+    };
+  });
   console.table(report.convergence);
+  console.table(report.transmission);
   await save();
 }

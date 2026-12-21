@@ -27,7 +27,9 @@ export async function probe(job) {
   const debug = gl.getExtension('WEBGL_debug_renderer_info');
   const backend = gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
   const limits = { maxTexture: gl.getParameter(gl.MAX_TEXTURE_SIZE), maxRenderbuffer: gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) };
-  if (!gl.getExtension('EXT_color_buffer_float')) return { backend, unsupported: 'Missing EXT_color_buffer_float' };
+  for (const extension of ['EXT_color_buffer_float', 'EXT_float_blend']) {
+    if (!gl.getExtension(extension)) return { backend, unsupported: 'Missing ' + extension };
+  }
   if (/SwiftShader|llvmpipe|software/i.test(backend)) return { backend, unsupported: 'Software backend outside study budget' };
   if (Math.max(width, height) > Math.min(limits.maxTexture, limits.maxRenderbuffer)) {
     return { backend, limits, unsupported: 'Target exceeds WebGL limits' };
@@ -41,9 +43,20 @@ export async function probe(job) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   Math.random = createRng(noiseSeed);
   const frames = [];
+  const controller = new AbortController();
+  let cancelAt, cancelledAfter, deliveredAt;
+  let maxStepMs = 0;
   const syncPixel = new Float32Array(4);
   try {
-    await withTracer({ scene, camera, renderer }, job, async tracer => {
+    await withTracer({ scene, camera, renderer }, { stableNoise: job.sampler === 'stable', extra: job.extra }, async tracer => {
+      if (job.sampler === 'pcg') {
+        // Research only. three-gpu-pathtracer 0.0.24 exposes this choice only
+        // on the internal material. Fail closed if that interface changes.
+        const material = tracer._pathTracer?.material;
+        if (material?.defines.RANDOM_TYPE !== 2) throw new Error('Unexpected tracer sampler interface');
+        material.setDefine('RANDOM_TYPE', 0);
+        material.seed = noiseSeed;
+      }
       // One complete sample per yield. Bound queued work by synchronizing
       // one pixel, without transferring the entire linear target to the CPU.
       tracer.tiles.set(1, 1);
@@ -51,10 +64,24 @@ export async function probe(job) {
       for (const samples of checkpoints) {
         while (tracer.samples < samples) {
           await new Promise(resolve => setTimeout(resolve, 0));
+          controller.signal.throwIfAborted();
+          const step = performance.now();
           tracer.renderToCanvas = tracer.samples === samples - 1;
           const before = tracer.samples;
+          if (job.cancel && before === 1 && !cancelAt) {
+            // Enqueue a request just before the second synchronous sample.
+            cancelAt = performance.now();
+            setTimeout(() => {
+              deliveredAt = performance.now();
+              cancelledAfter = tracer.samples;
+              controller.abort();
+            }, 0);
+          }
           tracer.renderSample();
-          if (tracer.samples > before) renderer.readRenderTargetPixels(tracer.target, 0, 0, 1, 1, syncPixel);
+          if (tracer.samples > before) {
+            renderer.readRenderTargetPixels(tracer.target, 0, 0, 1, 1, syncPixel);
+            maxStepMs = Math.max(maxStepMs, performance.now() - step);
+          }
           if (gl.isContextLost() || gl.getError()) throw new Error('WebGL failure while tracing');
         }
         const target = tracer.target;
@@ -65,7 +92,10 @@ export async function probe(job) {
         const elapsed = performance.now();
         const patches = {};
         for (const [label, box] of Object.entries(regions[name])) {
-          patches[label] = readPatch(renderer, target, box.map(v => v * scale));
+          const patch = readPatch(renderer, target, box.map(v => v * scale));
+          const mean = patch.luminance.reduce((a, b) => a + b) / patch.luminance.length;
+          patches[label] = { mean, redExcess: patch.redExcess };
+          if (name === 'diffuse') patches[label].luminance = patch.luminance;
         }
         if (gl.getError()) throw new Error('Linear target read failed');
         const encode = performance.now();
@@ -75,8 +105,14 @@ export async function probe(job) {
           encodeMs: performance.now() - encode, patches, png });
       }
     });
-    return { backend, limits, width, height, frames };
+    if (job.cancel) throw new Error('Aborted run produced output');
+  } catch (error) {
+    if (!controller.signal.aborted || error !== controller.signal.reason || frames.length) throw error;
   } finally {
     renderer.dispose();
   }
+  const cancellation = job.cancel ? {
+    cancelledAfter, dispatchMs: deliveredAt - cancelAt, cleanupMs: performance.now() - deliveredAt
+  } : undefined;
+  return { backend, limits, width, height, maxStepMs, cancellation, frames };
 }

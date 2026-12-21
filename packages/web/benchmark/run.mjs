@@ -7,7 +7,9 @@ import { createServer } from 'vite';
 import { contactSheet } from './sheet.mjs';
 import { finishes, spec } from './fixture.mjs';
 
+const exportStudy = process.argv.includes('--export-study');
 const budget = process.env.SAMPLES ? Number(process.env.SAMPLES) : undefined;
+if (exportStudy && budget !== undefined) throw new Error('The export study uses fixed sample counts');
 if (budget !== undefined && (!Number.isInteger(budget) || budget < 4 || budget > 48)) {
   throw new Error('SAMPLES must be an integer from 4 to 48');
 }
@@ -26,9 +28,10 @@ try {
   const args = process.env.RENDER_GL === 'x11'
     ? ['--enable-gpu', '--use-angle=gl', '--ozone-platform=x11']
     : ['--enable-gpu', '--enable-unsafe-swiftshader'];
-  browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', ...args] });
+  if (exportStudy && process.env.RENDER_GL === 'disabled') args.push('--disable-webgl');
+  browser = await puppeteer.launch({ headless: 'new', protocolTimeout: 300000, args: ['--no-sandbox', ...args] });
   const report = { spec, args, cpu: cpus()[0].model, browser: await browser.version(), results: [] };
-  if (process.argv.includes('--export-study')) {
+  if (exportStudy) {
     const { study } = await import('./study.mjs');
     await study(browser, output, report);
   } else {
