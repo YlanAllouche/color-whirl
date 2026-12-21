@@ -198,22 +198,16 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.spheres?.shape?.faceting;
   }
   if (c.type === 'sheets3d') {
-    void c.sheets?.count;
-    void c.sheets?.spread;
-    void c.sheets?.depth;
     void c.sheets?.layers;
-    void c.sheets?.centerBias;
-    void c.sheets?.radialFlow;
-    void c.sheets?.stagger;
-    void c.sheets?.tiltDeg;
-    void c.sheets?.widthMin;
-    void c.sheets?.widthMax;
-    void c.sheets?.lengthMin;
-    void c.sheets?.lengthMax;
-    void c.sheets?.bendStrength;
+    void c.sheets?.spacing;
+    void c.sheets?.folds;
+    void c.sheets?.amplitude;
+    void c.sheets?.pinch;
     void c.sheets?.curlStrength;
     void c.sheets?.twistDeg;
-    void c.sheets?.jitter;
+    void c.sheets?.tiltDeg;
+    void c.sheets?.asymmetry;
+    void c.sheets?.wrap;
     void c.sheets?.paletteMode;
     void c.sheets?.colorWeights?.join(',');
     void c.sheets?.opacity;
