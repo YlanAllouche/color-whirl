@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -138,6 +138,24 @@ try {
   assert.deepEqual(await current(),edited);
   await waitForSharpSheets();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
+  // Exercise the worker on a small saved state. A traced import must settle
+  // with the same high-density edges and allow switching back to raster.
+  const traced = structuredClone(edited);
+  Object.assign(traced.sheets, { layers: 2, traceSamples: 4 });
+  const tracedPath = join(downloads, 'traced.json');
+  await writeFile(tracedPath, JSON.stringify({ v: 1, c: traced, m: 'path', f: 'png' }));
+  await open();
+  await (await page.$('dialog input[type=file]')).uploadFile(tracedPath);
+  await page.waitForSelector('dialog[open]', { hidden: true });
+  const mode = 'select[aria-label="Render mode"]';
+  assert.equal(await page.$eval(mode, el => el.value), 'path');
+  await page.waitForSelector('.light-progress', { hidden: true, timeout: 60000 });
+  await waitForSharpSheets();
+  assert.equal(await page.$('.quick-side [role=alert]'), null);
+  assert.equal(decodeAppStateFromBase64Url(new URL(page.url()).searchParams.get('cfg')).m, 'path');
+  await page.select(mode, 'raster');
+  await waitForSharpSheets();
+  assert.equal(await page.$('select[aria-label="Light samples"]'), null);
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {

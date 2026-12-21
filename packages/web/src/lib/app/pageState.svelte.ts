@@ -462,6 +462,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
           break;
       }
 
+      exportAbort?.signal.throwIfAborted();
       const filename = `wallpaper-${Date.now()}.${format}`;
       downloadFile(result.data, filename, result.mimeType);
     } catch (error) {
