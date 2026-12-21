@@ -35,19 +35,27 @@ function pickPaletteIndex(mode: 'cycle' | 'weighted', i: number, rng: () => numb
 // the thin upper rim. The derivative keeps the glint legible at preview size.
 function shadePleats(material: THREE.Material, sheets: Sheets3DConfig['sheets']): void {
   chainOnBeforeCompile(material, (shader) => {
+    shader.uniforms.sheenTint = { value: new THREE.Color(sheets.sheenColor) };
+    shader.uniforms.sheetSheen = { value: sheets.sheen };
     shader.uniforms.rimLight = { value: sheets.rimLight };
     shader.uniforms.occlusion = { value: sheets.layers > 1 ? sheets.occlusion : 0 };
     shader.vertexShader = `
       attribute float sheetGap;
+      ${sheets.form === 'cascade' ? 'attribute float bounceLight;' : ''}
+      varying float vBounce;
       varying vec2 vSheet;
     ` + shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
+       vBounce = ${sheets.form === 'cascade' ? 'bounceLight' : '0.0'};
        vSheet = vec2(${SHEET_HEIGHT.toFixed(1)} * (1.0 - uv.y), sheetGap);`
     );
     shader.fragmentShader = `
       varying vec2 vSheet;
       uniform float rimLight;
+      uniform float sheetSheen;
+      uniform vec3 sheenTint;
+      varying float vBounce;
       uniform float occlusion;
     ` + shader.fragmentShader.replace(
       '#include <opaque_fragment>',
@@ -61,13 +69,17 @@ function shadePleats(material: THREE.Material, sheets: Sheets3DConfig['sheets'])
       float softbox = 0.7 + 0.3 * dot(normal, normalize(vec3(-0.6, 0.8, 0.4)));
       outgoingLight *= mix(1.0, 0.06 + 1.2 * sky, occlusion);
       outgoingLight += diffuseColor.rgb * (0.03 + 0.54 * sky) * occlusion;
+      float gleam = pow(max(0., dot(normal, normalize(vec3(-0.45, 0.3, 0.85)))), 4.);
+      float edge = pow(max(0., dot(normal, normalize(vec3(0.75, -0.24, 0.62)))), 6.);
+      vec3 reflected = (sky * sky * (0.11 + 0.48 * gleam + edge * 0.68) + vBounce + 0.032 * grazing) * sheenTint;
+      outgoingLight += sheetSheen * reflected;
       outgoingLight += rimLight * softbox * (
         sqrt(diffuseColor.rgb) * (0.75 * sky * sky + 0.22 * grazing)
         + vec3(0.8) * lip
       );
       #include <opaque_fragment>`
     );
-  }, 'sheets-v1');
+  }, `sheets-${sheets.form}`);
 }
 
 // Use a screen-space gradient so camera motion doesn't move the background.

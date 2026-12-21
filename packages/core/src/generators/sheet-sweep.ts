@@ -1,0 +1,133 @@
+import * as THREE from 'three';
+import { createRng, type Sheets3DConfig } from '../types.js';
+
+// Each section describes the free edge of a drape, from the left return
+// across the crest and throat to the right return. Adjacent cubic spans
+// share a knot. Interpolate between sections to fan out a stack of any size.
+const cascade = [
+  [440,1070, 430,770, 272,487, 331,411,
+   365,367, 471,274, 587,300, 650,315, 480,317, 515,356,
+   526,368, 663,184, 756,186, 861,188, 943,291, 923,385,
+   900,493, 656,562, 653,633, 650,734, 775,520, 887,494,
+   1040,451, 1140,603, 1028,707, 956,775, 865,804, 869,1070],
+  [450,1070, 442,795, 340,518, 364,410,
+   373,366, 502,300, 540,320, 563,332, 455,335, 515,383,
+   539,402, 648,231, 773,229, 882,227, 934,316, 883,409,
+   823,520, 639,545, 635,630, 630,816, 817,536, 931,509,
+   1022,487, 1118,586, 1015,697, 928,790, 873,811, 838,1070],
+  [445,1070, 440,742, 274,429, 318,424,
+   350,420, 381,443, 437,409, 455,398, 483,395, 517,383,
+   571,364, 638,277, 711,285, 789,294, 804,359, 740,435,
+   658,532, 614,540, 612,626, 608,832, 771,648, 910,606,
+   1043,547, 1065,685, 933,767, 869,807, 818,888, 812,1070],
+  [445,1070, 440,742, 275,408, 326,422,
+   408,445, 424,411, 470,398, 496,391, 527,390, 553,385,
+   608,375, 662,349, 701,373, 755,406, 708,463, 663,505,
+   630,536, 594,589, 604,642, 634,801, 791,722, 911,690,
+   1049,653, 951,744, 908,791, 865,838, 808,881, 798,1070],
+  [458,1070, 467,771, 229,524, 285,528,
+   354,533, 420,476, 478,471, 516,468, 536,478, 553,494,
+   576,515, 579,551, 584,588, 589,625, 597,665, 603,688,
+   622,764, 672,771, 727,767, 782,763, 851,746, 902,746,
+   1021,669, 984,728, 889,782, 828,817, 788,927, 775,1070],
+  [453,1070, 474,731, 192,726, 298,614,
+   346,563, 427,529, 483,553, 539,577, 551,678, 584,754,
+   604,800, 628,835, 659,855, 690,875, 714,873, 748,850,
+   782,827, 796,818, 829,810, 862,802, 874,819, 858,857,
+   840,902, 814,917, 772,950, 730,983, 749,1032, 739,1070],
+  [460,1070, 490,779, 156,742, 277,625,
+   315,588, 414,528, 474,552, 514,568, 518,611, 540,666,
+   559,714, 574,765, 585,833, 596,901, 660,953, 687,948,
+   714,943, 726,928, 765,893, 804,858, 779,799, 821,821,
+   863,843, 785,921, 735,954, 692,982, 721,1022, 723,1070]
+];
+
+function profile(sections: number[][], t: number) {
+  const pos = t * (sections.length - 1);
+  const i = Math.min(sections.length - 2, Math.floor(pos));
+  const f = pos - i;
+  const prev = sections[Math.max(0, i - 1)];
+  const next = sections[Math.min(sections.length - 1, i + 2)];
+  return sections[i].map((v, k) => {
+    const w = sections[i + 1][k];
+    const a = (w - prev[k]) / 2;
+    const b = (next[k] - v) / 2;
+    return v + f * (a + f * (3 * (w - v) - 2 * a - b + f * (2 * (v - w) + a + b)));
+  });
+}
+
+function cubic(path: number[], offset: number, t: number) {
+  const a = 1 - t;
+  return a*a*a*path[offset] + 3*a*a*t*path[offset + 2] + 3*a*t*t*path[offset + 4] + t*t*t*path[offset + 6];
+}
+
+export function createSweptLayers(config: Sheets3DConfig, quality: number) {
+  const s = config.sheets;
+  const rng = createRng(config.seed);
+  const phase = rng() * Math.PI * 2;
+  const twist = THREE.MathUtils.degToRad(s.twistDeg);
+  const segments = (cascade[0].length - 2) / 6;
+  const columns = segments * Math.round(24 + 36 * quality);
+  const rows = Math.round(24 + 42 * quality);
+  return Array.from({ length: s.layers }, (_, layer) => {
+    const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
+    const path = profile(cascade, t ** 1.55);
+    const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
+    const positions = geometry.getAttribute('position');
+    const light = new Float32Array(positions.count);
+    const gaps = new Float32Array(positions.count);
+    for (let i = 0; i <= columns; i++) {
+      const u = 0.5 + (i / columns - 0.5) * s.wrap;
+      const h = u * segments;
+      const segment = Math.min(segments - 1, Math.floor(h));
+      const x = (cubic(path, segment * 6, h - segment) - 650) / 100;
+      const y = (630 - cubic(path, segment * 6 + 1, h - segment)) / 100;
+      const fold = Math.sin(u * s.folds * Math.PI * 2 + phase);
+      const arch = Math.exp(-Math.pow((h - 5.08) / 0.85, 4)) * (1 - THREE.MathUtils.smoothstep(t, 0.57, 0.78));
+      const flank = Math.exp(-Math.pow((h - 1.35) / 0.73, 4));
+      const wing = Math.exp(-Math.pow((h - 6.85) / 0.75, 4));
+      const sweep = Math.exp(-Math.pow((h - 4.85) / 0.9, 2));
+      // Keep the lips close at the throat while giving each fan room to open.
+      const fan = THREE.MathUtils.smoothstep(t, 0, 0.3);
+      const turn = THREE.MathUtils.smoothstep(t, 0.87, 1) * (1 - THREE.MathUtils.smoothstep(h, 3, 4.5));
+      const contraction = s.pinch * (0.35 + 1.2 * arch * (0.07 + 0.93 * fan));
+      const span = 0.55 + 0.45 * s.amplitude / 0.67;
+      for (let j = 0; j <= rows; j++) {
+        const v = j / rows;
+        const depth = v * 6;
+        const index = j * (columns + 1) + i;
+        const taper = Math.exp(-depth * contraction);
+        const roll = 1 - Math.exp(-1.7 * depth);
+        let px = (x + 0.58) * taper - 0.58 + wing * roll * 0.25 + 0.18 * flank * roll;
+        let py = y - depth + 0.47 * arch * roll * fan;
+        let pz = (layer - (s.layers - 1) / 2) * s.spacing * 2 - depth * 0.80 + 0.25 * Math.cos(u * 8)
+          + 0.4 * s.curlStrength * roll * Math.sin(2.45 * h);
+        // Roll the outer lip back toward the viewer to form a second pocket.
+        if (turn > 0) {
+          const shrink = 1 - Math.exp(-0.64 * depth);
+          const bend = THREE.MathUtils.smoothstep(depth, 0.7, 2.9);
+          const rollX = -2.19 + 0.42 * (h - 0.66) ** 2;
+          const rollY = -0.78 - 1.25 * (h - 1.58) ** 2 - (depth - 2.9) * 0.9;
+          px += turn * (THREE.MathUtils.lerp(x + (-1.68 - x) * shrink, rollX, bend) - px);
+          py += turn * (THREE.MathUtils.lerp(y - 1.57 * shrink - 0.43 * depth, rollY, bend) - py);
+          pz += turn * (0.85 * depth - 0.69 * Math.sin(depth * 1.54));
+        }
+        const angle = twist * (0.52 * t + 0.5 * v - 0.26);
+        const lateral = px * span + s.asymmetry * fold + (s.amplitude - 0.67) * Math.sin(h * 1.35);
+        const height = py + s.asymmetry * Math.cos(phase + h) + (s.amplitude - 0.67) * fold;
+        positions.setXYZ(index, lateral * Math.cos(angle) - height * Math.sin(angle),
+          lateral * Math.sin(angle) + height * Math.cos(angle), pz);
+        const curl = turn * Math.exp(-(((h - 1.7) / 0.58) ** 2 + ((depth - 1.29) / 0.64) ** 2));
+        const bounce = Math.exp(-(((h - 6.9) / 0.45) ** 2 + ((depth - 0.46) / 0.29) ** 2));
+        light[index] = 1.28 * curl + 0.31 * bounce
+          + turn * 0.28 * Math.exp(-(((depth - 2.95) / 0.18) ** 2));
+        gaps[index] = (0.50 - 0.28 * sweep - 0.34 * wing) * (1 + 0.40 * Math.cos(h * 3 + t * 4));
+      }
+    }
+    geometry.setAttribute('bounceLight', new THREE.BufferAttribute(light, 1));
+    geometry.setAttribute('sheetGap', new THREE.BufferAttribute(gaps, 1));
+    geometry.rotateZ(THREE.MathUtils.degToRad(s.tiltDeg));
+    geometry.computeVertexNormals();
+    return geometry;
+  });
+}

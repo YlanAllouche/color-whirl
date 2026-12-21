@@ -103,6 +103,9 @@ export interface Triangles3DConfig extends BaseWallpaperConfig {
 export interface Sheets3DConfig extends BaseWallpaperConfig {
   type: 'sheets3d';
   sheets: {
+    form: 'radial' | 'cascade';
+    sheen: number;
+    sheenColor: string;
     layers: number;
     /** Separation between nested rims, in scene units. */
     spacing: number;

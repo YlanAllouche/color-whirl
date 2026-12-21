@@ -226,6 +226,9 @@ export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
   environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.35 },
   shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
   sheets: {
+    form: 'radial',
+    sheen: 0,
+    sheenColor: '#a9dfff',
     layers: 8,
     spacing: 0.26,
     folds: 4,
