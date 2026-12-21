@@ -14,17 +14,19 @@ Four product tracks can build in parallel. Rendering research tests the expensiv
 | 4 · Growth and glass | Crystals, Architecture | Growth, Diffusion | Iridescent film, holographic foil, acrylic | Scene reflections, refraction, dispersion, colored shadows |
 | 5 · Fabric and light | Silk, Inflatables | Aurora, Caustics | Wax, opal, thickness and seams | Subsurface scattering and projected caustics |
 
-## First PRs
+## Round 2
 
-Each row starts independently. The coordinator can add PR links and mark items complete as they land. See [AGENTS.md](AGENTS.md) for setup, ports, ownership and checks.
+Round 1 brought the gallery to 69 looks across 16 generators. The [gallery guide](docs/gallery.md) covers the new controls and the [rendering report](docs/rendering.md) documents the glass and mirror tests. See [AGENTS.md](AGENTS.md) for track ports and verification.
 
-| Track | First reviewable change | What to compare | Next |
+| Track | Merged in round 1 | Round 2 | What to check |
 | --- | --- | --- | --- |
-| 3D | Paper Cut with nested contours and actual layer spacing | Cut edges, holes and colored bounce under Raster and Hybrid | Liquid |
-| 2D | Fluid Ink with seeded dye transport | Hold the composition steady across preview, resize and export | Moiré |
-| Materials | Apply a reusable satin finish without replacing shape, palette or lights | Cobalt and Sorbet with fixed cameras | Pearlescent, vellum, brushed titanium and fluted glass in focused PRs |
-| Studio | Independently colored key, fill and rim lights with reusable settings | Neutral defaults and colored light on Candyfloss and Citadel | Softbox controls and gradient environments |
-| Rendering research | Repeatable glass and mirror scenes, timing and image comparisons | Raster, Hybrid and existing GPU path preview on the same inputs | Evaluate full path-traced export |
+| 3D | [Paper Cut #4](https://github.com/YlanAllouche/color-whirl/pull/4) | Liquid | Orbit around two merging droplets and look for holes or seams as they separate. |
+| 2D | [Fluid Ink #3](https://github.com/YlanAllouche/color-whirl/pull/3) | Moiré | Compare fine lines at thumbnail, preview and export sizes with a fixed seed. |
+| Materials | [Satin #5](https://github.com/YlanAllouche/color-whirl/pull/5) | Pearlescent finish | Orbit Candyfloss under fixed lights to see how the color shifts with the viewing angle. |
+| Studio | [Colored lights #6](https://github.com/YlanAllouche/color-whirl/pull/6) | Softboxes | Vary light size on Candyfloss and Citadel. Compare highlights and shadow softness in preview and export. |
+| Rendering research | [Reference scenes #7](https://github.com/YlanAllouche/color-whirl/pull/7) | Path-traced export feasibility | Measure noise at 1, 8 and 48 samples, transmission quality, time and memory before deciding whether to ship export. |
+
+Once Liquid, pearlescent and softboxes land, render the same Liquid recipe three times. Start with a matte finish, apply pearl, then widen the softbox. Keep the camera, seed, palette and resolution fixed. Check that the highlight broadens without hiding the color shift, then reopen the final JSON and compare the editor and CLI exports.
 
 ## Shared editor and recipe work
 
@@ -35,9 +37,12 @@ Each row starts independently. The coordinator can add PR links and mark items c
 
 ## 1 · Reusable looks
 
-- [ ] **Paper Cut** reuses contour extrusion and Hybrid lighting. Vary layer count, spacing, contour evolution and curl. Test narrow gaps and nested holes before sharing the contour code.
+- [x] **Paper Cut** stacks contoured layers with adjustable spacing, opening and edge curl. Each layer has one continuous hole.
 - [ ] **Liquid** blends seeded volumes into a smooth mesh. Control attraction, blend radius, viscosity and turbulence. Test merging and separating droplets for holes and shading seams.
-- [ ] **Fluid Ink** transports dye through a seeded flow field. Vary swirl, mixing and simulation steps for marble veins and washes. **Moiré** overlays grids with independent pitch, phase and angle. Check fine lines at multiple resolutions.
+- [x] **Fluid Ink** folds dye through seeded vortices with adjustable swirl, mixing and flow steps.
+- [ ] **Moiré** overlays grids with independent pitch, phase and angle. Check fine lines at multiple resolutions.
+- [x] **Satin** adds adjustable highlight stretch and direction to 3D shapes.
+- [x] **Studio lighting** adds independent key, fill and rim colors and reusable presets.
 - [ ] Add micrograin, paper fibers, fine scratches and imperfections. Keep image-space film grain independent of surface textures. Compare satin on Cobalt, pearl on Candyfloss, vellum on Petals, directional brushed metal on Domino and ribbed distortion on Citadel.
 - [ ] Control softbox size, shape, placement and softness. Separate environment lighting from the visible backdrop. Check colored key, fill and rim contributions in both preview and export.
 
