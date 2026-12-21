@@ -9,6 +9,10 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./hybrid-trace": {
+      "types": "./dist/generators/hybrid-trace.d.ts",
+      "import": "./dist/generators/hybrid-trace.js"
+    },
     "./sheet-trace": {
       "types": "./dist/generators/sheet-trace.d.ts",
       "import": "./dist/generators/sheet-trace.js"

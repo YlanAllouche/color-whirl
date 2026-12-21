@@ -1,7 +1,7 @@
 import type { WallpaperConfig } from './types.js';
 
 export type ExportFormat = 'png' | 'jpg' | 'webp' | 'svg';
-export type PreviewMode = 'raster' | 'path';
+export type PreviewMode = 'raster' | 'path' | 'hybrid';
 
 export type WallpaperAppStateV1 = {
   v: 1;

@@ -24,7 +24,7 @@ function surface(input: SheetLightInput) {
 // Cosine-weighted hemisphere sampling cancels the cosine and 1/pi of a
 // Lambertian bounce. Rotate the low-discrepancy sequence independently at
 // each grid point to avoid bands. The sequence is stable across exports.
-function scatter(out: Vector3, n: Vector3, u: number, v: number) {
+export function scatter(out: Vector3, n: Vector3, u: number, v: number) {
   const sign = n.z < 0 ? -1 : 1;
   const a = -1 / (sign + n.z), b = n.x * n.y * a;
   const x = Math.sqrt(u) * Math.cos(v * 2 * Math.PI);

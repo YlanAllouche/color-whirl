@@ -9,6 +9,7 @@ export * from './generators/popsicle/index.js';
 export * from './generators/spheres3d/index.js';
 export * from './generators/sheets3d.js';
 export * from './generators/sheet-light.js';
+export * from './generators/hybrid-light.js';
 export * from './generators/triangles3d/index.js';
 export * from './generators/circles2d.js';
 export * from './generators/polygon2d.js';

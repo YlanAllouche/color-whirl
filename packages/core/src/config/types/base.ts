@@ -345,6 +345,7 @@ export interface CameraConfig {
 }
 
 export interface LightingConfig {
+  traceSamples?: number;
   enabled: boolean;
   intensity: number;
   position: { x: number; y: number; z: number };
