@@ -24,6 +24,26 @@ The picker keeps per-color material overrides and remembers your adjustments whe
 
 Use Raster, Sheets path lighting or Hybrid for matching raster exports. The separate GPU path preview on other 3D shapes can approximate the finish. Simplified SVG export omits it.
 
+## Pearlescent finish
+
+Open [Candyfloss](http://localhost:5173/?look=Candyfloss), choose **Material → Pearlescent** and orbit under fixed lights. The fronts of the spheres keep more of their base color. As the surface turns away, a violet tint shifts toward aqua. Try these controls in Essentials or All controls.
+
+- **Color shift** sets how far the hue travels from face to edge. Try −210° for warm gold or 0° for a neutral sheen.
+- **Strength** blends in the pearl color and reflection. At 0 the surface keeps a plain, soft highlight.
+- **Softness** broadens the highlight and softens the color transition. Try 0.2 and 0.8 on the same fold.
+
+Both pairs are 1920 × 1080 Raster exports reduced for display. Only the material changes within each pair. Candyfloss uses its saved lights and seed 1147, with Glossy on the left and Pearlescent on the right.
+
+![Candyfloss with sharp white highlights on the left and soft violet and aqua edges on the right.](materials/Candyfloss-pearl.webp)
+
+For a single-color comparison, open [Cobalt](http://localhost:5173/?look=Cobalt) and select **Moonrise** under **Lighting → Studio presets**. Both views below use Moonrise and seed 15. Compare Matte on the left with Pearlescent on the right.
+
+![Cobalt under Moonrise, with pink and violet highlights following the blue folds on the right.](materials/Cobalt-pearl.webp)
+
+Set `"texture": "pearlescent"` in a 3D recipe. The optional `textureParams.pearlescent` block defaults to `{ "shift": 180, "strength": 0.75, "softness": 0.5 }`. Older recipes keep their original finish. Per-color overrides still take priority. Switching finishes retains your adjustments.
+
+This is an artistic approximation of pearl luster. Flat faces show less variation than curves. Raster, Hybrid and Sheets path lighting shade the finish at full surface resolution. Diffuse bounces use the base palette. The separate GPU path preview and simplified SVG exports omit the angle-dependent tint.
+
 ## Moiré
 
 Open [Tidal Light](http://localhost:5173/?look=Tidal%20Light). The two grids have almost the same spacing and orientation. Where their lines drift into alignment, a much wider band appears. Lower **Grid detail** to 0 to isolate these bands, then raise it to reveal the fine lines again.
@@ -62,6 +82,21 @@ The comparisons use **Neutral** on the left and **Afterglow** on the right. Each
 - Pick **Key**, **Fill** or **Rim** to edit one light. Changing the rim color switches it on if needed. Rim strength is a multiple of the main intensity. Click a label to lock that setting during randomization. Save JSON to keep custom combinations.
 - Plain recipes and the recipe under `c` in v1 states accept three optional sRGB hex colors under `lighting`. For Afterglow, add `"keyColor": "#ff9161", "fillColor": "#a787ff", "rimColor": "#52dcff", "rimStrength": 1.3` alongside the existing lighting fields. Older recipes use a white key and fill. Rim strength ranges from 0 to 2 and defaults to 1 with a rim color or 0 without one. Paper Cut uses a single key by default, so white turns its fill off. Popsicle's web renderer retains its historical white accent when the studio rim is off.
 - These directional lights move with the key position. The fill comes from the opposite side and the rim comes from behind. Only the key casts raster shadows. Hybrid and Sheets diffuse tracing tint the broad key source and keep ambient light neutral. Fill and rim contribute through direct shading only. Hybrid uses one visibility estimate across all three lights. Materials, environment reflections and tone mapping affect the visible color. SVG export omits studio lighting.
+
+## Softboxes
+
+In **All controls → Lighting**, enable **Softbox** on [Candyfloss](http://localhost:5173/?look=Candyfloss). **Window** puts a vertical reflection on the left. **Strip** gives a narrow diagonal reflection from the right. **Canopy** spreads light from above. Presets change only the panel. Switch it off to compare, then back on to recall your adjustments. Click the Softbox label to lock the panel during randomization.
+
+![Softbox off, Window size 5, and Window size 12 at fixed power. Candyfloss in Glossy and Satin, then Citadel in Matte and Satin.](softbox.webp)
+
+From left to right, each row shows **Off**, **Window at size 5** and **Window at size 12**. The two lit columns keep power at 2 and softness at 40%. Candyfloss (seed 1147) shows Glossy in Raster and Satin in Hybrid. Citadel (seed 1258) shows Matte in Hybrid and Satin in Raster. Each row uses the saved camera and palette at 1920 × 1080. Hybrid uses 24 samples. Look for the broader reflection on the upper left sphere. Citadel’s flat faces show a subtler shift in brightness.
+
+- **Shape** sets the long-to-short side ratio. **Size** sets the long side in scene units. **Rotation** turns the panel in its plane. **Azimuth** moves it around the scene from +Z toward +X and **Elevation** moves it above or below the horizon. It faces the origin from 16 units away.
+- **Power** is independent of main intensity. The panel borrows the key color. **Softness** redistributes up to 90% of the power to a concentric rectangle twice as wide and tall. Total emitted power stays fixed as you resize. Two overlapping reflections can be visible on polished surfaces.
+- **Raster, Hybrid and Sheets** use Three.js rectangular area lights for direct shading. The panel casts no shadow in these modes and does not enter the diffuse trace. Existing key shadows keep their edges and Hybrid still applies shared visibility. The area-light approximation uses roughness without Satin’s directional stretch, which still affects other lighting. Cel surfaces ignore the panel. The separate GPU path preview samples emitters differently and may show different shadows. It remains preview-only. SVG omits lighting.
+- **Cost** includes two rectangular light evaluations per shaded fragment on supported surfaces. Three.js lookup tables ship with the renderer and initialize on first use. Switching the panel on or off can compile a shader variant. Adjusting an active panel reuses the Raster and Hybrid scene and the existing diffuse solution.
+
+Old JSON omits `lighting.softbox`. Add `"softbox": { "enabled": true }` inside `lighting` for Window. Save JSON stores the settings directly in plain recipes or under `c.lighting.softbox` in a v1 state. Reopen the file or run `pnpm cli --config @studio.json --output studio.png`. Older builds ignore the panel.
 
 ## Path traced lighting for Sheets
 

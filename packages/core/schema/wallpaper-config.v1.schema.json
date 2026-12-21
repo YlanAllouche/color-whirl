@@ -66,10 +66,18 @@
       "items": { "type": "string" }
     },
     "backgroundColor": { "type": "string" },
-    "texture": { "type": "string", "examples": ["matte", "satin", "glossy"] },
+    "texture": { "type": "string", "examples": ["matte", "satin", "pearlescent", "glossy"] },
     "textureParams": {
       "type": "object",
       "properties": {
+        "pearlescent": {
+          "type": "object",
+          "properties": {
+            "shift": { "type": "number", "minimum": -300, "maximum": 300, "default": 180 },
+            "strength": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.75 },
+            "softness": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 }
+          }
+        },
         "satin": {
           "type": "object",
           "properties": {
@@ -97,6 +105,19 @@
     "lighting": {
       "type": "object",
       "properties": {
+        "softbox": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "shape": { "enum": ["square", "wide", "strip"] },
+            "size": { "type": "number", "minimum": 2, "maximum": 20 },
+            "power": { "type": "number", "minimum": 0, "maximum": 5 },
+            "softness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "azimuth": { "type": "number", "minimum": -180, "maximum": 180 },
+            "elevation": { "type": "number", "minimum": -85, "maximum": 85 },
+            "rotation": { "type": "number", "minimum": -90, "maximum": 90 }
+          }
+        },
         "keyColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "fillColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "rimColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },

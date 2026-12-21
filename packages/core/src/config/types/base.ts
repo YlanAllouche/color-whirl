@@ -1,4 +1,6 @@
-export type TextureType = 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
+import type { SoftboxSettings } from '../softbox.js';
+
+export type TextureType = 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
 
 export type GlassStyle = 'simple' | 'frosted' | 'thick' | 'stylized';
 
@@ -9,7 +11,17 @@ export interface SatinSettings {
   direction: number;
 }
 
+export interface PearlescentSettings {
+  /** Signed hue travel from face to edge, in degrees (-300..300). */
+  shift: number;
+  /** Amount of pearl luster, 0..1. */
+  strength: number;
+  /** Highlight spread and tint diffusion, 0..1. */
+  softness: number;
+}
+
 export interface TextureParams {
+  pearlescent?: PearlescentSettings;
   satin?: SatinSettings;
   drywall: {
     /** 0..1 */
@@ -353,6 +365,7 @@ export interface CameraConfig {
 }
 
 export interface LightingConfig {
+  softbox?: SoftboxSettings;
   keyColor?: string;
   fillColor?: string;
   rimColor?: string;

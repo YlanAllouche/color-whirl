@@ -1,4 +1,5 @@
-import { verifySatin } from './satin.verify.mjs';
+import { verifySoftbox } from './softbox.verify.mjs';
+import { verifyPearlescent, verifySatin } from './materials.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
@@ -277,19 +278,29 @@ try {
   assert.deepEqual(await current(), neutral);
   await page.click('[aria-label=Redo]');
   assert.deepEqual(await current(), colored);
-  await page.click(lighting + ' .colors .setting-title');
+  // Disabling lighting hides the Studio controls, including the Key lock.
+  const enableLock = lighting + ' .checkbox > button.setting-title';
+  const keyLock = lighting + ' .colors button.setting-title:has(+ input[aria-label="Key light color"])';
+  await page.click(enableLock);
+  const softbox = await verifySoftbox({ page, current, lighting, colored });
+  await page.click(keyLock);
   await page.click(lighting + ' .panel-randomize');
   const randomized = await current();
+  assert.equal(randomized.lighting.enabled, true);
   assert.equal(randomized.lighting.keyColor, preset.keyColor);
+  assert.deepEqual(randomized.lighting.softbox, softbox);
   assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
 
   // Restore the mobile inspector before verifySatin opens its own recipe.
-  await page.click(lighting + ' .colors .setting-title');
+  await page.click(keyLock);
+  await page.click(lighting + ' .softbox .setting-title');
+  await page.click(enableLock);
   await page.click(lighting + ' .panel-header');
   await page.click('.tool.switch');
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   await verifySatin({ page, base, recipes, current, range });
+  await verifyPearlescent({ page, base, recipes, current, range });
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {
