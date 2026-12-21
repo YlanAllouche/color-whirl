@@ -1,3 +1,4 @@
+import { createPaperCut3dConfig } from './papercut3d.js';
 import type { Sheets3DConfig, WallpaperConfig, WallpaperType } from '../../types.js';
 import type { PaletteScheme } from '../colors.js';
 
@@ -57,6 +58,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createPolygon2dConfig(context);
     case 'triangles2d':
       return createTriangles2dConfig(context);
+    case 'papercut3d':
+      return createPaperCut3dConfig(context);
     case 'triangles3d':
       return createTriangles3dConfig(context);
     case 'svg2d':
