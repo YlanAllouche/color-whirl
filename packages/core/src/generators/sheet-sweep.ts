@@ -161,6 +161,9 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
     const t = s.layers === 1 ? 0.5 : layer / (s.layers - 1);
     const path = profile(sections, isWave ? t : t ** 1.84);
     if (orderedCascade) alignTangents(path);
+    const rear = 1 - THREE.MathUtils.smoothstep(t, 0.12, 0.38);
+    const guideWeight = orderedCascade && layer > 0 ? 1 - THREE.MathUtils.smoothstep(t, 0.7, 0.8) : 0;
+    const overlap = orderedCascade && s.layers > 1 ? 1 - THREE.MathUtils.smoothstep(t, 0, 0.1) : 0;
     const geometry = new THREE.PlaneGeometry(1, 1, columns, rows);
     const positions = geometry.getAttribute('position');
     const light = isWave ? null : new Float32Array(positions.count);
@@ -182,12 +185,14 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       const fan = THREE.MathUtils.smoothstep(t, 0, 0.3);
       const turn = isWave ? 0 : THREE.MathUtils.smoothstep(t, 0.87, 1) * (1 - THREE.MathUtils.smoothstep(h, 3, 4.5));
       const contraction = isWave ? s.pinch * 0.18 : s.pinch * (0.35 + 1.10 * arch * (0.07 + 0.93 * fan));
-      // Guide the descending walls toward a common axis through the narrow
-      // bend. Leave the rim, the outermost drapes and the back fan in place.
-      const guide = !isWave && s.keepLayerOrder !== false && s.layers > 1
-        ? THREE.MathUtils.smoothstep(t, 0.08, 0.42) * (1 - THREE.MathUtils.smoothstep(t, 0.7, 0.8))
-          * THREE.MathUtils.smoothstep(h, 2.8, 4.4) * (1 - THREE.MathUtils.smoothstep(h, 5.3, 6.15))
-        : 0;
+      // Carry the rear walls farther around the bend at knot 6. Releasing
+      // them early exposes the deep interior between nearly parallel rims.
+      const guide = guideWeight * THREE.MathUtils.smoothstep(h, 2.8, 4.4)
+        * (1 - THREE.MathUtils.smoothstep(h, 5.3 + 0.66 * rear, 6.15 + 0.33 * rear));
+      // The last surface behind the stack closes the pocket. Tuck it left
+      // on the descent and down on the return so its rim stays under the turn.
+      const tuckX = overlap ? 0.10 * overlap * Math.exp(-Math.pow((h - 5.73) / 0.62, 4)) : 0;
+      const tuckY = overlap && layer === 0 ? 0.14 * Math.exp(-Math.pow((h - 6.26) / 0.34, 4)) : 0;
       const span = 0.55 + 0.45 * s.amplitude / 0.67;
       for (let j = 0; j <= rows; j++) {
         const v = j / rows;
@@ -221,8 +226,8 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
           pz += turn * (0.86 * depth - 0.69 * Math.sin(depth * 1.54) + 0.72 * bend);
         }
         const angle = twist * (0.52 * t + 0.5 * v - 0.26);
-        const lateral = px * span + s.asymmetry * fold + (s.amplitude - 0.67) * Math.sin(h * 1.35);
-        const height = py + s.asymmetry * Math.cos(phase + h) + (s.amplitude - 0.67) * fold
+        const lateral = (px - tuckX) * span + s.asymmetry * fold + (s.amplitude - 0.67) * Math.sin(h * 1.35);
+        const height = py - tuckY + s.asymmetry * Math.cos(phase + h) + (s.amplitude - 0.67) * fold
           + flute * (1 - v) + (s.layerRise || 0) * (t - 0.5);
         positions.setXYZ(index, lateral * Math.cos(angle) - height * Math.sin(angle),
           lateral * Math.sin(angle) + height * Math.cos(angle), pz);

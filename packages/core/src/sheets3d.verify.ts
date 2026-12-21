@@ -89,6 +89,25 @@ for (const layer of [3, 4]) {
   const after = point(k + 1).sub(point(k)).normalize();
   assert.ok(before.dot(after) > 0.995, `corner on cascade rim ${layer}`);
 }
+
+// Look between the two inner lips as they turn. A gap previously exposed
+// the dark wall over halfway down the sheet instead of the shallow fold.
+const material = new MeshBasicMaterial({ side: DoubleSide });
+const inner = new Mesh(cascade[1], material);
+const backing = new Mesh(cascade[0], material);
+const ray = new Raycaster();
+for (let i = Math.round(5.6 * span); i <= Math.round(6.3 * span); i++) {
+  const lip = new Vector3().fromBufferAttribute(cascade[1].getAttribute('position'), i);
+  const next = new Vector3().fromBufferAttribute(cascade[2].getAttribute('position'), i);
+  ray.ray.origin.copy(lip).lerp(next, 0.5).setZ(10);
+  const [surface] = ray.intersectObject(inner);
+  assert.ok(surface?.uv && surface.uv.y > 0.9, `exposed inner wall at column ${i}`);
+  // Just across the lip, the backing should cover the turn continuously.
+  ray.ray.origin.copy(lip).lerp(next, -0.25).setZ(10);
+  const [cover] = ray.intersectObject(backing);
+  assert.ok(cover?.uv && cover.uv.y > 0.8, `open pocket at column ${i}`);
+}
+material.dispose();
 cascade.forEach(layer => layer.dispose());
 
 const stack = createFoldedLayers(recipe({}));
