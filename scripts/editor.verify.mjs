@@ -1,3 +1,4 @@
+import { verifySatin } from './satin.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
@@ -171,6 +172,8 @@ try {
   await page.select(mode, 'raster');
   await page.waitForSelector('select[aria-label="Light samples"]', { hidden: true });
   assert.equal((await current()).type, 'spheres3d');
+  await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  await verifySatin({ page, base, recipes, current, range });
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {
