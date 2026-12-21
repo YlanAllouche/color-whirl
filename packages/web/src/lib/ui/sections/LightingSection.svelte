@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
+  import StudioControls from './StudioControls.svelte';
 
   type Props = {
     config: WallpaperConfig;
@@ -13,7 +14,7 @@
 </script>
 
 {#if is3DType}
-  <CollapsiblePanel id="lighting" title="Lighting" icon="sun" defaultOpen={false} searchKeys="light shadows">
+  <CollapsiblePanel id="lighting" title="Lighting" icon="sun" defaultOpen={false} searchKeys="light shadows studio presets key fill rim color">
     <label class="control-row checkbox">
       <input type="checkbox" bind:checked={config.lighting.enabled} />
       <button
@@ -30,6 +31,7 @@
       </button>
     </label>
     {#if config.lighting.enabled}
+      <StudioControls {config} {isLocked} {toggleLock} />
       <label class="control-row slider">
         <button
           type="button"

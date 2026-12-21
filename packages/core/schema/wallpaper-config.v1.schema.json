@@ -73,6 +73,15 @@
       },
       "additionalProperties": true
     },
+    "lighting": {
+      "type": "object",
+      "properties": {
+        "keyColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "fillColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "rimColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "rimStrength": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
     "paper": {
       "type": "object",
       "properties": {

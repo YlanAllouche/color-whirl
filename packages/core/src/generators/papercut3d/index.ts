@@ -4,6 +4,7 @@ import { createSurfaceMaterial } from '../../materials.js';
 import { applyOrthographicCameraFromConfig } from '../camera-fit.js';
 import { renderWithOptionalBloom } from '../postprocessing.js';
 import { createProceduralEnvironment } from '../triangles3d/utils.js';
+import { addStudioLights } from '../studio.js';
 import { paperGeometry } from './geometry.js';
 
 export function applyPaperCutCamera(camera: THREE.OrthographicCamera, view: PaperCut3DConfig['camera']) {
@@ -38,9 +39,8 @@ export function createPaperCut3DScene(config: PaperCut3DConfig, options?: {
   renderer.shadowMap.type = shadows.type === 'vsm' ? THREE.VSMShadowMap : THREE.PCFSoftShadowMap;
   scene.add(new THREE.AmbientLight(0xffffff, lighting.enabled ? lighting.ambientIntensity : 1));
   if (lighting.enabled) {
-    const key = new THREE.DirectionalLight(0xffffff, lighting.intensity);
-    const { x, y, z } = lighting.position;
-    key.position.set(x, y, z).setLength(45);
+    const key = addStudioLights(scene, lighting, 'papercut');
+    key.position.setLength(45);
     key.castShadow = shadows.enabled;
     const size = THREE.MathUtils.clamp(shadows.mapSize, 256, 8192);
     key.shadow.mapSize.set(size, size);
@@ -48,7 +48,6 @@ export function createPaperCut3DScene(config: PaperCut3DConfig, options?: {
     key.shadow.normalBias = Math.min(shadows.normalBias, paper.spacing / 4);
     const extent = Math.max(12, paper.radius * paper.stretch * 1.5);
     key.shadow.camera = new THREE.OrthographicCamera(-extent, extent, extent, -extent, 0.1, 90);
-    scene.add(key);
   }
   if (environment.enabled) {
     const env = createProceduralEnvironment(renderer, environment.style, environment.rotation);

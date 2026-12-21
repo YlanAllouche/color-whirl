@@ -36,6 +36,18 @@ The same seed and settings place the dye in the same coordinates at any resoluti
 
 Save the plain JSON and run `pnpm cli --config @Malachite.json --output Malachite.png` to render it again. Fluid Ink supports PNG, JPEG and WebP. Older builds do not recognize the new `fluidink2d` recipe type.
 
+## Studio lighting
+
+In **All controls → Lighting**, try **Afterglow** on [Candyfloss](http://localhost:5173/?look=Candyfloss) and [Citadel](http://localhost:5173/?look=Citadel). Look for cool edges on the spheres and warm faces on the prisms. **Moonrise** pairs a cool key with a gold rim. **Lagoon** adds a mint key and pink rim. **Neutral** restores the original light colors and turns off the studio rim. All four presets leave the palette, materials, geometry, seed, camera, output size, environment, light position, main intensity and sample count alone.
+
+![Neutral on the left and Afterglow on the right. Candyfloss in Raster and Hybrid, followed by Citadel in Raster and Hybrid.](studio.webp)
+
+The comparisons use **Neutral** on the left and **Afterglow** on the right. Each pair of rows shows Raster first and Hybrid second. The CLI rendered the saved 1920 × 1080 recipes with their original cameras and seeds (1147 and 1258). The image above is reduced for display.
+
+- Pick **Key**, **Fill** or **Rim** to edit one light. Changing the rim color switches it on if needed. Rim strength is a multiple of the main intensity. Click a label to lock that setting during randomization. Save JSON to keep custom combinations.
+- Plain recipes and the recipe under `c` in v1 states accept three optional sRGB hex colors under `lighting`. For Afterglow, add `"keyColor": "#ff9161", "fillColor": "#a787ff", "rimColor": "#52dcff", "rimStrength": 1.3` alongside the existing lighting fields. Older recipes use a white key and fill. Rim strength ranges from 0 to 2 and defaults to 1 with a rim color or 0 without one. Paper Cut uses a single key by default, so white turns its fill off. Popsicle's web renderer retains its historical white accent when the studio rim is off.
+- These directional lights move with the key position. The fill comes from the opposite side and the rim comes from behind. Only the key casts raster shadows. Hybrid and Sheets diffuse tracing tint the broad key source and keep ambient light neutral. Fill and rim contribute through direct shading only. Hybrid uses one visibility estimate across all three lights. Materials, environment reflections and tone mapping affect the visible color. SVG export omits studio lighting.
+
 ## Path traced lighting for Sheets
 
 Open [Pearl](http://localhost:5173/?look=Pearl&mode=path), [Cobalt](http://localhost:5173/?look=Cobalt&mode=path) or [Prism](http://localhost:5173/?look=Prism&mode=path). Switch **Lighting** in Essentials or **Render → Mode** in All controls. Try moving the light across the stack, then look inside the lower bend. Prism makes it easier to see light picking up color from nearby sheets.

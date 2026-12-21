@@ -1,3 +1,4 @@
+import { addSceneLighting } from './studio.js';
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
@@ -193,24 +194,7 @@ export function createSheets3DScene(
   renderer.shadowMap.enabled = useShadows;
   renderer.shadowMap.type = config.shadows.type === 'vsm' ? THREE.VSMShadowMap : THREE.PCFSoftShadowMap;
 
-  if (config.lighting.enabled) {
-    scene.add(new THREE.AmbientLight(0xffffff, config.lighting.ambientIntensity));
-    const key = new THREE.DirectionalLight(0xffffff, config.lighting.intensity);
-    key.position.set(config.lighting.position.x, config.lighting.position.y, config.lighting.position.z);
-    key.castShadow = useShadows;
-    scene.add(key);
-    if (useShadows) {
-      const map = Math.max(256, Math.min(8192, Math.round(Number(config.shadows.mapSize) || 2048)));
-      key.shadow.mapSize.set(map, map);
-      key.shadow.bias = Number(config.shadows.bias) || 0;
-      key.shadow.normalBias = Number(config.shadows.normalBias) || 0;
-    }
-    const fill = new THREE.DirectionalLight(0xffffff, config.lighting.intensity * 0.26);
-    fill.position.set(-config.lighting.position.x, -config.lighting.position.y, config.lighting.position.z * 0.4);
-    scene.add(fill);
-  } else {
-    scene.add(new THREE.AmbientLight(0xffffff, 1));
-  }
+  addSceneLighting(scene, config.lighting, config.shadows, 'sheets');
 
   if (config.environment.enabled) {
     const style: EnvironmentStyle =

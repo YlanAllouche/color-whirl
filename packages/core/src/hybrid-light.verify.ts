@@ -45,4 +45,13 @@ assert.ok(result.light.every(Number.isFinite));
 assert.ok(result.light.some((value, k) => k % 4 === 3 && value < 0.8));
 assert.ok(result.light.some((value, k) => k % 4 === 0 && value > 0.05));
 assert.ok(result.light.every((value, k) => k % 4 === 0 || k % 4 === 3 || value === 0));
+// Blue key light cannot bounce red off the walls. Visibility stays achromatic.
+config.lighting.keyColor = '#0000ff';
+const blue = input();
+assert.deepEqual(blue.keyColor, [0, 0, 1]);
+const indirect = traceHybridLight({ ...blue, ambient: 0 });
+assert.ok(indirect.light.every((v, k) => k % 4 === 3 || v === 0));
+const white = traceHybridLight({ ...enclosed, ambient: 0 });
+assert.ok(white.light.some((v, k) => k % 4 === 0 && v > 0));
+assert.ok(white.light.every((v, k) => k % 4 !== 3 || v === indirect.light[k]));
 console.log('Hybrid lighting, instancing, visibility and diffuse color verified.');

@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { Mesh, MeshPhysicalMaterial, Scene } from 'three';
 import {
+  STUDIO_PRESETS, applyStudioPreset,
   DEFAULT_SATIN, MATERIAL_PRESETS, materialPreset, normalizeWallpaperConfig, pruneWallpaperConfigForType,
   encodeAppStateToBase64Url, decodeAppStateFromBase64Url, createSurfaceMaterial, createStickMeshMaterial,
   addSheetLayers, createSheetLightInput, updateSatin
 } from './index.js';
+
+const afterglow = STUDIO_PRESETS.find(p => p.name === 'Afterglow');
+assert.ok(afterglow);
 
 for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d', 'papercut3d']) {
   const original = normalizeWallpaperConfig({
@@ -13,6 +17,7 @@ for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d',
     lighting: { intensity: 2.4 }, camera: { zoom: 1.7, azimuth: 48 },
     palette: { overrides: [null, { enabled: true, texture: { type: 'metallic' } }] }
   });
+  original.lighting = applyStudioPreset(original.lighting, afterglow);
   const before = structuredClone(original);
   assert.equal(original.textureParams.satin, undefined);
   const matte = createSurfaceMaterial(original, 0, original.colors[0], 1, 1);
