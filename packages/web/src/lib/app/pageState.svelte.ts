@@ -908,15 +908,19 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     return JSON.stringify(value);
   }
 
+  function cliInput() {
+    return state.config.type === 'sheets3d' && state.renderMode === 'path' ? getAppState() : state.config;
+  }
+
   function buildCliCommandString(): string {
     const parts: string[] = [];
     parts.push('pnpm', 'cli', 'generate');
-    parts.push('--config', quoteCliArg(JSON.stringify(state.config)));
+    parts.push('--config', quoteCliArg(JSON.stringify(cliInput())));
     return parts.join(' ');
   }
 
   function buildCliJsonString(): string {
-    return JSON.stringify(state.config, null, 2);
+    return JSON.stringify(cliInput(), null, 2);
   }
 
   function buildCliWidgetText(): string {

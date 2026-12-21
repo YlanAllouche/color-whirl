@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import type { SheetLightFrame, SheetLightInput } from '@wallpaper-maker/core';
+import type { SheetLightFrame, SheetLightInput } from './sheet-light.js';
 
 function surface(input: SheetLightInput) {
   const { columns, rows, layers, positions } = input;
@@ -66,7 +66,7 @@ function resolve(input: SheetLightInput, sums: Float32Array, samples: number): S
   return { columns, rows, layers, closed, samples, irradiance };
 }
 
-export function traceSheetLight(input: SheetLightInput, publish: (frame: SheetLightFrame) => void) {
+export function traceSheetLight(input: SheetLightInput, publish?: (frame: SheetLightFrame) => void) {
   const mesh = surface(input);
   const tree = new MeshBVH(mesh);
   const normals = mesh.getAttribute('normal');
@@ -77,6 +77,7 @@ export function traceSheetLight(input: SheetLightInput, publish: (frame: SheetLi
   const key = new Vector3(...input.light).normalize();
   const normal = new Vector3(), throughput = new Vector3(), ray = new Ray();
   let completed = 0;
+  let frame: SheetLightFrame;
   while (completed < samples) {
     const end = Math.min(samples, completed ? completed * 3 : 3);
     for (let i = 0; i < normals.count; i++) {
@@ -129,7 +130,11 @@ export function traceSheetLight(input: SheetLightInput, publish: (frame: SheetLi
       }
     }
     completed = end;
-    publish(resolve(input, sums, completed));
+    if (publish || completed === samples) {
+      frame = resolve(input, sums, completed);
+      publish?.(frame);
+    }
   }
   mesh.dispose();
+  return frame!;
 }

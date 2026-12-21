@@ -8,6 +8,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./sheet-trace": {
+      "types": "./dist/generators/sheet-trace.d.ts",
+      "import": "./dist/generators/sheet-trace.js"
     }
   },
   "scripts": {

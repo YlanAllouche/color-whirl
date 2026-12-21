@@ -14,21 +14,23 @@ export interface GenerateResult {
 
 export async function generateWallpaper(
   config: WallpaperConfig,
-  format: 'png' | 'jpg' | 'webp' | 'svg'
+  format: 'png' | 'jpg' | 'webp' | 'svg',
+  mode: 'path' | 'raster' = 'raster'
 ): Promise<GenerateResult> {
   if (format === 'svg') {
     const result = await exportToSVG(config);
     return { data: result.data as string, format: 'svg', mimeType: 'image/svg+xml' };
   }
   
-  return generateRaster(config, format);
+  return generateRaster(config, format, mode === 'path' && config.type === 'sheets3d');
 }
 
 async function generateRaster(
   config: WallpaperConfig,
-  format: 'png' | 'jpg' | 'webp'
+  format: 'png' | 'jpg' | 'webp',
+  traceSheets: boolean
 ): Promise<GenerateResult> {
-  const cfg = encodeAppStateToBase64Url({ v: 1, c: config, f: format, m: 'raster' });
+  const cfg = encodeAppStateToBase64Url({ v: 1, c: config, f: format, m: traceSheets ? 'path' : 'raster' });
 
   const server = await startRendererServer();
   const browser = await puppeteer.launch({
@@ -68,7 +70,7 @@ async function generateRaster(
       () => {
         return (globalThis as any).wallpaperRendered === true;
       },
-      { timeout: 30000 }
+      { timeout: traceSheets ? 300000 : 30000 }
     );
 
     // If the renderer hit runtime errors, don't silently output a blank image.
@@ -115,6 +117,7 @@ async function startRendererServer(): Promise<{ url: string; close: () => Promis
   const coreEntryPath = fileURLToPath(import.meta.resolve('@wallpaper-maker/core'));
   const coreDistDirPath = dirname(coreEntryPath);
   const coreRequire = createRequire(coreEntryPath);
+  const bvhBuildDir = dirname(coreRequire.resolve('three-mesh-bvh'));
   const threeEntryPath = coreRequire.resolve('three');
   const threePackageDirPath = resolve(join(dirname(threeEntryPath), '..'));
   const threeBuildDirPath = resolve(join(threePackageDirPath, 'build'));
@@ -132,6 +135,7 @@ async function startRendererServer(): Promise<{ url: string; close: () => Promis
     {
       imports: {
         three: '/three/build/three.module.js',
+        'three-mesh-bvh': '/bvh.js',
         'three/examples/jsm/': '/three/examples/jsm/'
       }
     },
@@ -153,7 +157,9 @@ async function startRendererServer(): Promise<{ url: string; close: () => Promis
   <body>
     <canvas id="c"></canvas>
     <script type="module">
-      import { renderWallpaperToCanvas, decodeAppStateFromBase64Url } from '/core/index.js';
+      import { renderWallpaperToCanvas, renderSheets3DToCanvas, addSheetLayers,
+        createSheetLightInput, decodeAppStateFromBase64Url } from '/core/index.js';
+      import { Scene } from 'three';
 
       const sp = new URLSearchParams(location.search);
       const cfg = sp.get('cfg');
@@ -163,7 +169,15 @@ async function startRendererServer(): Promise<{ url: string; close: () => Promis
       const config = state.c;
 
       const canvas = document.getElementById('c');
-      renderWallpaperToCanvas(config, canvas);
+      if (state.m === 'path' && config.type === 'sheets3d') {
+        const { traceSheetLight } = await import('/core/generators/sheet-trace.js');
+        const scene = new Scene();
+        addSheetLayers(scene, config);
+        const frame = traceSheetLight(createSheetLightInput(scene, config));
+        renderSheets3DToCanvas(config, canvas, frame);
+      } else {
+        renderWallpaperToCanvas(config, canvas);
+      }
       globalThis.wallpaperRendered = true;
     </script>
   </body>
@@ -193,6 +207,11 @@ async function startRendererServer(): Promise<{ url: string; close: () => Promis
         res.statusCode = 200;
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.end(html);
+        return;
+      }
+
+      if (url.pathname === '/bvh.js') {
+        await serveFileFromDir(bvhBuildDir, 'index.module.js', res);
         return;
       }
 
