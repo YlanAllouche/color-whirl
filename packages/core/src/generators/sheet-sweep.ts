@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { createRng, type Sheets3DConfig } from '../types.js';
 
+// The last drape is nearest when viewed from +Z. Reverse the stack from
+// behind, easing back to the full physical depth range for side views.
+export function sheetDepthRange(index: number, count: number, facing: number): [number, number] {
+  const rank = facing < 0 ? index : count - 1 - index;
+  const order = THREE.MathUtils.smoothstep(Math.abs(facing), 0.05, 0.6);
+  return [order * (rank / count), 1 - order + order * ((rank + 1) / count)];
+}
+
 // Each section describes the free edge of a drape, from the left return
 // across the crest and throat to the right return. Adjacent cubic spans
 // share a knot. Interpolate between sections to fan out a stack of any size.
@@ -154,6 +162,12 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
       const fan = THREE.MathUtils.smoothstep(t, 0, 0.3);
       const turn = isWave ? 0 : THREE.MathUtils.smoothstep(t, 0.87, 1) * (1 - THREE.MathUtils.smoothstep(h, 3, 4.5));
       const contraction = isWave ? s.pinch * 0.18 : s.pinch * (0.35 + 1.10 * arch * (0.07 + 0.93 * fan));
+      // Guide the descending walls toward a common axis through the narrow
+      // bend. Leave the rim, the outermost drapes and the back fan in place.
+      const guide = !isWave && s.keepLayerOrder !== false && s.layers > 1
+        ? THREE.MathUtils.smoothstep(t, 0.08, 0.42) * (1 - THREE.MathUtils.smoothstep(t, 0.7, 0.8))
+          * THREE.MathUtils.smoothstep(h, 2.8, 4.4) * (1 - THREE.MathUtils.smoothstep(h, 5.3, 6.15))
+        : 0;
       const span = 0.55 + 0.45 * s.amplitude / 0.67;
       for (let j = 0; j <= rows; j++) {
         const v = j / rows;
@@ -163,6 +177,10 @@ export function createSweptLayers(config: Sheets3DConfig, quality: number) {
         const roll = 1 - Math.exp(-1.7 * depth);
         let px = (x + 0.58) * taper - 0.58 + wing * roll * 0.78 + 0.18 * flank * roll - 0.28 * arch * roll * fan;
         let py = y - depth + 0.45 * arch * roll * fan;
+        if (guide > 0) {
+          px = THREE.MathUtils.lerp(px, (x + 0.67) * Math.exp(-depth * 1.45) - 0.67, guide);
+          py = THREE.MathUtils.lerp(py, y - 0.74 * depth, guide);
+        }
         let pz = (layer - (s.layers - 1) / 2) * s.spacing * 2 - depth * 0.80 + 0.25 * Math.cos(u * 8)
           + 0.4 * s.curlStrength * roll * Math.sin(2.45 * h) + 0.50 * arch * depth * fan;
         if (isWave) {

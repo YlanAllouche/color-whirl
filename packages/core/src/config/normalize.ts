@@ -588,6 +588,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
       return Number.isFinite(value) ? clamp(value, min, max) : Number(base.sheets[key]);
     };
     sheets.form = sheets.form === 'cascade' || sheets.form === 'wave' ? sheets.form : 'radial';
+    sheets.keepLayerOrder = sheets.keepLayerOrder !== false;
     sheets.fluting = bounded('fluting');
     sheets.fluteCount = Math.round(bounded('fluteCount', 2, 28));
     sheets.layerRise = bounded('layerRise', -3, 3);

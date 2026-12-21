@@ -8,6 +8,7 @@ import { chainOnBeforeCompile } from '../materials/utils.js';
 import { createSurfaceMaterial } from '../materials.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
+import { sheetDepthRange } from './sheet-sweep.js';
 import { createFoldedLayers, SHEET_HEIGHT } from './sheets-geometry.js';
 import { clamp, createProceduralEnvironment } from './triangles3d/utils.js';
 
@@ -55,6 +56,10 @@ export function applySheetGradient(
     tint.toArray(colors, i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
+function usesLayerOrder(sheets: Sheets3DConfig['sheets']): boolean {
+  return sheets.keepLayerOrder !== false && sheets.form !== 'radial' && sheets.layers > 1;
 }
 
 // Approximate soft occlusion inside the pleats and light scattering at
@@ -251,16 +256,36 @@ export function createSheets3DScene(
   });
 
   const group = new THREE.Group();
+  const ordered = usesLayerOrder(config.sheets);
+  const layerCount = config.sheets.layers;
   for (const [i, geometry] of createFoldedLayers(config).entries()) {
     if (gradient) applySheetGradient(geometry, config.sheets, i, stops);
     const paletteIndex = gradient ? 0 : pickPaletteIndex(paletteMode, i, rng, weights, nColors);
     const mesh = new THREE.Mesh(geometry, paletteMaterials[paletteIndex]);
+    if (ordered) {
+      // Assign depth after camera clipping. Self-occlusion, lighting and
+      // shadow maps still use the original mesh, including its curled lip.
+      mesh.onBeforeRender = (renderer, _scene, view) => {
+        const facing = view.matrixWorldInverse.elements[10];
+        renderer.getContext().depthRange(...sheetDepthRange(i, layerCount, facing));
+      };
+      mesh.onAfterRender = renderer => renderer.getContext().depthRange(0, 1);
+    }
     mesh.castShadow = useShadows;
     mesh.receiveShadow = useShadows;
     group.add(mesh);
   }
 
   scene.add(group);
+  if (ordered && paletteMaterials.some(mat => mat.transparent)) {
+    // Translucent sheets test depth but don't write it. Composite them
+    // back to front in the same order as the opaque depth bands.
+    scene.onBeforeRender = (_renderer, _scene, view) => {
+      const facing = view.matrixWorldInverse.elements[10];
+      const direction = Math.abs(facing) < 0.05 ? 0 : Math.sign(facing);
+      group.children.forEach((child, i) => { child.renderOrder = direction * i; });
+    };
+  }
 
   const box = new THREE.Box3().setFromObject(group, true);
   group.position.sub(box.getCenter(new THREE.Vector3()));

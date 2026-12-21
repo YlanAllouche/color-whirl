@@ -3,6 +3,7 @@ import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from '
 import { applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
+import { sheetDepthRange } from './generators/sheet-sweep.js';
 
 function recipe(sheets: Record<string, unknown>, seed = 15) {
   const config = normalizeWallpaperConfig({ type: 'sheets3d', sheets, seed, geometry: { quality: 0 } });
@@ -26,6 +27,17 @@ assert.equal(recipe({}).sheets.fluting, 0);
 assert.equal(recipe({}).sheets.layerRise, 0);
 
 const swept = recipe({ form: 'cascade' });
+assert.equal(swept.sheets.keepLayerOrder, true);
+assert.equal(recipe({ keepLayerOrder: false }).sheets.keepLayerOrder, false);
+for (const count of [2, 6, 11, 24]) {
+  for (let i = 0; i < count; i++) {
+    const [near, far] = sheetDepthRange(i, count, 1);
+    assert.ok(0 <= near && near < far && far <= 1);
+    if (i) assert.equal(far, sheetDepthRange(i - 1, count, 1)[0]);
+    assert.deepEqual(sheetDepthRange(count - 1 - i, count, -1), [near, far]);
+    assert.deepEqual(sheetDepthRange(i, count, 0), [0, 1]);
+  }
+}
 assert.equal(shouldSupersampleSheets(swept), true);
 assert.equal(shouldSupersampleSheets(recipe({ form: 'wave' })), true);
 assert.equal(shouldSupersampleSheets(recipe({ form: 'radial' })), false);
@@ -95,6 +107,19 @@ for (const form of ['radial', 'cascade', 'wave'] as const) {
   assert.equal(layers.length, 3);
   const first = layers[0];
   const uv = first.getAttribute('uv');
+  const free = createFoldedLayers({ ...config, sheets: { ...config.sheets, keepLayerOrder: false } });
+  const wall = layers[1].getAttribute('position');
+  const oldWall = free[1].getAttribute('position');
+  if (form === 'cascade') {
+    assert.notDeepEqual(wall.array, oldWall.array);
+    // The guide may bend the wall, but the authored free edge stays put.
+    for (let i = 0; i < uv.count && uv.getY(i) === 1; i++) {
+      assert.equal(wall.getX(i), oldWall.getX(i));
+      assert.equal(wall.getY(i), oldWall.getY(i));
+    }
+  } else {
+    assert.deepEqual(wall.array, oldWall.array);
+  }
   assert.deepEqual(first.getAttribute('position').array, createFoldedLayers(config)[0].getAttribute('position').array);
   for (const layer of layers) {
     for (const attribute of Object.values(layer.attributes)) {

@@ -233,6 +233,7 @@ export const DEFAULT_SHEETS3D_CONFIG: Sheets3DConfig = {
   shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
   sheets: {
     form: 'radial',
+    keepLayerOrder: true,
     fluting: 0,
     fluteCount: 12,
     layerRise: 0,

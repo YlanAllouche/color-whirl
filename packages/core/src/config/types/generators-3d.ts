@@ -104,6 +104,8 @@ export interface Sheets3DConfig extends BaseWallpaperConfig {
   type: 'sheets3d';
   sheets: {
     form: 'radial' | 'cascade' | 'wave';
+    /** Keep swept folds in stack order, preserving depth within each sheet. */
+    keepLayerOrder: boolean;
     /** Fine, periodic ripples on the open edge. */
     fluting: number;
     fluteCount: number;
