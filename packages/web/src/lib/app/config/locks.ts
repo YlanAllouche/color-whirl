@@ -87,6 +87,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
   const currentIs3D =
     current.type === 'popsicle' ||
     current.type === 'spheres3d' ||
+    current.type === 'liquid3d' ||
     current.type === 'papercut3d' ||
     current.type === 'sheets3d' ||
     current.type === 'triangles3d' ||
@@ -94,6 +95,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
   const nextIs3D =
     merged.type === 'popsicle' ||
     merged.type === 'spheres3d' ||
+    merged.type === 'liquid3d' ||
     merged.type === 'papercut3d' ||
     merged.type === 'sheets3d' ||
     merged.type === 'triangles3d' ||

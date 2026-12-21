@@ -122,6 +122,16 @@ try {
     const recipe = await current();
     assert.equal(recipe.type,type);
     await page.waitForSelector('.canvas-host canvas');
+    if (type === 'liquid3d') {
+      assert.equal(await page.$('select[aria-label="Export format"] option[value="svg"]'), null);
+      assert.equal(await page.$('select[aria-label="Render mode"] option[value="path"]'), null);
+      await range('Attraction', 0.77);
+      assert.equal((await current()).liquid.attraction, 0.77);
+      await page.click('[aria-label=Undo]');
+      assert.deepEqual(await current(), recipe);
+      await page.click('[title="Rotate right"]');
+      assert.notEqual((await current()).camera.azimuth, recipe.camera.azimuth);
+    }
     if (type === 'papercut3d') {
       const options = label => page.$$eval('select[aria-label="' + label + '"] option', nodes => nodes.map(n => n.value));
       assert.deepEqual(await options('Render mode'), ['raster', 'hybrid']);
