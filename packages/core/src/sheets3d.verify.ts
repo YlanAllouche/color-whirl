@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3 } from 'three';
-import { applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
+import { BufferAttribute, Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Scene, Vector2, Vector3 } from 'three';
+import { addSheetLayers, applySheetGradient, shouldSupersampleSheets } from './generators/sheets3d.js';
 import { generateRandomConfigNoPresetsFromSeed, normalizeWallpaperConfig } from './types.js';
 import { createFoldedLayers } from './generators/sheets-geometry.js';
-import { sheetLightDepth } from './generators/sheet-light.js';
+import { traceSheetLight } from './generators/sheet-trace.js';
+import { applySheetLight, createSheetLightInput, sheetLightDepth } from './generators/sheet-light.js';
 import { sheetDepthRange } from './generators/sheet-sweep.js';
 
 function recipe(sheets: Record<string, unknown>, seed = 15) {
@@ -39,6 +40,45 @@ for (const y of [-9, 0, 5]) {
 }
 assert.equal(sheetLightDepth(9, 2, 0, { ...traced.sheets, keepLayerOrder: false }), 9);
 assert.equal(sheetLightDepth(9, 2, 0, { ...traced.sheets, form: 'radial' }), 9);
+
+// A red wall facing a dark one contributes red indirect light even under
+// white illumination. Removing the red albedo must remove that contribution.
+const planes = {
+  columns: 1, rows: 1, layers: 2, closed: false,
+  positions: new Float32Array([0,1,0, 1,1,0, 0,0,0, 1,0,0, 0,1,0.3, 1,1,0.3, 0,0,0.3, 1,0,0.3]),
+  albedo: new Float32Array(24), emission: new Float32Array(6),
+  light: [0, 1, 0] as [number, number, number], intensity: 0, ambient: 1,
+  opacity: 1, transmission: 0, samples: 24
+};
+const dark = traceSheetLight(planes);
+for (let i = 12; i < 24; i += 3) planes.albedo[i] = 1;
+const passes: number[] = [];
+const bounced = traceSheetLight(planes, frame => passes.push(frame.samples));
+assert.deepEqual(passes, [3, 9, 24]);
+assert.ok(bounced.irradiance[0] > dark.irradiance[0]);
+assert.equal(bounced.irradiance[1], dark.irradiance[1]);
+assert.deepEqual(bounced, traceSheetLight(planes));
+
+for (const form of ['radial', 'cascade', 'wave']) {
+  const config = recipe({ form, layers: 2, traceSamples: 4, paletteMode: 'along', wrap: 1 });
+  const scene = new Scene();
+  const group = addSheetLayers(scene, config);
+  const input = createSheetLightInput(scene, config);
+  const light = traceSheetLight(input);
+  assert.ok(light.irradiance.every(n => n >= 0 && Number.isFinite(n)));
+  applySheetLight(scene, config.sheets, light);
+  for (const mesh of group.children) {
+    assert.ok(mesh instanceof Mesh);
+    for (const key of ['frontLight', 'backLight']) {
+      const attr: BufferAttribute = mesh.geometry.getAttribute(key);
+      assert.equal(attr.count, mesh.geometry.getAttribute('position').count);
+      assert.ok(attr.array.every(Number.isFinite));
+      if (form === 'radial') assert.equal(attr.getX(0), attr.getX(mesh.geometry.parameters.widthSegments));
+    }
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+}
 
 const swept = recipe({ form: 'cascade' });
 assert.equal(swept.sheets.keepLayerOrder, true);
