@@ -1,3 +1,4 @@
+import { updateGradientEnvironment } from './gradient-environment.js';
 import { updateSoftbox } from './softbox.js';
 import * as THREE from 'three';
 import type { WallpaperConfig } from '../types.js';
@@ -206,6 +207,7 @@ export function createHybridView(
     canvas: renderer.domElement,
     input: () => createHybridInput(config, scene, camera),
     updateSoftbox: (lighting: HybridConfig['lighting']) => updateSoftbox(scene, lighting),
+    updateGradientEnvironment: (env: HybridConfig['environment']) => updateGradientEnvironment(scene, env),
     draw(width: number, height: number, frame?: HybridFrame) {
       if (frame) {
         if (maps) maps.update(frame);

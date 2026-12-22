@@ -1,3 +1,4 @@
+import { updateGradientEnvironment } from '../gradient-environment.js';
 import * as THREE from 'three';
 import type { Liquid3DConfig } from '../../types.js';
 import { createSurfaceMaterial } from '../../materials.js';
@@ -66,7 +67,7 @@ export function createLiquid3DScene(config: Liquid3DConfig, options?: {
     key.shadow.camera = new THREE.OrthographicCamera(-16, 16, 16, -16, 0.1, 65);
   }
   if (environment.enabled) {
-    const env = createProceduralEnvironment(renderer, environment.style, environment.rotation);
+    const env = updateGradientEnvironment(scene, environment) ?? createProceduralEnvironment(renderer, environment.style, environment.rotation);
     scene.environment = env.texture;
     scene.userData.__wmDisposeProceduralEnvironment = () => {
       env.dispose();
