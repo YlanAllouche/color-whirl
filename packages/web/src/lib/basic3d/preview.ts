@@ -1,3 +1,4 @@
+import { sceneEnvironment } from './environment-key';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
 import type { SheetLighting } from './sheet-lighting';
@@ -14,6 +15,7 @@ import {
   updateSatin,
   updatePearlescent,
   updateSoftbox,
+  updateGradientEnvironment,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -74,6 +76,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
     ...config,
     textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
     lighting: { ...config.lighting, softbox: undefined },
+    environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
     camera: {}
   };
   if (normalized.bloom) {
@@ -232,6 +235,7 @@ export class Basic3DPreview {
 
     if (!needsBuild && shouldComputeSig) {
       updateSoftbox(this.scene, config.lighting);
+      updateGradientEnvironment(this.scene, config.environment);
       const { satin, pearlescent } = config.textureParams;
       if (satin) updateSatin(this.scene, satin);
       if (pearlescent) updatePearlescent(this.scene, pearlescent);

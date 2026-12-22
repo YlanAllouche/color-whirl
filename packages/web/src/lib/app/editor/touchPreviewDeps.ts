@@ -482,6 +482,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   void c.environment?.style;
   void c.environment?.intensity;
   void c.environment?.rotation;
+  void c.environment?.gradient;
   void c.shadows?.enabled;
   void c.shadows?.type;
   void c.shadows?.mapSize;

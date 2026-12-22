@@ -102,6 +102,8 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     merged.type === 'svg3d';
   if (currentIs3D && nextIs3D) {
     merged.collisions = cloneAny(current.collisions);
+    // Randomization selects only legacy styles. Keep custom gradient stops for reuse.
+    if (current.environment.gradient) merged.environment.gradient = { ...current.environment.gradient };
   }
 
   // Retain adjustments for finishes that randomization never generates.
