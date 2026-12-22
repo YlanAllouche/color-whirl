@@ -2,6 +2,7 @@ import { normalizeMoire } from './moire.js';
 import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin } from './materials.js';
 import { normalizeStudio } from './studio.js';
+import { normalizeGradientEnvironment } from './gradient-environment.js';
 import { normalizePaper } from './papercut.js';
 import type { GrazingMode, WallpaperConfig, WallpaperType } from './types/index.js';
 import { DEFAULT_CONFIG_BY_TYPE } from './defaults.js';
@@ -51,6 +52,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     merged.textureParams.pearlescent = normalizePearlescent(merged.textureParams.pearlescent);
   }
   normalizeStudio(merged.lighting);
+  normalizeGradientEnvironment(merged.environment);
   if (base.type === 'liquid3d') merged.liquid = normalizeLiquid(merged.liquid, base.liquid);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
   if (base.type === 'moire2d') merged.moire = normalizeMoire(merged.moire, base.moire);

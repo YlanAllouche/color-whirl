@@ -32,4 +32,5 @@ export { addStudioLights, updateStudioLights } from './generators/studio.js';
 export * from './generators/papercut3d/index.js';
 export * from './generators/liquid3d/index.js';
 export * from './config/softbox.js';
+export * from './config/gradient-environment.js';
 export { updateSoftbox } from './generators/softbox.js';

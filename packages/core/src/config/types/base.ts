@@ -1,3 +1,4 @@
+import type { GradientEnvironment } from '../gradient-environment.js';
 import type { SoftboxSettings } from '../softbox.js';
 
 export type TextureType = 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
@@ -378,7 +379,7 @@ export interface LightingConfig {
   ambientIntensity: number;
 }
 
-export type EnvironmentStyle = 'studio' | 'overcast' | 'sunset';
+export type EnvironmentStyle = 'studio' | 'overcast' | 'sunset' | 'gradient';
 
 export interface EnvironmentConfig {
   enabled: boolean;
@@ -387,6 +388,7 @@ export interface EnvironmentConfig {
   /** Rotation around the Y axis, in degrees */
   rotation: number;
   style: EnvironmentStyle;
+  gradient?: GradientEnvironment;
 }
 
 export type ShadowType = 'pcfsoft' | 'vsm';
