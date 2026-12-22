@@ -147,7 +147,10 @@ function installLight(scene: THREE.Scene, frame: HybridFrame, shadows: boolean) 
           uniform bool hybridShadows;
           uniform sampler2D bounceMap;
           uniform sampler2D surfaceMap;
-          uniform mat4 projectionMatrix;
+          // Three's transmission_pars_fragment supplies this for glass.
+          #ifndef USE_TRANSMISSION
+            uniform mat4 projectionMatrix;
+          #endif
         ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
           // Reconstruct only lighting. Reject probes across a silhouette or
           // crease, using distance from the local tangent plane on slopes.

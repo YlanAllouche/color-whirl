@@ -18,7 +18,8 @@ console.log(output);
 const server = await createServer({
   root: fileURLToPath(new URL('../', import.meta.url)),
   configFile: false, cacheDir: 'node_modules/.vite-benchmark',
-  optimizeDeps: { include: ['three', 'three-gpu-pathtracer', '@wallpaper-maker/core', '@wallpaper-maker/core/hybrid-trace'],
+  // Core is a linked workspace package. Rebuild its prebundle after each CLI build.
+  optimizeDeps: { force: true, include: ['three', 'three-gpu-pathtracer', '@wallpaper-maker/core', '@wallpaper-maker/core/hybrid-trace'],
     exclude: ['three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js'] },
   server: { host: '127.0.0.1', port: 5178, strictPort: true, hmr: false, watch: null }
 });
