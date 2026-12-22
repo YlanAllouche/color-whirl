@@ -1,3 +1,4 @@
+import { applyVellum } from './vellum.js';
 import { applyPearlescent } from './pearlescent.js';
 import { alignSatin, createSatin } from './satin.js';
 import * as THREE from 'three';
@@ -11,6 +12,7 @@ import { applyHalftone, getToonGradientMap } from './halftone.js';
 import { clamp } from './utils.js';
 import { applyVoronoi } from './voronoi.js';
 
+export { updateVellum } from './vellum.js';
 export { updatePearlescent } from './pearlescent.js';
 export { updateSatin } from './satin.js';
 export { applyBubbles } from './bubbles.js';
@@ -100,6 +102,7 @@ export function createStickMeshMaterial(
   }
 
   const side = face.clone();
+  if (resolved.texture === 'vellum') applyVellum(side, config.seed, resolved.textureParams.vellum);
   if (resolved.texture === 'satin') alignSatin(side);
   if (resolved.texture === 'pearlescent') applyPearlescent(side, resolved.textureParams.pearlescent);
   if (grazing?.enabled && grazing.mode === 'mix') {
@@ -281,6 +284,13 @@ export function createStickMaterial(options: {
   }
 
   switch (texture) {
+    case 'vellum': {
+      const material = new THREE.MeshPhysicalMaterial({
+        ...basePhysical, roughness: 0.94, reflectivity: 0.14, envMapIntensity: envIntensity * 0.42
+      });
+      applyVellum(material, seed, textureParams.vellum);
+      return withEmission(material);
+    }
     case 'pearlescent': {
       const material = new THREE.MeshPhysicalMaterial({
         ...basePhysical, roughness: 0.38, envMapIntensity: envIntensity

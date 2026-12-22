@@ -1,7 +1,7 @@
 import { normalizeMoire } from './moire.js';
 import { normalizeTopography } from './topography.js';
 import { normalizeLiquid } from './liquid.js';
-import { normalizePearlescent, normalizeSatin } from './materials.js';
+import { normalizePearlescent, normalizeSatin, normalizeVellum } from './materials.js';
 import { normalizeStudio } from './studio.js';
 import { normalizePaper } from './papercut.js';
 import { normalizeSculpture } from './sculpture.js';
@@ -51,6 +51,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   }
   if (merged.texture === 'pearlescent' || merged.textureParams.pearlescent !== undefined) {
     merged.textureParams.pearlescent = normalizePearlescent(merged.textureParams.pearlescent);
+  }
+  if (merged.texture === 'vellum' || merged.textureParams.vellum !== undefined) {
+    merged.textureParams.vellum = normalizeVellum(merged.textureParams.vellum);
   }
   normalizeStudio(merged.lighting);
   if (base.type === 'liquid3d') merged.liquid = normalizeLiquid(merged.liquid, base.liquid);

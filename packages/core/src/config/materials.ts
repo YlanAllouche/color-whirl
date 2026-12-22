@@ -1,9 +1,10 @@
-import type { PearlescentSettings, SatinSettings, TextureParams, TextureType } from './types/index.js';
+import type { PearlescentSettings, SatinSettings, TextureParams, TextureType, VellumSettings } from './types/index.js';
 
 export const MATERIAL_PRESETS = [
   { value: 'matte', label: 'Matte' },
   { value: 'satin', label: 'Satin' },
   { value: 'pearlescent', label: 'Pearlescent' },
+  { value: 'vellum', label: 'Vellum' },
   { value: 'glossy', label: 'Glossy' },
   { value: 'metallic', label: 'Metallic' },
   { value: 'glass', label: 'Glass' },
@@ -34,10 +35,22 @@ export function normalizePearlescent(input?: Partial<PearlescentSettings>): Pear
   return { shift: bounded('shift', -300, 300), strength: bounded('strength'), softness: bounded('softness') };
 }
 
+export const DEFAULT_VELLUM: Readonly<VellumSettings> = { diffusion: 0.7, fibers: 0.5 };
+
+export function normalizeVellum(input?: Partial<VellumSettings>): VellumSettings {
+  function unit(key: keyof VellumSettings) {
+    const value = input?.[key];
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.max(0, Math.min(1, value)) : DEFAULT_VELLUM[key];
+  }
+  return { diffusion: unit('diffusion'), fibers: unit('fibers') };
+}
+
 // Only return material fields. Switching back restores the last adjustments.
 export function materialPreset(texture: TextureType, params: TextureParams) {
   let textureParams = params;
   if (texture === 'satin') textureParams = { ...params, satin: normalizeSatin(params.satin) };
   if (texture === 'pearlescent') textureParams = { ...params, pearlescent: normalizePearlescent(params.pearlescent) };
+  if (texture === 'vellum') textureParams = { ...params, vellum: normalizeVellum(params.vellum) };
   return { texture, textureParams };
 }

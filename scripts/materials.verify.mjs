@@ -3,6 +3,34 @@ import { readFile } from 'node:fs/promises';
 import { generateWallpaper } from '../packages/cli/dist/generate.js';
 import { SOFTBOX_PRESETS, STUDIO_PRESETS, applyStudioPreset, encodeAppStateToBase64Url, normalizeWallpaperConfig } from '../packages/core/dist/index.js';
 
+export async function verifyVellum({ page, base, recipes, current, range }) {
+  const c = JSON.parse(await readFile(recipes + 'Petals.json', 'utf8'));
+  Object.assign(c, { width: 320, height: 180 });
+  c.lighting.softbox = { ...SOFTBOX_PRESETS.Window, azimuth: -135 };
+  const cfg = encodeAppStateToBase64Url({ v: 1, c, m: 'raster', f: 'png' });
+  await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
+  const picker = '.quick-side select[aria-label="Material"]';
+  await page.waitForSelector(picker);
+  const original = await current();
+  await page.select(picker, 'vellum');
+  const paper = await current();
+  assert.deepEqual(paper, { ...original, texture: 'vellum',
+    textureParams: { ...original.textureParams, vellum: { diffusion: 0.7, fibers: 0.5 } } });
+
+  await range('Vellum diffusion', 0.92);
+  const diffused = await current();
+  assert.equal(diffused.textureParams.vellum.diffusion, 0.92);
+  await range('Vellum fibers', 0.38);
+  const edited = await current();
+  assert.deepEqual(edited.textureParams.vellum, { diffusion: 0.92, fibers: 0.38 });
+  assert.deepEqual(edited.lighting, c.lighting);
+  await page.click('[aria-label=Undo]');
+  assert.deepEqual(await current(), diffused);
+  await page.click('[aria-label=Redo]');
+  assert.deepEqual(await current(), edited);
+  await compareExport(page, edited);
+}
+
 export async function verifySatin({ page, base, recipes, current, range }) {
   const sorbet = JSON.parse(await readFile(recipes + 'Sorbet.json', 'utf8'));
   const c = { ...sorbet, width: 320, height: 180 };

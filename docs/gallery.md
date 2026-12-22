@@ -24,6 +24,25 @@ The picker keeps per-color material overrides and remembers your adjustments whe
 
 Use Raster, Sheets path lighting or Hybrid for matching raster exports. The separate GPU path preview on other 3D shapes can approximate the finish. Simplified SVG export omits it.
 
+## Vellum
+
+Open [Petals](http://localhost:5173/?look=Petals) and choose **Material → Vellum**. In **All controls → Lighting**, enable **Softbox**, choose **Window** and move **Azimuth** to −135° to light the flowers from behind. Orbit around the overlapping petals. The broad faces pick up the light and the thicker-looking edges stay darker.
+
+- **Diffusion** controls how much light reaches the front from behind and wraps around the edges. Compare 0 and 0.9 under the same rear panel.
+- **Fibers** adjusts the contrast of the fine paper strands. Set it to 0 for smooth paper. Inspect the exported PNG at full size for the finest detail.
+
+Both pairs compare Matte on the left with Vellum at its defaults on the right. They use the same rear Window setting and fixed cameras at 1920 × 1080, reduced for display. In Petals (seed 1406), follow the coral flowers where they overlap the cream ones.
+
+![Petals under a rear softbox. Vellum gives the overlapping flowers softer colors and fine fibers.](materials/Petals-vellum.webp)
+
+In [Papaya](http://localhost:5173/?look=Papaya) (seed 245), compare the purple outer layers and the yellow wall around the opening.
+
+![Papaya under the same rear softbox. The paper layers brighten while the edges retain their depth.](materials/Papaya-vellum.webp)
+
+Set `"texture": "vellum"` in a 3D recipe. The optional `textureParams.vellum` block defaults to `{ "diffusion": 0.7, "fibers": 0.5 }`. Both controls range from 0 to 1. Existing recipes keep their finishes. For SVG 3D recipes with a softbox enabled, the panel now faces the artwork correctly for every finish. Previously the vertical flip reversed the panel too.
+
+Vellum approximates transmission by shading the paper with light from both sides. It keeps the original opacity and depth order, so a hidden layer cannot be seen through solid paper. It does not trace thickness, refraction or colored shadows through a stack. Fibers follow the surface across texture seams and fade below pixel size. Raster, Hybrid and Sheets path lighting use this shading. The separate GPU path preview and simplified SVG exports omit it.
+
 ## Pearlescent finish
 
 Open [Candyfloss](http://localhost:5173/?look=Candyfloss), choose **Material → Pearlescent** and orbit under fixed lights. The fronts of the spheres keep more of their base color. As the surface turns away, a violet tint shifts toward aqua. Try these controls in Essentials or All controls.

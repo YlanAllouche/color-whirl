@@ -51,6 +51,18 @@
     <input type="range" aria-label="Pearl softness" min="0" max="1" step="0.01" bind:value={pearl.softness} />
     <output>{pearl.softness.toFixed(2)}</output>
   </label>
+{:else if config.texture === 'vellum' && config.textureParams.vellum}
+  {@const vellum = config.textureParams.vellum}
+  <label title="Scatter more light through the back and around the edges of the paper.">
+    Diffusion
+    <input type="range" aria-label="Vellum diffusion" min="0" max="1" step="0.01" bind:value={vellum.diffusion} />
+    <output>{vellum.diffusion.toFixed(2)}</output>
+  </label>
+  <label title="Adjust the contrast of the fine paper fibers.">
+    Fibers
+    <input type="range" aria-label="Vellum fibers" min="0" max="1" step="0.01" bind:value={vellum.fibers} />
+    <output>{vellum.fibers.toFixed(2)}</output>
+  </label>
 {/if}
 
 <style>
