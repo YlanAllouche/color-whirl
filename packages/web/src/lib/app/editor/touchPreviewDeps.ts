@@ -382,6 +382,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.triangles?.shading?.strength;
   }
   if (c.type === 'liquid3d') void Object.values(c.liquid);
+  if (c.type === 'sculpture3d') void Object.values(c.sculpture);
   if (c.type === 'papercut3d') void Object.values(c.paper);
   if (c.type === 'triangles3d') {
     void c.prisms?.mode;

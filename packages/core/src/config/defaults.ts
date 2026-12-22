@@ -15,6 +15,7 @@ import type {
   Svg3DConfig,
   Triangles2DConfig,
   Liquid3DConfig,
+  Sculpture3DConfig,
   PaperCut3DConfig,
   Triangles3DConfig,
   WallpaperConfig,
@@ -210,6 +211,21 @@ export const DEFAULT_LIQUID3D_CONFIG: Liquid3DConfig = {
   liquid: {
     count: 14, radius: 1.55, attraction: 0.43, blendRadius: 1.3,
     viscosity: 0.35, turbulence: 0.45, rotation: 18
+  }
+};
+
+export const DEFAULT_SCULPTURE3D_CONFIG: Sculpture3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'sculpture3d',
+  seed: 42,
+  colors: ['#ff6d43', '#ffc85e', '#ee306e', '#8126b5'],
+  backgroundColor: '#180e34',
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'auto', padding: 0.9, azimuth: 8, elevation: -10 },
+  lighting: { enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.4 },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.6 },
+  sculpture: {
+    path: 'trefoil', profile: 'rounded', width: 0.92, thickness: 0.55, twist: 2,
+    taper: 0.18, bend: 0.72, repeats: 3, bands: 4, rotation: 26
   }
 };
 
@@ -622,6 +638,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   polygon2d: DEFAULT_POLYGON2D_CONFIG,
   triangles2d: DEFAULT_TRIANGLES2D_CONFIG,
   liquid3d: DEFAULT_LIQUID3D_CONFIG,
+  sculpture3d: DEFAULT_SCULPTURE3D_CONFIG,
   papercut3d: DEFAULT_PAPERCUT3D_CONFIG,
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,

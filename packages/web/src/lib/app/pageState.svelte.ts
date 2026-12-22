@@ -27,6 +27,7 @@ import {
   createSpheres3DScene,
   createSheets3DScene,
   createLiquid3DScene,
+  createSculpture3DScene,
   createPaperCut3DScene,
   createTriangles3DScene,
   createSvg3DScene,
@@ -234,6 +235,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
       state.config.type === 'liquid3d' ||
+      state.config.type === 'sculpture3d' ||
       state.config.type === 'papercut3d' ||
       state.config.type === 'sheets3d' ||
       state.config.type === 'triangles3d' ||
@@ -261,6 +263,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     state.config.type === 'popsicle' ||
       state.config.type === 'spheres3d' ||
       state.config.type === 'liquid3d' ||
+      state.config.type === 'sculpture3d' ||
       state.config.type === 'papercut3d' ||
       state.config.type === 'sheets3d' ||
       state.config.type === 'triangles3d' ||
@@ -653,7 +656,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     next.lighting = { ...current.lighting, position: { ...current.lighting.position } };
     // A 2D recipe carries unused generic camera values. Use the incoming
     // generator's camera when those values would override its opening view.
-    if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && nextType !== 'papercut3d' && nextType !== 'liquid3d' && current.type !== 'sheets3d') {
+    if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && nextType !== 'papercut3d' && nextType !== 'liquid3d' && nextType !== 'sculpture3d' && current.type !== 'sheets3d') {
       next.camera = { ...current.camera };
     }
     next.environment = { ...current.environment };
@@ -839,6 +842,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       'popsicle',
       'spheres3d',
       'liquid3d',
+      'sculpture3d',
       'papercut3d',
       'sheets3d',
       'svg3d',
@@ -998,6 +1002,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       current.type !== 'popsicle' &&
       current.type !== 'spheres3d' &&
       current.type !== 'liquid3d' &&
+      current.type !== 'sculpture3d' &&
       current.type !== 'papercut3d' &&
       current.type !== 'sheets3d' &&
       current.type !== 'triangles3d' &&
@@ -1023,6 +1028,8 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
         built = createSheets3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'liquid3d') {
         built = createLiquid3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
+      } else if (current.type === 'sculpture3d') {
+        built = createSculpture3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'papercut3d') {
         built = createPaperCut3DScene(source, { preserveDrawingBuffer: false, pixelRatio: 1 });
       } else if (current.type === 'triangles3d') {
@@ -1125,7 +1132,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   $effect(() => {
     if (state.exportFormat === 'svg' && !supportsSvgExport(state.config.type)) state.exportFormat = 'png';
     const hybrid = supportsHybrid(state.config);
-    if (((state.config.type === 'liquid3d' || state.config.type === 'papercut3d') && state.renderMode === 'path') ||
+    if (((state.config.type === 'liquid3d' || state.config.type === 'sculpture3d' || state.config.type === 'papercut3d') && state.renderMode === 'path') ||
         (!hybrid && state.renderMode === 'hybrid') ||
         (!hybrid && state.config.type !== 'sheets3d' && state.renderMode === 'path')) {
       state.renderMode = 'raster';
@@ -1165,6 +1172,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (
       state.config.type !== 'spheres3d' &&
       state.config.type !== 'liquid3d' &&
+      state.config.type !== 'sculpture3d' &&
       state.config.type !== 'papercut3d' &&
       state.config.type !== 'sheets3d' &&
       state.config.type !== 'triangles3d' &&

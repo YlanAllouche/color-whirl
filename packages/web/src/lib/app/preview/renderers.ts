@@ -246,7 +246,7 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
     return;
   }
 
-  if (config.type === 'liquid3d' || config.type === 'papercut3d' || config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
+  if (config.type === 'liquid3d' || config.type === 'sculpture3d' || config.type === 'papercut3d' || config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
     ctx.refs.fallbackCanvas = null;
     renderBasic3DOnce(ctx, quality, opts);
     return;

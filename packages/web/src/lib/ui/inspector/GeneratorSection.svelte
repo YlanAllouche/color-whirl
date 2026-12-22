@@ -2,6 +2,7 @@
   import type { WallpaperConfig } from '@wallpaper-maker/core';
 
   import Liquid3DPanel from './generator/Liquid3DPanel.svelte';
+  import Sculpture3DPanel from './generator/Sculpture3DPanel.svelte';
   import PaperCut3DPanel from './generator/PaperCut3DPanel.svelte';
   import FacadesPanel from '$lib/ui/inspector/generator/FacadesPanel.svelte';
   import EdgePanel from '$lib/ui/inspector/generator/EdgePanel.svelte';
@@ -60,6 +61,8 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   <Spheres3DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'liquid3d'}
   <Liquid3DPanel {config} {isLocked} {toggleLock} />
+{:else if config.type === 'sculpture3d'}
+  <Sculpture3DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'papercut3d'}
   <PaperCut3DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'sheets3d'}
