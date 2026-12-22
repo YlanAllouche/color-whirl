@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { WallpaperConfig } from './../types.js';
-import { createSurfaceMaterial } from './../materials.js';
+import type { WallpaperConfig } from '../types.js';
+import { createSurfaceMaterial } from '../materials.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { addStudioLights } from './studio.js';
