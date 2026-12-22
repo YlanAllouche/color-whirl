@@ -1,6 +1,7 @@
 import { createPreviewTracer } from '../preview-tracer';
 import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
+import { disposeGradientEnvironment } from '@wallpaper-maker/core';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { addStudioLights, buildBubbles, buildBubblesSeed, resolvePaletteConfig } from '@wallpaper-maker/core';
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
@@ -70,6 +71,7 @@ export class PopsiclePathTracer {
     }
     this.bvhWorker = null;
 
+    if (this.pathScene) disposeGradientEnvironment(this.pathScene);
     this.pathScene = null;
     this.pathCamera = null;
     this.lastPathPreviewW = 0;
@@ -134,6 +136,7 @@ export class PopsiclePathTracer {
 
       this.lastPathSceneKey = sceneKey;
       this.lastPathCameraKey = cameraKey;
+      if (this.pathScene) disposeGradientEnvironment(this.pathScene);
       this.pathScene?.traverse((obj) => {
         const mesh = obj as any;
         if (mesh.geometry?.dispose) mesh.geometry.dispose();
@@ -549,13 +552,7 @@ export class PopsiclePathTracer {
     }
 
     // Environment
-    if (config.environment.enabled) {
-      scene.environment = this.envCache.get(this.renderer, config.environment.style);
-      const rotRad = degToRad(config.environment.rotation);
-      if ('environmentRotation' in scene) {
-        (scene as any).environmentRotation = new THREE.Euler(0, rotRad, 0);
-      }
-    }
+    this.envCache.apply(scene, this.renderer, config.environment);
 
     const safeStickOpacity = clamp(Number.isFinite(Number(config.stickOpacity)) ? Number(config.stickOpacity) : 1.0, 0, 1);
     const nColors = Math.max(1, config.colors.length);

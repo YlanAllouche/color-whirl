@@ -1,3 +1,4 @@
+import { updateGradientEnvironment } from '../gradient-environment.js';
 import { addSceneLighting } from '../studio.js';
 import * as THREE from 'three';
 import type { Triangles3DConfig, EnvironmentStyle } from '../../types.js';
@@ -78,7 +79,7 @@ export function createTriangles3DScene(
     const style: EnvironmentStyle =
       config.environment.style === 'overcast' || config.environment.style === 'sunset' ? config.environment.style : 'studio';
     const rot = Number(config.environment.rotation) || 0;
-    const env = createProceduralEnvironment(renderer, style, rot);
+    const env = updateGradientEnvironment(scene, config.environment) ?? createProceduralEnvironment(renderer, style, rot);
     envDisposable = env;
     scene.environment = env.texture;
 

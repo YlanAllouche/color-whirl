@@ -1,4 +1,5 @@
 import { createHybridView, hybridSamples, type HybridConfig, type HybridFrame } from '@wallpaper-maker/core';
+import { sceneEnvironment, tracedEnvironment } from './environment-key';
 import { LightingCache } from './lighting-cache';
 
 type View = ReturnType<typeof createHybridView>;
@@ -11,6 +12,7 @@ export class HybridLighting extends LightingCache<HybridFrame> {
     const lighting = { ...config.lighting, fillColor: undefined, rimColor: undefined, rimStrength: undefined, softbox: undefined };
     const key = JSON.stringify({
       ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
+      environment: tracedEnvironment(config.environment),
       shadows: null, bloom: null, rendering: null, backgroundColor: null
     });
     return this.run(key, hybridSamples(config), signal, update, () => {
@@ -43,7 +45,10 @@ export class HybridPreview {
   render(config: HybridConfig, host: HTMLElement, final: boolean,
     size: { previewWidth: number; previewHeight: number; cssWidth: number; cssHeight: number },
     onSamples: (count: number) => void, onError: (message: string | null) => void) {
-    const key = JSON.stringify({ ...config, lighting: { ...config.lighting, softbox: undefined } });
+    const key = JSON.stringify({
+      ...config, lighting: { ...config.lighting, softbox: undefined },
+      environment: sceneEnvironment(config.environment, true)
+    });
     if (this.key !== key || !this.view) {
       this.controller?.abort();
       this.controller = undefined;
@@ -56,6 +61,7 @@ export class HybridPreview {
     }
     const view = this.view;
     view.updateSoftbox(config.lighting);
+    view.updateGradientEnvironment(config.environment);
     this.width = size.previewWidth;
     this.height = size.previewHeight;
     this.canvas.style.width = size.cssWidth + 'px';

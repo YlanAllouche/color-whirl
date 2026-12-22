@@ -1,3 +1,4 @@
+import { disposeGradientEnvironment } from '@wallpaper-maker/core';
 import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -22,7 +23,6 @@ import {
   autoFitOrthoCameraToBox,
   computeBounds,
   computeBoundsPerStick,
-  degToRad,
   getStackingOffset,
   getStickDimensions,
   symmetricBoxFromSize
@@ -111,6 +111,7 @@ export class PopsicleRasterPipeline {
   }
 
   dispose(): void {
+    disposeGradientEnvironment(this.scene);
     for (const g of this.stickGeometryCache.values()) g.dispose();
     this.stickGeometryCache.clear();
     for (const m of this.stickMaterialCache.values()) disposeMaterial(m);
@@ -181,20 +182,7 @@ export class PopsicleRasterPipeline {
     }
 
     // Environment (reflections)
-    if (effective.environment.enabled) {
-      this.scene.environment = this.envCache.get(this.renderer, effective.environment.style);
-
-      const rotRad = degToRad(effective.environment.rotation);
-      // Optional (three r180+): rotate environment sampling without regenerating PMREM.
-      if ('environmentRotation' in this.scene) {
-        (this.scene as any).environmentRotation = new THREE.Euler(0, rotRad, 0);
-      }
-    } else {
-      this.scene.environment = null;
-      if ('environmentRotation' in this.scene) {
-        (this.scene as any).environmentRotation = new THREE.Euler(0, 0, 0);
-      }
-    }
+    this.envCache.apply(this.scene, this.renderer, effective.environment);
 
     // Geometry + instances
     const safeStickOpacity = clamp(Number.isFinite(Number(effective.stickOpacity)) ? Number(effective.stickOpacity) : 1.0, 0, 1);
@@ -697,13 +685,7 @@ export async function renderRasterToCanvas(config: PopsicleConfig): Promise<HTML
   }
 
   // Environment
-  if (config.environment.enabled) {
-    scene.environment = envCache.get(renderer, config.environment.style);
-    const rotRad = degToRad(config.environment.rotation);
-    if ('environmentRotation' in scene) {
-      (scene as any).environmentRotation = new THREE.Euler(0, rotRad, 0);
-    }
-  }
+  envCache.apply(scene, renderer, config.environment);
 
   // Geometry + sticks
   const safeStickOpacity = clamp(Number.isFinite(Number(config.stickOpacity)) ? Number(config.stickOpacity) : 1.0, 0, 1);
@@ -820,6 +802,7 @@ export async function renderRasterToCanvas(config: PopsicleConfig): Promise<HTML
   }
 
   // Cleanup: keep canvas pixels intact.
+  disposeGradientEnvironment(scene);
   envCache.dispose();
   renderer.dispose();
 

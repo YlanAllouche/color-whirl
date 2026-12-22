@@ -1,3 +1,4 @@
+import { updateGradientEnvironment } from '../gradient-environment.js';
 import { addSceneLighting } from '../studio.js';
 import * as THREE from 'three';
 import type { PopsicleConfig, EnvironmentStyle, BubblesConfig } from '../../types.js';
@@ -379,7 +380,7 @@ export function createPopsicleScene(
     const style: EnvironmentStyle =
       environment.style === 'overcast' || environment.style === 'sunset' ? environment.style : 'studio';
     const rot = Number(environment.rotation) || 0;
-    const env = createProceduralEnvironment(renderer, style, rot);
+    const env = updateGradientEnvironment(scene, environment) ?? createProceduralEnvironment(renderer, style, rot);
     envDisposable = env;
     scene.environment = env.texture;
 

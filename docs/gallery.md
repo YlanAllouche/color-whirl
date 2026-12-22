@@ -131,6 +131,19 @@ From left to right, each row shows **Off**, **Window at size 5** and **Window at
 
 Old JSON omits `lighting.softbox`. Add `"softbox": { "enabled": true }` inside `lighting` for Window. Save JSON stores the settings directly in plain recipes or under `c.lighting.softbox` in a v1 state. Reopen the file or run `pnpm cli --config @studio.json --output studio.png`. Older builds ignore the panel.
 
+## Gradient environments
+
+In **All controls → Global → Render**, enable **Environment (Reflections)** and set **Env Style** to **Gradient**. Try **Aurora** on [Candyfloss](http://localhost:5173/?look=Candyfloss), then move **Env Rotation** from 0° to 150°. Watch the brightest part of each sphere move while the dark gaps stay the same color. Use **Tilt** to raise or lower the horizon and **Env Intensity** to adjust the whole light. The backdrop still comes from `backgroundColor`.
+
+![Studio, Aurora at 0° and 150°, and Ember on Candyfloss and Citadel. Each pair shows the original finish and Pearl with a Window softbox.](gradient-environments.webp)
+
+Each row holds the saved seed, manual camera, palette and 1920 × 1080 resolution fixed. The first row for each look uses its original finish in Raster. The second uses Pearl with the Window softbox in 24-sample Hybrid. Both middle columns use the same Aurora colors, tilt and intensity (1.2). Compare the broad highlight on Candyfloss (seed 1147) and the changing face colors on Citadel (seed 1258).
+
+- **Aurora**, **Ember** and **Linen** change sky, horizon, ground and tilt together. Edit any stop independently. Presets leave rotation, intensity, softboxes, direct lights and materials alone. Switching styles retains your gradient. Lock **Env Style** to keep it selected during randomization.
+- **Lighting model.** Three linear-light color bands blend across a 256 × 128 half-float panorama. A broad, brighter region near the horizon gives rotation a visible direction. This approximates distant light without local parallax or cast shadows. Cel surfaces ignore reflections. Bloom can spill across silhouette edges.
+- **Raster, Hybrid and Sheets** use prefiltered environment lighting on the visible surfaces. Hybrid and Sheets approximate bounced environment light with a neutral ambient term. Changing a stop rebuilds the panorama and its reflection filter. Tilt and rotation reuse both. All three edits redraw the surface without retracing. Changing intensity or toggling the environment changes traced ambient and can restart the worker. The separate GPU path preview samples the panorama directly and restarts accumulation. It remains preview-only. SVG omits lighting.
+- **Recipes.** Existing styles and defaults are unchanged. Set `environment.style` to `"gradient"` on an enabled environment for Aurora. Optional `environment.gradient` holds `sky`, `horizon`, `ground` as six-digit hex colors and `tilt` in degrees from −90 to 90. Rotation and intensity stay on `environment`. Save JSON and run `pnpm cli --config @studio.json --output studio.png` to reproduce the export.
+
 ## Path traced lighting for Sheets
 
 Open [Pearl](http://localhost:5173/?look=Pearl&mode=path), [Cobalt](http://localhost:5173/?look=Cobalt&mode=path) or [Prism](http://localhost:5173/?look=Prism&mode=path). Switch **Lighting** in Essentials or **Render → Mode** in All controls. Try moving the light across the stack, then look inside the lower bend. Prism makes it easier to see light picking up color from nearby sheets.

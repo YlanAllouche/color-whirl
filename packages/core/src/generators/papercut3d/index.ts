@@ -1,3 +1,4 @@
+import { updateGradientEnvironment } from '../gradient-environment.js';
 import * as THREE from 'three';
 import type { PaperCut3DConfig } from '../../types.js';
 import { createSurfaceMaterial } from '../../materials.js';
@@ -50,7 +51,7 @@ export function createPaperCut3DScene(config: PaperCut3DConfig, options?: {
     key.shadow.camera = new THREE.OrthographicCamera(-extent, extent, extent, -extent, 0.1, 90);
   }
   if (environment.enabled) {
-    const env = createProceduralEnvironment(renderer, environment.style, environment.rotation);
+    const env = updateGradientEnvironment(scene, environment) ?? createProceduralEnvironment(renderer, environment.style, environment.rotation);
     scene.environment = env.texture;
     scene.userData.__wmDisposeProceduralEnvironment = () => {
       env.dispose();

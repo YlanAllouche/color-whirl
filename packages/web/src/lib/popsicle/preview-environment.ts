@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { EnvironmentStyle } from '@wallpaper-maker/core';
+import { updateGradientEnvironment, type EnvironmentStyle, type EnvironmentConfig } from '@wallpaper-maker/core';
 
 function createProceduralEquirectDataTexture(style: EnvironmentStyle): THREE.DataTexture {
   const width = 256;
@@ -80,7 +80,15 @@ function createProceduralEquirectDataTexture(style: EnvironmentStyle): THREE.Dat
 export class EnvironmentCache {
   private envTargets = new Map<EnvironmentStyle, THREE.WebGLRenderTarget>();
 
-  get(renderer: THREE.WebGLRenderer, style: EnvironmentStyle): THREE.Texture {
+  apply(scene: THREE.Scene, renderer: THREE.WebGLRenderer, env: EnvironmentConfig) {
+    if (updateGradientEnvironment(scene, env)) return;
+    scene.environment = env.enabled ? this.get(renderer, env.style) : null;
+    if ('environmentRotation' in scene) {
+      scene.environmentRotation = new THREE.Euler(0, env.enabled ? THREE.MathUtils.degToRad(env.rotation) : 0, 0);
+    }
+  }
+
+  private get(renderer: THREE.WebGLRenderer, style: EnvironmentStyle): THREE.Texture {
     const existing = this.envTargets.get(style);
     if (existing) return existing.texture;
 

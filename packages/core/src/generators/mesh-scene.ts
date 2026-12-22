@@ -4,6 +4,7 @@ import { createSurfaceMaterial } from '../materials.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { addStudioLights } from './studio.js';
+import { updateGradientEnvironment } from './gradient-environment.js';
 import { createProceduralEnvironment } from './triangles3d/utils.js';
 
 export interface MeshSceneOptions {
@@ -43,7 +44,7 @@ export function createMeshScene(
     key.shadow.camera = new THREE.OrthographicCamera(-16, 16, 16, -16, 0.1, 65);
   }
   if (environment.enabled) {
-    const env = createProceduralEnvironment(renderer, environment.style, environment.rotation);
+    const env = updateGradientEnvironment(scene, environment) ?? createProceduralEnvironment(renderer, environment.style, environment.rotation);
     scene.environment = env.texture;
     scene.userData.__wmDisposeProceduralEnvironment = () => {
       env.dispose();

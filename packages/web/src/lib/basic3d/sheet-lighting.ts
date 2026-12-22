@@ -1,5 +1,6 @@
 import { Scene } from 'three';
 import { addSheetLayers, createSheetLightInput, type SheetLightFrame, type Sheets3DConfig } from '@wallpaper-maker/core';
+import { tracedEnvironment } from './environment-key';
 import { LightingCache } from './lighting-cache';
 
 export class SheetLighting extends LightingCache<SheetLightFrame> {
@@ -11,6 +12,7 @@ export class SheetLighting extends LightingCache<SheetLightFrame> {
     const key = JSON.stringify({
       ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
       width: 0, height: 0, camera: null, bloom: null, rendering: null, backgroundColor: null,
+      environment: tracedEnvironment(config.environment),
       sheets: { ...config.sheets, roughness: 0, rimLight: 0, occlusion: 0, halo: 0, sheen: 0, sheenColor: null }
     });
     return this.run(key, config.sheets.traceSamples, signal, update, () => {

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyTopography } from './topography.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
+import { verifyGradientEnvironment } from './gradient-environment.verify.mjs';
 
 const base = process.env.EDITOR_URL || 'http://localhost:5173';
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
@@ -292,6 +293,7 @@ try {
   const keyLock = lighting + ' .colors button.setting-title:has(+ input[aria-label="Key light color"])';
   await page.click(enableLock);
   const softbox = await verifySoftbox({ page, current, lighting, colored });
+  await verifyGradientEnvironment({ page, current });
   await page.click(keyLock);
   await page.click(lighting + ' .panel-randomize');
   const randomized = await current();

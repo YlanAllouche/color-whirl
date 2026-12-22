@@ -1,6 +1,7 @@
 import { createPreviewTracer } from '../preview-tracer';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
+import { sceneEnvironment } from './environment-key';
 import type { SheetLighting } from './sheet-lighting';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -17,6 +18,7 @@ import {
   updatePearlescent,
   updateVellum,
   updateSoftbox,
+  updateGradientEnvironment,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -77,6 +79,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
     ...config,
     textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
     lighting: { ...config.lighting, softbox: undefined },
+    environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
     camera: {}
   };
   if (normalized.bloom) {
@@ -234,6 +237,7 @@ export class Basic3DPreview {
     if (!this.renderer || !this.scene || !this.camera) return;
 
     if (!needsBuild && shouldComputeSig) {
+      updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
       const { satin, pearlescent, vellum } = config.textureParams;
       if (vellum) updateVellum(this.scene, vellum);

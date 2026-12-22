@@ -3,6 +3,7 @@ import { normalizeTopography } from './topography.js';
 import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin, normalizeVellum } from './materials.js';
 import { normalizeStudio } from './studio.js';
+import { normalizeGradientEnvironment } from './gradient-environment.js';
 import { normalizePaper } from './papercut.js';
 import { normalizeSculpture } from './sculpture.js';
 import type { GrazingMode, WallpaperConfig, WallpaperType } from './types/index.js';
@@ -56,6 +57,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     merged.textureParams.vellum = normalizeVellum(merged.textureParams.vellum);
   }
   normalizeStudio(merged.lighting);
+  normalizeGradientEnvironment(merged.environment);
   if (base.type === 'liquid3d') merged.liquid = normalizeLiquid(merged.liquid, base.liquid);
   if (base.type === 'sculpture3d') merged.sculpture = normalizeSculpture(merged.sculpture, base.sculpture);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
