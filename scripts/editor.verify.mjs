@@ -212,9 +212,11 @@ try {
     }
     console.log('Opened',name,type);
   }
-  // The last generator visited depends on the gallery filenames.
-  await pick(byType.get('polygon2d'));
+  // Mobile emulation reloads the page. Select the fixture after that reload
+  // so it cannot race the previous page's debounced URL update.
   await page.setViewport({ width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:3 });
+  await page.waitForSelector('.gallery-btn');
+  await pick(byType.get('polygon2d'));
   await page.waitForSelector('.canvas-host canvas');
   await page.waitForFunction(() => document.querySelector('.quick-side select')?.value === 'polygon2d');
   await open();
