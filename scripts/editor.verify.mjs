@@ -1,3 +1,4 @@
+import { verifyHybridGlass } from './hybrid-glass.verify.mjs';
 import { verifySoftbox } from './softbox.verify.mjs';
 import { verifyPearlescent, verifySatin } from './materials.verify.mjs';
 import assert from 'node:assert/strict';
@@ -301,6 +302,7 @@ try {
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });
+  await verifyHybridGlass(recipes);
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {
