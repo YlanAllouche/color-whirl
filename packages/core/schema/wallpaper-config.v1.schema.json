@@ -66,10 +66,17 @@
       "items": { "type": "string" }
     },
     "backgroundColor": { "type": "string" },
-    "texture": { "type": "string", "examples": ["matte", "satin", "pearlescent", "glossy"] },
+    "texture": { "type": "string", "examples": ["matte", "satin", "pearlescent", "vellum", "glossy"] },
     "textureParams": {
       "type": "object",
       "properties": {
+        "vellum": {
+          "type": "object",
+          "properties": {
+            "diffusion": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
+            "fibers": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 }
+          }
+        },
         "pearlescent": {
           "type": "object",
           "properties": {
