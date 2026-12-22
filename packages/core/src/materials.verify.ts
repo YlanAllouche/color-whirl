@@ -10,7 +10,7 @@ import {
 const afterglow = STUDIO_PRESETS.find(p => p.name === 'Afterglow');
 assert.ok(afterglow);
 
-for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d', 'papercut3d']) {
+for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d', 'liquid3d', 'papercut3d']) {
   const original = normalizeWallpaperConfig({
     type, texture: 'matte', seed: 43, width: 720, height: 405,
     colors: ['#241650', '#feaa89'], backgroundColor: '#224466',

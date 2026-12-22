@@ -16,7 +16,7 @@ assert.deepEqual(settings({ shift: 360, strength: 2, softness: 0 }), { shift: 30
 const moonrise = STUDIO_PRESETS.find(p => p.name === 'Moonrise');
 assert.ok(moonrise);
 const edited = { shift: -135, strength: 0.64, softness: 0.32 };
-for (const type of ['spheres3d', 'sheets3d', 'triangles3d', 'papercut3d', 'svg3d', 'popsicle']) {
+for (const type of ['spheres3d', 'sheets3d', 'triangles3d', 'liquid3d', 'papercut3d', 'svg3d', 'popsicle']) {
   const config = normalizeWallpaperConfig({ type, texture: 'satin', textureParams: { satin: { direction: 62 } } });
   assert.equal(config.textureParams.pearlescent, undefined);
   config.lighting = applyStudioPreset(config.lighting, moonrise);

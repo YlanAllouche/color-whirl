@@ -2,7 +2,7 @@ import { cloneTextureParams } from '$lib/app/config/materials';
 import { DEFAULT_CONFIG, type WallpaperConfig, type WallpaperType, DEFAULT_CONFIG_BY_TYPE } from '@wallpaper-maker/core';
 
 export function supportsSvgExport(type: WallpaperType): boolean {
-  return type !== 'sheets3d' && type !== 'papercut3d' && type !== 'fluidink2d' && type !== 'moire2d';
+  return type !== 'sheets3d' && type !== 'liquid3d' && type !== 'papercut3d' && type !== 'fluidink2d' && type !== 'moire2d';
 }
 
 function cloneAny<T>(value: T): T {
@@ -57,6 +57,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
   } as any;
 
   switch (src.type) {
+    case 'liquid3d':
     case 'papercut3d':
       return cloneAny(src);
     case 'popsicle':

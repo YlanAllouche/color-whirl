@@ -1,6 +1,6 @@
 import { Sampled2DPreview } from './sampled-2d';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
-import { renderWallpaperToCanvas, shouldSupersampleSheets, supportsHybrid } from '@wallpaper-maker/core';
+import { interactiveLiquid, renderWallpaperToCanvas, shouldSupersampleSheets, supportsHybrid } from '@wallpaper-maker/core';
 
 import type { PopsiclePreview, PreviewRenderMode } from '$lib/popsicle/preview';
 import { Basic3DPreview, type Basic3DType } from '$lib/basic3d/preview';
@@ -90,7 +90,8 @@ function renderBasic3DOnce(
   const canvasHost = ctx.canvasHost();
   if (!canvasContainer || !canvasHost) return;
 
-  const config = ctx.getConfig();
+  const current = ctx.getConfig();
+  const config = current.type === 'liquid3d' && quality === 'interactive' ? interactiveLiquid(current) : current;
   const aspect = config.width / config.height;
   // The sheet highlights can be thinner than a CSS pixel. Supersample them
   // even at 1x, and let the browser resolve the image at its displayed size.
@@ -214,7 +215,8 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
     const preview = ctx.refs.hybridPreview ??= new HybridPreview(ctx.hybridLighting);
     const size = getFallbackPreviewSize(host, config.width / config.height, quality, Math.max(1, window.devicePixelRatio));
     try {
-      preview.render(config, host, quality === 'final', size, ctx.onLightSamples, ctx.setRenderError);
+      const effective = config.type === 'liquid3d' && quality === 'interactive' ? interactiveLiquid(config) : config;
+      preview.render(effective, host, quality === 'final', size, ctx.onLightSamples, ctx.setRenderError);
     } catch (error) {
       ctx.setRenderError(error instanceof Error ? error.message : String(error));
     }
@@ -244,7 +246,7 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
     return;
   }
 
-  if (config.type === 'papercut3d' || config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
+  if (config.type === 'liquid3d' || config.type === 'papercut3d' || config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
     ctx.refs.fallbackCanvas = null;
     renderBasic3DOnce(ctx, quality, opts);
     return;

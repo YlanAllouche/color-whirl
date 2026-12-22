@@ -11,7 +11,7 @@ config.lighting.traceSamples = 500;
 assert.equal(hybridSamples(config), 128);
 config.lighting.traceSamples = 12;
 assert.deepEqual(Object.values(DEFAULT_CONFIG_BY_TYPE).filter(supportsHybrid).map(c => c.type).sort(),
-  ['papercut3d', 'popsicle', 'spheres3d', 'svg3d', 'triangles3d']);
+  ['liquid3d', 'papercut3d', 'popsicle', 'spheres3d', 'svg3d', 'triangles3d']);
 
 const scene = new Scene();
 const camera = new OrthographicCamera(-2, 2, 2, -2, 0.1, 10);

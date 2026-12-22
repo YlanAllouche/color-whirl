@@ -1,3 +1,4 @@
+import { createLiquid3DScene, renderLiquid3DToCanvas } from './liquid3d/index.js';
 import { createPaperCut3DScene, renderPaperCut3DToCanvas } from './papercut3d/index.js';
 import * as THREE from 'three';
 import type {
@@ -57,6 +58,8 @@ export function createWallpaperScene(
       return createPopsicleScene(config as PopsicleConfig, options);
     case 'papercut3d':
       return createPaperCut3DScene(config, options);
+    case 'liquid3d':
+      return createLiquid3DScene(config, options);
     case 'spheres3d':
       return createSpheres3DScene(config as Spheres3DConfig, options);
     case 'sheets3d':
@@ -76,6 +79,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderPopsicleToCanvas(config as PopsicleConfig, canvas);
     case 'papercut3d':
       return renderPaperCut3DToCanvas(config, canvas);
+    case 'liquid3d':
+      return renderLiquid3DToCanvas(config, canvas);
     case 'spheres3d':
       return renderSpheres3DToCanvas(config as Spheres3DConfig, canvas);
     case 'sheets3d':

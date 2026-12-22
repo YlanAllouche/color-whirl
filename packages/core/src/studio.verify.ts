@@ -5,7 +5,7 @@ import { applyStudioPreset, STUDIO_PRESETS, studioSettings } from './config/stud
 import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from './types.js';
 import { decodeAppStateFromBase64Url, encodeAppStateToBase64Url } from './state.js';
 
-for (const type of ['spheres3d', 'triangles3d', 'popsicle', 'sheets3d', 'svg3d', 'papercut3d']) {
+for (const type of ['spheres3d', 'triangles3d', 'popsicle', 'sheets3d', 'svg3d', 'liquid3d', 'papercut3d']) {
   const config = normalizeWallpaperConfig({ type, lighting: { traceSamples: 12 } });
   const original = structuredClone(config);
   assert.equal(config.lighting.keyColor, undefined);

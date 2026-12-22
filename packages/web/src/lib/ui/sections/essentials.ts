@@ -1,4 +1,5 @@
 import { gridControls, grids } from '../inspector/generator/moire';
+import { liquidControls } from '../inspector/generator/liquidControls';
 import { paperControls } from '../inspector/generator/paperControls';
 import { fluidInkControls } from '../inspector/generator/fluidInk';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
@@ -14,6 +15,8 @@ function range<T extends object, K extends keyof T>(object: T, key: K, label: st
 
 export function controls(c: WallpaperConfig) {
   switch (c.type) {
+    case 'liquid3d': return liquidControls.filter(control => control.key !== 'rotation').map(({ key, label, min, max, step }) =>
+      range(c.liquid, key, label, min, max, step));
     case 'papercut3d': return paperControls.filter(control => control.quick).map(({ key, label, min, max, step }) =>
       range(c.paper, key, label, min, max, step));
     case 'sheets3d': {

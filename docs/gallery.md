@@ -120,6 +120,20 @@ Try **8** light samples for quick edits, **24** for the default render or **64**
 
 **Save JSON** keeps Hybrid in the v1 editor state with `m` set to `hybrid`. Open the file through Gallery or run `pnpm cli --config @Candyfloss.json --output Candyfloss.png`. Plain recipes still open in Raster. Older versions need the recipe under `c` to reproduce the raster look.
 
+## Liquid
+
+Start with [Gumball](http://localhost:5173/?look=Gumball). Increase **Attraction** to pull the droplets toward the center. Increase **Blend radius** to form wider bridges between nearby drops without moving their centers. A lone drop keeps its radius.
+
+![Two Satin droplets separated, joined by a narrow neck and merged into one broad shape](liquid.webp)
+
+From left to right, **Attraction** is 0.57, 0.65 and 0.74. Each render uses seed 22, two droplets, size 1.5, blend radius 1.5, viscosity 0, turbulence 0.08 and rotation 8°. The manual camera stays at zoom 1.75, horizontal pan 2 and zero azimuth and elevation. Orbit at 0.65 to inspect the join.
+
+- [Ion Bloom](http://localhost:5173/?look=Ion%20Bloom&mode=hybrid) pairs Satin with colored Studio lights. Try rotating the Satin direction, then switching to Matte with the same camera.
+- [Quicksilver](http://localhost:5173/?look=Quicksilver) uses Metallic. Lower **Viscosity** for rounder drops. Raise it to stretch the liquid along its flow. **Turbulence** bends the flow, and **All controls → Liquid → Rotation** turns the whole composition.
+- Each connected surface takes one swatch, starting with the most triangles and cycling through the palette. When two drops merge they share a finish. Merging, separating or changing geometry quality can reassign swatches.
+
+Liquid builds a static surface from seeded volumes. It does not simulate motion over time. Shape edits use a coarse mesh until the preview settles. Tiny droplets or very thin bridges can disappear between grid samples. Raise geometry quality to resolve finer features. Raster and Hybrid support PNG, JPEG and WebP. Save JSON in Hybrid to preserve the lighting mode for the CLI. Older versions do not recognize `liquid3d`.
+
 ## Paper Cut
 
 Start with [Abyssal](http://localhost:5173/?look=Abyssal&mode=hybrid) for nine blue-green layers. Switch between Raster and Hybrid to compare the shadows inside the folds. Try [Papaya](http://localhost:5173/?look=Papaya&mode=hybrid) for warm reflected light or [Porcelain Moon](http://localhost:5173/?look=Porcelain%20Moon) for a minimal off-center cut.
@@ -167,7 +181,7 @@ Undo and Redo keep up to 40 recipe snapshots in the current session. Use the too
 - The much earlier experimental Sheets generator on the original branch used scattered pieces. Its count, spread, depth, center bias, radial flow, stagger, width and length ranges, bend and jitter parameters have no direct equivalent in the folded surfaces. Those files can load but will look different. Extreme angles or tight folds may expose intersections. Shading approximates reflected light.
 - Randomization can now choose new effects. Save the complete recipe for repeatability. A seed alone does not freeze the randomizer. Older builds will ignore the new effects. The new fields are present in normalized TypeScript configs.
 - The settled 2D preview now uses the output dimensions up to 16,777,216 pixels. Above that, the editor uses a scaled preview. Pixel-based patterns can change when the output dimensions change. Interactive previews can temporarily simplify expensive scenes. Existing PNG generation for old 2D recipes is unchanged.
-- Use raster export for Sheets and Paper Cut. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
+- Use raster export for Sheets, Paper Cut and Liquid. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
 
 ## Maintaining the gallery
 

@@ -46,7 +46,7 @@
           <option value="raster">Raster</option>
           {#if supportsHybrid(config)}
             <option value="hybrid">Hybrid</option>
-            {#if config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
+            {#if config.type !== 'liquid3d' && config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
           {:else}
             <option value="path">Path traced</option>
           {/if}

@@ -13,7 +13,7 @@ assert.deepEqual(normalizeSoftbox({
   enabled: 'true', size: Infinity, shape: 'constructor', power: -1, softness: 10,
   elevation: 180, rotation: -500, azimuth: '20'
 }), { ...SOFTBOX_PRESETS.Window, enabled: false, power: 0, softness: 1, elevation: 85, rotation: -90 });
-for (const type of ['spheres3d', 'triangles3d', 'papercut3d', 'popsicle', 'svg3d', 'sheets3d']) {
+for (const type of ['spheres3d', 'triangles3d', 'liquid3d', 'papercut3d', 'popsicle', 'svg3d', 'sheets3d']) {
   const config = normalizeWallpaperConfig({ type, texture: 'satin' });
   assert.equal('softbox' in config.lighting, false);
   for (const softbox of Object.values(SOFTBOX_PRESETS)) {
