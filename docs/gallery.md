@@ -134,6 +134,20 @@ From left to right, **Attraction** is 0.57, 0.65 and 0.74. Each render uses seed
 
 Liquid builds a static surface from seeded volumes. It does not simulate motion over time. Shape edits use a coarse mesh until the preview settles. Tiny droplets or very thin bridges can disappear between grid samples. Raise geometry quality to resolve finer features. Raster and Hybrid support PNG, JPEG and WebP. Save JSON in Hybrid to preserve the lighting mode for the CLI. Older versions do not recognize `liquid3d`.
 
+## Sculpture
+
+Start with [Undula](http://localhost:5173/?look=Undula). Set **Twist turns** and **Taper** to zero. Follow the blue edge around the opening, then set **Twist turns** to −2 and raise **Taper** to 0.74. Orbit the loop to see where the ribbon passes behind itself.
+
+![The same pearlescent loop with no twist, two reverse turns, then two reverse turns and a deep taper](sculpture.webp)
+
+The comparison keeps Undula’s seed 104, palette, Strip softbox and camera angles fixed. Set zoom to 1.15 and both pan offsets to zero to match the framing.
+
+- [Parade](http://localhost:5173/?look=Parade) wraps twelve matte color bands around a trefoil. Lower **Thickness** to flatten the oval. **Color bands** cycles through the palette around the profile. Set it to 1 for a single finish in the first color.
+- [Orrery](http://localhost:5173/?look=Orrery&mode=hybrid) sweeps a fluted gold profile around a five-crossing knot. Compare **Fluted** with **Rounded rectangle** under the same light. Change **Bend** to vary the depth of the crossings.
+- **Width** is relative to the clearance at the tightest curve or crossing. **Repeats** sets the number of narrow sections and, on a loop, the number of bends. The seed sets the starting profile angle and taper position. Whole turns keep every band continuous at the join. Use **All controls → Sculpture → Rotation** to turn the entire shape.
+
+Sculpture supports Raster and Hybrid with PNG, JPEG and WebP output. Save JSON in Hybrid to keep that mode for the CLI. Very thin profiles soften the fluting. At extreme taper, fine edges can fall below a pixel in a thumbnail. Older builds do not recognize `sculpture3d`.
+
 ## Paper Cut
 
 Start with [Abyssal](http://localhost:5173/?look=Abyssal&mode=hybrid) for nine blue-green layers. Switch between Raster and Hybrid to compare the shadows inside the folds. Try [Papaya](http://localhost:5173/?look=Papaya&mode=hybrid) for warm reflected light or [Porcelain Moon](http://localhost:5173/?look=Porcelain%20Moon) for a minimal off-center cut.
@@ -181,7 +195,7 @@ Undo and Redo keep up to 40 recipe snapshots in the current session. Use the too
 - The much earlier experimental Sheets generator on the original branch used scattered pieces. Its count, spread, depth, center bias, radial flow, stagger, width and length ranges, bend and jitter parameters have no direct equivalent in the folded surfaces. Those files can load but will look different. Extreme angles or tight folds may expose intersections. Shading approximates reflected light.
 - Randomization can now choose new effects. Save the complete recipe for repeatability. A seed alone does not freeze the randomizer. Older builds will ignore the new effects. The new fields are present in normalized TypeScript configs.
 - The settled 2D preview now uses the output dimensions up to 16,777,216 pixels. Above that, the editor uses a scaled preview. Pixel-based patterns can change when the output dimensions change. Interactive previews can temporarily simplify expensive scenes. Existing PNG generation for old 2D recipes is unchanged.
-- Use raster export for Sheets, Paper Cut and Liquid. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
+- Use raster export for Sheets, Paper Cut, Liquid and Sculpture. SVG output for the other 3D types is a simplified vector representation. JSON import accepts a recipe or a v1 editor state with a recipe, up to 5 MiB, 16,384 pixels per side and 67,108,864 pixels total. Use files from a trusted source.
 
 ## Maintaining the gallery
 
