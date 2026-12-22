@@ -1,5 +1,5 @@
 import { verifySoftbox } from './softbox.verify.mjs';
-import { verifyPearlescent, verifySatin } from './materials.verify.mjs';
+import { verifyPearlescent, verifySatin, verifyVellum } from './materials.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
@@ -291,7 +291,7 @@ try {
   assert.deepEqual(randomized.lighting.softbox, softbox);
   assert.deepEqual(randomized.textureParams.satin, hybrid.textureParams.satin);
 
-  // Restore the mobile inspector before verifySatin opens its own recipe.
+  // Restore the mobile inspector before the material checks open their recipes.
   await page.click(keyLock);
   await page.click(lighting + ' .softbox .setting-title');
   await page.click(enableLock);
@@ -299,6 +299,7 @@ try {
   await page.click('.tool.switch');
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  await verifyVellum({ page, base, recipes, current, range });
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });
   assert.deepEqual(errors, []);
