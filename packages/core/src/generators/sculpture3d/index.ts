@@ -7,16 +7,22 @@ type Shape = Sculpture3DConfig['sculpture'];
 const turn = 2 * Math.PI;
 
 function section(shape: Shape, angle: number) {
+  // Thin sections turn sharply at the two tips. Concentrate samples there
+  // and ease the fluting as its ridges flatten into a ribbon.
+  if (shape.profile !== 'rounded') {
+    angle -= 0.38 * Math.max(0, 1 - shape.thickness / 0.5) * Math.sin(2 * angle);
+  }
+  const depth = 0.12 * Math.min(1, (shape.thickness / 0.65) ** 2);
   const x = Math.cos(angle), y = Math.sin(angle);
   // All sections fit the unit disk, including the corners and flute crests.
   const r = shape.profile === 'rounded' ? (4 * (x ** 6 + y ** 6)) ** (-1 / 6)
-    : shape.profile === 'fluted' ? 0.88 + 0.12 * Math.cos(8 * angle) : 1;
+    : shape.profile === 'fluted' ? 1 - depth * (1 - Math.cos(8 * angle)) : 1;
   return { x: r * x, y: r * y * shape.thickness };
 }
 
 function sweep(shape: Shape, seed: number, quality: number, sides: number) {
   const rng = createRng(seed);
-  const segments = 320 + Math.round(384 * quality);
+  const segments = Math.max(320 + Math.round(384 * quality), shape.path === 'loop' ? 176 * Math.abs(shape.twist) : 0);
   const frames = sweepFrames(shape, segments, turn * rng());
   const phase = turn * rng();
   const radius = sweepRadius(shape);
@@ -77,7 +83,9 @@ let cached: { key: string; geometry: BufferGeometry } | undefined;
 export function createSculptureGeometry(config: Sculpture3DConfig) {
   const { bands, rotation, ...shape } = config.sculpture;
   const quality = MathUtils.clamp(Number(config.geometry.quality) || 0, 0, 1);
-  const sides = 64 + 16 * Math.round(4 * quality);
+  const sides = Math.max(64 + 16 * Math.round(4 * quality),
+    shape.thickness < 0.35 || shape.profile === 'fluted' ? 128 : 96,
+    shape.path === 'loop' && shape.profile === 'fluted' ? 40 * Math.abs(shape.twist) : 0);
   const key = JSON.stringify([config.seed, shape, quality]);
   if (cached?.key !== key) cached = { key, geometry: sweep(config.sculpture, config.seed, quality, sides) };
   const geometry = cached.geometry.clone();
