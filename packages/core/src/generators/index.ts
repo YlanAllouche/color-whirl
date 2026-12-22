@@ -1,3 +1,4 @@
+import { createSculpture3DScene, renderSculpture3DToCanvas } from './sculpture3d/index.js';
 import { createLiquid3DScene, renderLiquid3DToCanvas } from './liquid3d/index.js';
 import { createPaperCut3DScene, renderPaperCut3DToCanvas } from './papercut3d/index.js';
 import * as THREE from 'three';
@@ -28,6 +29,7 @@ import { renderPolygon2DToCanvas } from './polygon2d.js';
 import { renderTriangles2DToCanvas } from './triangles2d.js';
 import { renderHexGrid2DToCanvas } from './hexgrid2d.js';
 import { renderMoire2DToCanvas } from './moire2d.js';
+import { renderTopography2DToCanvas } from './topography2d/index.js';
 import { renderFluidInk2DToCanvas } from './fluidink2d.js';
 import { renderRidges2DToCanvas } from './ridges2d.js';
 import { renderSvg2DToCanvas } from './svg2d.js';
@@ -60,6 +62,8 @@ export function createWallpaperScene(
       return createPaperCut3DScene(config, options);
     case 'liquid3d':
       return createLiquid3DScene(config, options);
+    case 'sculpture3d':
+      return createSculpture3DScene(config, options);
     case 'spheres3d':
       return createSpheres3DScene(config as Spheres3DConfig, options);
     case 'sheets3d':
@@ -81,6 +85,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderPaperCut3DToCanvas(config, canvas);
     case 'liquid3d':
       return renderLiquid3DToCanvas(config, canvas);
+    case 'sculpture3d':
+      return renderSculpture3DToCanvas(config, canvas);
     case 'spheres3d':
       return renderSpheres3DToCanvas(config as Spheres3DConfig, canvas);
     case 'sheets3d':
@@ -103,6 +109,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderHexGrid2DToCanvas(config as HexGrid2DConfig, canvas);
     case 'moire2d':
       return renderMoire2DToCanvas(config, canvas);
+    case 'topography2d':
+      return renderTopography2DToCanvas(config, canvas);
     case 'fluidink2d':
       return renderFluidInk2DToCanvas(config, canvas);
     case 'ridges2d':

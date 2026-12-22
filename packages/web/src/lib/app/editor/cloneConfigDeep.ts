@@ -21,6 +21,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
 
   switch (src.type) {
     case 'liquid3d':
+    case 'sculpture3d':
     case 'papercut3d':
       return cloneAny(src);
     case 'popsicle':
@@ -379,6 +380,7 @@ export function cloneConfigDeep(src: WallpaperConfig): WallpaperConfig {
         }
       };
     case 'moire2d':
+    case 'topography2d':
     case 'fluidink2d': return cloneAny(src);
     case 'ridges2d':
       return {

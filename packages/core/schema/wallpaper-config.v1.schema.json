@@ -30,15 +30,35 @@
         "polygon2d",
         "triangles2d",
         "liquid3d",
+        "sculpture3d",
         "papercut3d",
         "triangles3d",
         "hexgrid2d",
         "ridges2d",
         "fluidink2d",
         "moire2d",
+        "topography2d",
         "svg2d",
         "svg3d"
       ]
+    },
+    "topography": {
+      "type": "object",
+      "properties": {
+        "scale": { "type": "number", "minimum": 0.4, "maximum": 3 },
+        "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "warp": { "type": "number", "minimum": 0, "maximum": 1 },
+        "island": { "type": "number", "minimum": 0, "maximum": 1 },
+        "elevation": { "type": "number", "minimum": -0.5, "maximum": 0.5 },
+        "levels": { "type": "integer", "minimum": 2, "maximum": 48 },
+        "spacing": { "type": "number", "minimum": 0.25, "maximum": 1.5 },
+        "lineWidth": { "type": "number", "minimum": 0, "maximum": 6 },
+        "lineOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "majorEvery": { "type": "integer", "minimum": 0, "maximum": 12 },
+        "lineColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "paletteLines": { "type": "boolean" },
+        "fill": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
     },
     "moire": {
       "type": "object",
@@ -84,10 +104,17 @@
       }
     },
     "backgroundColor": { "type": "string" },
-    "texture": { "type": "string", "examples": ["matte", "satin", "pearlescent", "glossy"] },
+    "texture": { "type": "string", "examples": ["matte", "satin", "pearlescent", "vellum", "glossy"] },
     "textureParams": {
       "type": "object",
       "properties": {
+        "vellum": {
+          "type": "object",
+          "properties": {
+            "diffusion": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
+            "fibers": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 }
+          }
+        },
         "pearlescent": {
           "type": "object",
           "properties": {
@@ -140,6 +167,21 @@
         "fillColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "rimColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "rimStrength": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "sculpture": {
+      "type": "object",
+      "properties": {
+        "path": { "enum": ["loop", "trefoil", "cinquefoil"] },
+        "profile": { "enum": ["oval", "rounded", "fluted"] },
+        "width": { "type": "number", "minimum": 0.15, "maximum": 1 },
+        "thickness": { "type": "number", "minimum": 0.12, "maximum": 1 },
+        "twist": { "type": "integer", "minimum": -5, "maximum": 5 },
+        "taper": { "type": "number", "minimum": 0, "maximum": 0.85 },
+        "bend": { "type": "number", "minimum": 0, "maximum": 1 },
+        "repeats": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "bands": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "rotation": { "type": "number", "minimum": -180, "maximum": 180 }
       }
     },
     "liquid": {

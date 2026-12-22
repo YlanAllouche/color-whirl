@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { measureMemory } from './memory.mjs';
 import { variance, regions } from './metrics.mjs';
 
-const seeds = [5178, 8093, 12011];
-const checkpoints = [1, 8, 48];
-const samplers = ['stable', 'preview', 'pcg'];
+export const seeds = [5178, 8093, 12011];
+export const checkpoints = [1, 8, 48];
+export const samplers = ['stable', 'preview', 'pcg'];
 const jobs = [];
 for (const sampler of samplers) {
   for (const noiseSeed of seeds) {
@@ -41,11 +41,11 @@ async function run(browser, job) {
   }
 }
 
-export async function study(browser, output, report) {
+export async function collect(browser, output, report, jobs) {
   report.regions = regions;
   const save = () => writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
   for (const job of jobs) {
-    const id = [job.name, job.sampler, job.noiseSeed, job.extra, job.scale ?? 1, job.cancel ? 'cancel' : 'render'].join('-');
+    const id = [job.name, job.sampler, job.noiseSeed, job.extra, job.scale ?? 1, job.cancel ? 'cancel' : job.replay ? 'replay' : 'render'].join('-');
     let result;
     try {
       result = await run(browser, job);
@@ -72,9 +72,14 @@ export async function study(browser, output, report) {
     await save();
     if (result.unsupported) {
       process.exitCode = 1;
-      return;
+      return false;
     }
   }
+  return true;
+}
+
+export async function study(browser, output, report) {
+  if (!await collect(browser, output, report, jobs)) return;
   report.convergence = [];
   for (const sampler of samplers) {
     const rows = report.results.filter(r => r.name === 'diffuse' && r.sampler === sampler);
@@ -103,7 +108,7 @@ export async function study(browser, output, report) {
   console.table(report.convergence);
   console.table(report.transmission);
   await writeFile(join(output, 'index.html'), comparison(report));
-  await save();
+  await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
 }
 
 // Keep the lossless files at their original size behind the thumbnail links.

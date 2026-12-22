@@ -8,8 +8,10 @@ import { contactSheet } from './sheet.mjs';
 import { finishes, spec } from './fixture.mjs';
 
 const exportStudy = process.argv.includes('--export-study');
+const previewStudy = process.argv.includes('--preview-study');
+if (previewStudy && exportStudy) throw new Error('Choose one study');
 const budget = process.env.SAMPLES ? Number(process.env.SAMPLES) : undefined;
-if (exportStudy && budget !== undefined) throw new Error('The export study uses fixed sample counts');
+if ((exportStudy || previewStudy) && budget !== undefined) throw new Error('Studies use fixed sample counts');
 if (budget !== undefined && (!Number.isInteger(budget) || budget < 4 || budget > 48)) {
   throw new Error('SAMPLES must be an integer from 4 to 48');
 }
@@ -18,7 +20,8 @@ console.log(output);
 const server = await createServer({
   root: fileURLToPath(new URL('../', import.meta.url)),
   configFile: false, cacheDir: 'node_modules/.vite-benchmark',
-  optimizeDeps: { include: ['three', 'three-gpu-pathtracer', '@wallpaper-maker/core', '@wallpaper-maker/core/hybrid-trace'],
+  // Core is a linked workspace package. Rebuild its prebundle after each CLI build.
+  optimizeDeps: { force: true, include: ['three', 'three-gpu-pathtracer', '@wallpaper-maker/core', '@wallpaper-maker/core/hybrid-trace'],
     exclude: ['three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js'] },
   server: { host: '127.0.0.1', port: 5178, strictPort: true, hmr: false, watch: null }
 });
@@ -28,10 +31,13 @@ try {
   const args = process.env.RENDER_GL === 'x11'
     ? ['--enable-gpu', '--use-angle=gl', '--ozone-platform=x11']
     : ['--enable-gpu', '--enable-unsafe-swiftshader'];
-  if (exportStudy && process.env.RENDER_GL === 'disabled') args.push('--disable-webgl');
+  if ((exportStudy || previewStudy) && process.env.RENDER_GL === 'disabled') args.push('--disable-webgl');
   browser = await puppeteer.launch({ headless: 'new', protocolTimeout: 300000, args: ['--no-sandbox', ...args] });
   const report = { spec, args, cpu: cpus()[0].model, browser: await browser.version(), results: [] };
-  if (exportStudy) {
+  if (previewStudy) {
+    const { preview } = await import('./preview-study.mjs');
+    await preview(browser, output, report);
+  } else if (exportStudy) {
     const { study } = await import('./study.mjs');
     await study(browser, output, report);
   } else {

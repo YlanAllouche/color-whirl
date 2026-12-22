@@ -83,7 +83,7 @@
         options={[
           { value: 'raster', label: 'Raster' },
           ...(supportsHybrid(config) ? [{ value: 'hybrid', label: 'Hybrid' }] : []),
-          ...(config.type === 'liquid3d' || config.type === 'papercut3d' ? [] : [{ value: 'path', label: config.type === 'sheets3d' ? 'Path traced' : 'Path traced · preview', disabled: pathTraceDisabled }])
+          ...(config.type === 'liquid3d' || config.type === 'sculpture3d' || config.type === 'papercut3d' ? [] : [{ value: 'path', label: config.type === 'sheets3d' ? 'Path traced' : 'Path traced · preview', disabled: pathTraceDisabled }])
         ]}
       />
     </label>

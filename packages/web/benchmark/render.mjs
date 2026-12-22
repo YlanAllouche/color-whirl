@@ -1,3 +1,5 @@
+import { version } from 'three-gpu-pathtracer/package.json';
+import { createSampledTracer } from '../src/lib/path-sampler.js';
 import * as THREE from 'three';
 import { createHybridView, createRng } from '@wallpaper-maker/core';
 import { HybridLighting } from '../src/lib/basic3d/hybrid-lighting.ts';
@@ -8,8 +10,11 @@ export async function withTracer(built, options, run) {
   const { WebGLPathTracer } = await import('three-gpu-pathtracer');
   const { GenerateMeshBVHWorker } = await import('three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js');
   const worker = new GenerateMeshBVHWorker();
-  const tracer = new WebGLPathTracer(built.renderer);
+  const { tracer, pcg } = createSampledTracer(
+    () => new WebGLPathTracer(built.renderer), version, options.sampler, options.noiseSeed
+  );
   try {
+    if (options.sampler === 'pcg' && !pcg) throw new Error('Experimental PCG unavailable on ' + version);
     configurePathPreview(tracer);
     tracer.setBVHWorker(worker);
     // Exclude transitional frames, even at budgets below the editor's fade-in.
@@ -81,10 +86,6 @@ export async function capture(name, mode, budget) {
   gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   const ms = Math.round(performance.now() - start);
   const error = gl.getError();
-  if (name === 'glass' && mode === 'hybrid' && !gl.isContextLost() &&
-      shaderErrors.length === 1 && /projectionMatrix.*redefinition/.test(shaderErrors[0])) {
-    return { backend, ...details, unsupported: 'Duplicate projectionMatrix uniform', diagnostic: shaderErrors[0] };
-  }
   if (shaderErrors.length) throw new Error(shaderErrors.join('\n'));
   if (error || gl.isContextLost() || gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height ||
       !pixels.some((v, i) => v !== pixels[i % 4])) {

@@ -1,0 +1,205 @@
+{
+  "type": "sculpture3d",
+  "seed": 79,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#f3b254"
+  ],
+  "backgroundColor": "#081412",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "metallic",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 2.5
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 0.9,
+    "radius": 0.35,
+    "threshold": 0.85
+  },
+  "camera": {
+    "mode": "manual",
+    "padding": 0.9,
+    "distance": 17.3,
+    "zoom": 0.85,
+    "panX": 0,
+    "panY": 0.12,
+    "azimuth": 0,
+    "elevation": 6,
+    "near": 0.001,
+    "far": 1000
+  },
+  "lighting": {
+    "enabled": true,
+    "position": {
+      "x": -4,
+      "y": 6,
+      "z": 5
+    },
+    "intensity": 3.1,
+    "ambientIntensity": 0.42,
+    "softbox": {
+      "enabled": true,
+      "shape": "square",
+      "size": 14,
+      "power": 3,
+      "softness": 0.85,
+      "azimuth": 0,
+      "elevation": 75,
+      "rotation": 0
+    },
+    "keyColor": "#ffdda4",
+    "fillColor": "#ff8344",
+    "rimColor": "#76ffdd",
+    "rimStrength": 1.5
+  },
+  "environment": {
+    "enabled": true,
+    "intensity": 1.14,
+    "rotation": 0,
+    "style": "studio"
+  },
+  "shadows": {
+    "enabled": true,
+    "type": "pcfsoft",
+    "mapSize": 2048,
+    "bias": -0.0005,
+    "normalBias": 0.02
+  },
+  "rendering": {
+    "toneMapping": "aces",
+    "exposure": 1
+  },
+  "geometry": {
+    "quality": 0.88
+  },
+  "facades": {
+    "side": {
+      "enabled": false,
+      "tintColor": "#ffffff",
+      "tintAmount": 0.25,
+      "materialAmount": 1,
+      "roughness": 0.35,
+      "metalness": 0,
+      "clearcoat": 0,
+      "envIntensityMult": 1
+    },
+    "grazing": {
+      "enabled": false,
+      "mode": "add",
+      "color": "#ffffff",
+      "strength": 0.6,
+      "power": 2.5,
+      "width": 0.5,
+      "noise": 0
+    },
+    "outline": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "thickness": 0.03,
+      "opacity": 1
+    }
+  },
+  "edge": {
+    "hollow": false,
+    "seam": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "opacity": 0.65,
+      "width": 0.02,
+      "noise": 0,
+      "emissiveIntensity": 0
+    },
+    "band": {
+      "enabled": false,
+      "color": "#ffffff",
+      "opacity": 0.25,
+      "width": 0.06,
+      "noise": 0,
+      "emissiveIntensity": 0
+    }
+  },
+  "bubbles": {
+    "enabled": false,
+    "mode": "through",
+    "interior": {
+      "enabled": true
+    },
+    "frequency": 1.8,
+    "frequencyVariance": 0.22,
+    "count": 8,
+    "radiusMin": 0.12,
+    "radiusMax": 0.38,
+    "softness": 0.06,
+    "wallThickness": 0.08,
+    "seedOffset": 0
+  },
+  "voronoi": {
+    "enabled": false,
+    "space": "world",
+    "kind": "edges",
+    "scale": 4.8,
+    "seedOffset": 0,
+    "amount": 0.82,
+    "edgeWidth": 0.16,
+    "softness": 0.42,
+    "colorStrength": 0.25,
+    "colorMode": "darken",
+    "tintColor": "#ffffff",
+    "materialMode": "both",
+    "materialKind": "match",
+    "roughnessStrength": 0.42,
+    "normalStrength": 0.34,
+    "normalScale": 0.52,
+    "crackleAmount": 0,
+    "crackleScale": 14,
+    "nucleus": {
+      "enabled": false,
+      "size": 0.09,
+      "softness": 0.28,
+      "strength": 0.7,
+      "color": "#ffffff"
+    }
+  },
+  "collisions": {
+    "mode": "none",
+    "carve": {
+      "direction": "oneWay",
+      "marginPx": 0,
+      "edge": "hard",
+      "featherPx": 0,
+      "finish": "none",
+      "finishAutoDepthMult": 1
+    }
+  },
+  "sculpture": {
+    "path": "cinquefoil",
+    "profile": "fluted",
+    "width": 1,
+    "thickness": 0.87,
+    "twist": 1,
+    "taper": 0.08,
+    "bend": 0.67,
+    "repeats": 5,
+    "bands": 1,
+    "rotation": 18
+  }
+}

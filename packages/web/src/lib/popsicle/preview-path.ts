@@ -1,3 +1,4 @@
+import { createPreviewTracer } from '../preview-tracer';
 import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
 import { disposeGradientEnvironment } from '@wallpaper-maker/core';
@@ -258,7 +259,7 @@ export class PopsiclePathTracer {
     if (!WebGLPathTracer) {
       throw new Error('WebGLPathTracer export not found in three-gpu-pathtracer');
     }
-    this.pathTracer = new WebGLPathTracer(this.renderer);
+    this.pathTracer = createPreviewTracer(() => new WebGLPathTracer(this.renderer));
 
     // Required for setSceneAsync.
     if (!this.bvhWorker) {

@@ -49,6 +49,7 @@ const KEYS_BY_TYPE: Record<WallpaperType, ReadonlyArray<string>> = {
   popsicle: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, ...POPSICLE_ONLY_KEYS],
   spheres3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'spheres'],
   sheets3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'sheets'],
+  sculpture3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'sculpture'],
   liquid3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'liquid'],
   papercut3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'paper'],
   triangles3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'prisms'],
@@ -61,6 +62,7 @@ const KEYS_BY_TYPE: Record<WallpaperType, ReadonlyArray<string>> = {
   ridges2d: [...COMMON_KEYS, 'ridges'],
   fluidink2d: [...COMMON_KEYS, 'fluidInk'],
   moire2d: [...COMMON_KEYS, 'moire'],
+  topography2d: [...COMMON_KEYS, 'topography'],
   bands2d: [...COMMON_KEYS, 'bands'],
   flowlines2d: [...COMMON_KEYS, 'flowlines'],
   diamondgrid2d: [...COMMON_KEYS, 'diamondgrid']

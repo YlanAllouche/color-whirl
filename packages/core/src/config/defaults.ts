@@ -9,12 +9,14 @@ import type {
   Ridges2DConfig,
   FluidInk2DConfig,
   Moire2DConfig,
+  Topography2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
   Svg3DConfig,
   Triangles2DConfig,
   Liquid3DConfig,
+  Sculpture3DConfig,
   PaperCut3DConfig,
   Triangles3DConfig,
   WallpaperConfig,
@@ -213,6 +215,21 @@ export const DEFAULT_LIQUID3D_CONFIG: Liquid3DConfig = {
   }
 };
 
+export const DEFAULT_SCULPTURE3D_CONFIG: Sculpture3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'sculpture3d',
+  seed: 42,
+  colors: ['#ff6d43', '#ffc85e', '#ee306e', '#8126b5'],
+  backgroundColor: '#180e34',
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'auto', padding: 0.9, azimuth: 8, elevation: -10 },
+  lighting: { enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.4 },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.6 },
+  sculpture: {
+    path: 'trefoil', profile: 'rounded', width: 0.92, thickness: 0.55, twist: 2,
+    taper: 0.18, bend: 0.72, repeats: 3, bands: 4, rotation: 26
+  }
+};
+
 export const DEFAULT_PAPERCUT3D_CONFIG: PaperCut3DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'papercut3d',
@@ -394,6 +411,18 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
     effect: { kind: 'bevel', amount: 0.45, frequency: 1.0 },
     grouping: { mode: 'noise', strength: 0.6, targetGroupCount: 24 },
     fillOpacity: 0.96
+  }
+};
+
+export const DEFAULT_TOPOGRAPHY2D_CONFIG: Topography2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'topography2d',
+  colors: ['#144b61', '#368b96', '#96cabb', '#eee4ad', '#eda166', '#a94738'],
+  backgroundColor: '#0a293e',
+  topography: {
+    scale: 1, roughness: 0.45, warp: 0.42, island: 0.56, elevation: 0,
+    levels: 22, spacing: 0.92, lineWidth: 1.1, lineOpacity: 0.55, majorEvery: 5,
+    lineColor: '#102839', paletteLines: false, fill: 1
   }
 };
 
@@ -622,12 +651,14 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   polygon2d: DEFAULT_POLYGON2D_CONFIG,
   triangles2d: DEFAULT_TRIANGLES2D_CONFIG,
   liquid3d: DEFAULT_LIQUID3D_CONFIG,
+  sculpture3d: DEFAULT_SCULPTURE3D_CONFIG,
   papercut3d: DEFAULT_PAPERCUT3D_CONFIG,
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,
   ridges2d: DEFAULT_RIDGES2D_CONFIG,
   fluidink2d: DEFAULT_FLUIDINK2D_CONFIG,
   moire2d: DEFAULT_MOIRE2D_CONFIG,
+  topography2d: DEFAULT_TOPOGRAPHY2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };

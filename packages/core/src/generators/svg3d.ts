@@ -645,8 +645,15 @@ export function createSvg3DScene(
     for (const it of perColorStroke) addBucketOutline(it);
   }
 
-  // SVG coordinates are Y-down; flip for three's Y-up.
-  scene.scale.y = -1;
+  // Preserve the SVG Y flip for meshes and the original directional rig.
+  // Mirroring a softbox reverses its emitting face. Keep area lights in
+  // world space, including panels added later by the live preview.
+  const svg = new THREE.Group();
+  svg.scale.y = -1;
+  for (const child of [...scene.children]) {
+    if (!(child instanceof THREE.RectAreaLight)) svg.add(child);
+  }
+  scene.add(svg);
 
   if (config.camera.mode !== 'manual') {
     // Auto-fit camera to prevent cropped renders.

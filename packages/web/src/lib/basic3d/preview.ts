@@ -1,3 +1,4 @@
+import { createPreviewTracer } from '../preview-tracer';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
 import { sceneEnvironment } from './environment-key';
@@ -6,14 +7,16 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-import type { Liquid3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
+import type { Liquid3DConfig, Sculpture3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
   applyPaperCutCamera,
   createLiquid3DScene,
+  createSculpture3DScene,
   createPaperCut3DScene,
   applySheetLight,
   updateSatin,
   updatePearlescent,
+  updateVellum,
   updateSoftbox,
   updateGradientEnvironment,
   applyOrthographicCameraFromConfig,
@@ -24,8 +27,8 @@ import {
   createSvg3DScene
 } from '@wallpaper-maker/core';
 
-export type Basic3DType = 'liquid3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
-export type Basic3DConfig = Liquid3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
+export type Basic3DType = 'liquid3d' | 'sculpture3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
+export type Basic3DConfig = Liquid3DConfig | Sculpture3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
 export type PreviewQuality = 'interactive' | 'final';
 export type RenderMode = 'raster' | 'path';
 
@@ -74,7 +77,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
   // These configs are plain data; JSON.stringify is stable enough here.
   const normalized: any = {
     ...config,
-    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
+    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
     camera: {}
@@ -236,7 +239,8 @@ export class Basic3DPreview {
     if (!needsBuild && shouldComputeSig) {
       updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
-      const { satin, pearlescent } = config.textureParams;
+      const { satin, pearlescent, vellum } = config.textureParams;
+      if (vellum) updateVellum(this.scene, vellum);
       if (satin) updateSatin(this.scene, satin);
       if (pearlescent) updatePearlescent(this.scene, pearlescent);
     }
@@ -358,7 +362,7 @@ export class Basic3DPreview {
     const WebGLPathTracer = (mod as any).WebGLPathTracer ?? (mod as any).default?.WebGLPathTracer;
     if (!WebGLPathTracer) throw new Error('WebGLPathTracer export not found in three-gpu-pathtracer');
     if (!this.renderer) return;
-    this.pathTracer = new WebGLPathTracer(this.renderer);
+    this.pathTracer = createPreviewTracer(() => new WebGLPathTracer(this.renderer));
 
     // Required for setSceneAsync.
     if (!this.bvhWorker) {
@@ -451,6 +455,8 @@ export class Basic3DPreview {
         ? createSpheres3DScene(config as Spheres3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale })
         : this.type === 'liquid3d'
           ? createLiquid3DScene(config as Liquid3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
+        : this.type === 'sculpture3d'
+          ? createSculpture3DScene(config as Sculpture3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'papercut3d'
           ? createPaperCut3DScene(config as PaperCut3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sheets3d'

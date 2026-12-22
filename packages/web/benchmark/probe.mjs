@@ -48,25 +48,17 @@ export async function probe(job) {
   let maxStepMs = 0;
   const syncPixel = new Float32Array(4);
   try {
-    await withTracer({ scene, camera, renderer }, { stableNoise: job.sampler === 'stable', extra: job.extra }, async tracer => {
-      if (job.sampler === 'pcg') {
-        // Research only. three-gpu-pathtracer 0.0.24 exposes this choice only
-        // on the internal material. Fail closed if that interface changes.
-        const material = tracer._pathTracer?.material;
-        if (material?.defines.RANDOM_TYPE !== 2) throw new Error('Unexpected tracer sampler interface');
-        material.setDefine('RANDOM_TYPE', 0);
-        material.seed = noiseSeed;
-      }
-      // One complete sample per yield. Bound queued work by synchronizing
-      // one pixel, without transferring the entire linear target to the CPU.
-      tracer.tiles.set(1, 1);
+    await withTracer({ scene, camera, renderer }, { ...job, stableNoise: job.sampler === 'stable' }, async tracer => {
+      // Preview presents one tile per frame. The export study instead bounds
+      // queue depth with one synchronous read per complete sample.
+      if (!job.tiled) tracer.tiles.set(1, 1);
       const begin = performance.now();
       for (const samples of checkpoints) {
         while (tracer.samples < samples) {
-          await new Promise(resolve => setTimeout(resolve, 0));
+          await new Promise(resolve => job.tiled ? requestAnimationFrame(resolve) : setTimeout(resolve, 0));
           controller.signal.throwIfAborted();
           const step = performance.now();
-          tracer.renderToCanvas = tracer.samples === samples - 1;
+          tracer.renderToCanvas = job.tiled || tracer.samples === samples - 1;
           const before = tracer.samples;
           if (job.cancel && before === 1 && !cancelAt) {
             // Enqueue a request just before the second synchronous sample.
@@ -78,7 +70,7 @@ export async function probe(job) {
             }, 0);
           }
           tracer.renderSample();
-          if (tracer.samples > before) {
+          if (!job.tiled && tracer.samples > before) {
             renderer.readRenderTargetPixels(tracer.target, 0, 0, 1, 1, syncPixel);
             maxStepMs = Math.max(maxStepMs, performance.now() - step);
           }
@@ -89,6 +81,7 @@ export async function probe(job) {
             target.texture.type !== THREE.FloatType || gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) {
           throw new Error('Incomplete sample, precision or size mismatch');
         }
+        if (job.tiled) renderer.readRenderTargetPixels(target, 0, 0, 1, 1, syncPixel);
         const elapsed = performance.now();
         const patches = {};
         for (const [label, box] of Object.entries(regions[name])) {
@@ -114,5 +107,5 @@ export async function probe(job) {
   const cancellation = job.cancel ? {
     cancelledAfter, dispatchMs: deliveredAt - cancelAt, cleanupMs: performance.now() - deliveredAt
   } : undefined;
-  return { backend, limits, width, height, maxStepMs, cancellation, frames };
+  return { backend, limits, width, height, maxStepMs: job.tiled ? undefined : maxStepMs, cancellation, frames };
 }

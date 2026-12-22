@@ -5,7 +5,7 @@ import { GRADIENT_PRESETS } from './config/gradient-environment.js';
 import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from './types.js';
 import { decodeAppStateFromBase64Url, encodeAppStateToBase64Url } from './state.js';
 
-for (const type of ['spheres3d', 'triangles3d', 'sheets3d', 'popsicle', 'svg3d', 'papercut3d', 'liquid3d']) {
+for (const type of ['spheres3d', 'triangles3d', 'sheets3d', 'popsicle', 'svg3d', 'papercut3d', 'liquid3d', 'sculpture3d']) {
   const config = normalizeWallpaperConfig({ type, texture: 'pearlescent' });
   assert.equal('gradient' in config.environment, false);
   for (const gradient of Object.values(GRADIENT_PRESETS)) {

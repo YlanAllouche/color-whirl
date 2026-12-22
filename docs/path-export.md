@@ -66,7 +66,7 @@ The parity script uses the system Chromium executable for both processes. To rep
 
 SwiftShader and NVIDIA Vulkan each gave identical decoded RGB across the four files within that backend. This confirms the current Raster routing for both requests. The [editor](../packages/web/src/lib/app/pageState.svelte.ts) only exports path mode for Sheets, whose tracer computes diffuse lighting. The [CLI](../packages/cli/src/generate.ts) makes the same distinction. Forcing ANGLE OpenGL on this host also produced a partial CLI Raster capture and a blank CLI path-requested capture in one run. Those files were discarded. Investigate screenshot readiness independently before relying on cross-backend parity.
 
-**Separate Hybrid issue.** The reference harness reproduced a duplicate `projectionMatrix` declaration in the glass transmission fragment shader. Hybrid does not run in the convergence study. A shader fix would restore that comparison cell without supplying full refraction or GPU path export.
+**Separate Hybrid issue.** The reference harness reproduced a duplicate `projectionMatrix` declaration in the glass transmission fragment shader. Hybrid does not run in the convergence study. The [updated reference scenes](rendering.md) show the corrected Hybrid shader. The fix does not add multi-layer refraction or GPU path export.
 
 ## Next decision
 

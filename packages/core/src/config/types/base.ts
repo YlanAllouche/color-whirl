@@ -1,7 +1,7 @@
 import type { GradientEnvironment } from '../gradient-environment.js';
 import type { SoftboxSettings } from '../softbox.js';
 
-export type TextureType = 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
+export type TextureType = 'vellum' | 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
 
 export type GlassStyle = 'simple' | 'frosted' | 'thick' | 'stylized';
 
@@ -21,7 +21,15 @@ export interface PearlescentSettings {
   softness: number;
 }
 
+export interface VellumSettings {
+  /** Diffuse wrap and light scattered from the reverse side, 0..1. */
+  diffusion: number;
+  /** Contrast of the fine paper fibers, 0..1. */
+  fibers: number;
+}
+
 export interface TextureParams {
+  vellum?: VellumSettings;
   pearlescent?: PearlescentSettings;
   satin?: SatinSettings;
   drywall: {
@@ -427,12 +435,14 @@ export type WallpaperType =
   | 'polygon2d'
   | 'triangles2d'
   | 'liquid3d'
+  | 'sculpture3d'
   | 'papercut3d'
   | 'triangles3d'
   | 'hexgrid2d'
   | 'ridges2d'
   | 'fluidink2d'
   | 'moire2d'
+  | 'topography2d'
   | 'svg2d'
   | 'svg3d';
 

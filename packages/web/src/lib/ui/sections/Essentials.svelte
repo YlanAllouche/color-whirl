@@ -1,5 +1,6 @@
 <script lang="ts">
   import { grids, patterns } from '../inspector/generator/moire';
+  import { sculptureChoices } from '../inspector/generator/sculptureControls';
   import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import { supportsSvgExport } from '$lib/app/config/config';
   import LightingControls from './LightingControls.svelte';
@@ -46,7 +47,7 @@
           <option value="raster">Raster</option>
           {#if supportsHybrid(config)}
             <option value="hybrid">Hybrid</option>
-            {#if config.type !== 'liquid3d' && config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
+            {#if config.type !== 'liquid3d' && config.type !== 'sculpture3d' && config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
           {:else}
             <option value="path">Path traced</option>
           {/if}
@@ -90,6 +91,15 @@
         <label class="check"><input type="checkbox" bind:checked={config.circles.croissant.enabled} /> Crescents</label>
       {/if}
     </div>
+    {#if config.type === 'sculpture3d'}
+      {#each sculptureChoices as { key, label, options }}
+        <label class="line">{label}
+          <select aria-label={label} bind:value={config.sculpture[key]}>
+            {#each options as option}<option value={option.value}>{option.label}</option>{/each}
+          </select>
+        </label>
+      {/each}
+    {/if}
     {#if config.type === 'sheets3d' && config.sheets.form !== 'radial'}
       <label class="check order" title="Keep back sheets from cutting through the front folds. Turn off to let sheets interweave.">
         <input type="checkbox" bind:checked={config.sheets.keepLayerOrder} /> Keep layer order

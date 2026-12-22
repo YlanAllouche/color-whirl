@@ -6,10 +6,10 @@ import { chainOnBeforeCompile } from '../materials/utils.js';
 import { createWallpaperScene } from './index.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 
-export type HybridConfig = Extract<WallpaperConfig, { type: 'liquid3d' | 'papercut3d' | 'popsicle' | 'spheres3d' | 'triangles3d' | 'svg3d' }>;
+export type HybridConfig = Extract<WallpaperConfig, { type: 'liquid3d' | 'sculpture3d' | 'papercut3d' | 'popsicle' | 'spheres3d' | 'triangles3d' | 'svg3d' }>;
 
 export function supportsHybrid(config: WallpaperConfig): config is HybridConfig {
-  return config.type === 'liquid3d' || config.type === 'papercut3d' || config.type === 'popsicle' || config.type === 'spheres3d' || config.type === 'triangles3d' || config.type === 'svg3d';
+  return config.type === 'liquid3d' || config.type === 'sculpture3d' || config.type === 'papercut3d' || config.type === 'popsicle' || config.type === 'spheres3d' || config.type === 'triangles3d' || config.type === 'svg3d';
 }
 
 export function hybridSamples(config: HybridConfig) {
@@ -148,7 +148,10 @@ function installLight(scene: THREE.Scene, frame: HybridFrame, shadows: boolean) 
           uniform bool hybridShadows;
           uniform sampler2D bounceMap;
           uniform sampler2D surfaceMap;
-          uniform mat4 projectionMatrix;
+          // Three's transmission_pars_fragment supplies this for glass.
+          #ifndef USE_TRANSMISSION
+            uniform mat4 projectionMatrix;
+          #endif
         ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
           // Reconstruct only lighting. Reject probes across a silhouette or
           // crease, using distance from the local tangent plane on slopes.

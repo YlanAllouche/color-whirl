@@ -1,0 +1,46 @@
+{
+  "type": "topography2d",
+  "seed": 130,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#bdd3bb",
+    "#84b09c",
+    "#4a887a",
+    "#325b53",
+    "#132e30"
+  ],
+  "backgroundColor": "#ece7d8",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "topography": {
+    "scale": 0.46,
+    "roughness": 0.58,
+    "warp": 0.38,
+    "island": 1,
+    "elevation": -0.31,
+    "levels": 13,
+    "spacing": 0.48,
+    "lineWidth": 1.9,
+    "lineOpacity": 0.55,
+    "majorEvery": 4,
+    "lineColor": "#1b312f",
+    "paletteLines": false,
+    "fill": 1
+  }
+}

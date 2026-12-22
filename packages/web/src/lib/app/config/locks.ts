@@ -88,6 +88,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     current.type === 'popsicle' ||
     current.type === 'spheres3d' ||
     current.type === 'liquid3d' ||
+    current.type === 'sculpture3d' ||
     current.type === 'papercut3d' ||
     current.type === 'sheets3d' ||
     current.type === 'triangles3d' ||
@@ -96,6 +97,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     merged.type === 'popsicle' ||
     merged.type === 'spheres3d' ||
     merged.type === 'liquid3d' ||
+    merged.type === 'sculpture3d' ||
     merged.type === 'papercut3d' ||
     merged.type === 'sheets3d' ||
     merged.type === 'triangles3d' ||
@@ -107,6 +109,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
   }
 
   // Retain adjustments for finishes that randomization never generates.
+  if (current.textureParams.vellum) merged.textureParams.vellum = { ...current.textureParams.vellum };
   if (current.textureParams.pearlescent) merged.textureParams.pearlescent = { ...current.textureParams.pearlescent };
   if (current.textureParams.satin) merged.textureParams.satin = { ...current.textureParams.satin };
 

@@ -15,22 +15,22 @@ const WIDGET_RANDOMIZE_MAP: Record<string, WidgetRandomizeConfig> = {
   },
   appearance: {
     paths: ['texture', 'textureParams'],
-    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'papercut3d', 'triangles3d', 'svg3d']
+    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'sculpture3d', 'papercut3d', 'triangles3d', 'svg3d']
   },
   voronoi: {
     paths: ['voronoi'],
-    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'papercut3d', 'triangles3d', 'svg3d']
+    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'sculpture3d', 'papercut3d', 'triangles3d', 'svg3d']
   },
   emission: {
     paths: ['emission', 'bloom']
   },
   camera: {
     paths: ['camera'],
-    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'papercut3d', 'triangles3d', 'svg3d']
+    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'sculpture3d', 'papercut3d', 'triangles3d', 'svg3d']
   },
   lighting: {
     paths: ['lighting', 'environment', 'shadows'],
-    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'papercut3d', 'triangles3d', 'svg3d']
+    types: ['popsicle', 'spheres3d', 'sheets3d', 'liquid3d', 'sculpture3d', 'papercut3d', 'triangles3d', 'svg3d']
   },
   collisions: {
     paths: ['collisions']
@@ -113,10 +113,12 @@ const WIDGET_RANDOMIZE_MAP: Record<string, WidgetRandomizeConfig> = {
   },
   fluidink2d: { paths: ['fluidInk'], types: ['fluidink2d'] },
   moire2d: { paths: ['moire'], types: ['moire2d'] },
+  topography2d: { paths: ['topography'], types: ['topography2d'] },
   ridges2d: {
     paths: ['ridges'],
     types: ['ridges2d']
   },
+  sculpture3d: { paths: ['sculpture'], types: ['sculpture3d'] },
   liquid3d: { paths: ['liquid'], types: ['liquid3d'] },
   papercut3d: { paths: ['paper'], types: ['papercut3d'] },
   triangles3d: {

@@ -2,6 +2,7 @@
   import type { WallpaperConfig } from '@wallpaper-maker/core';
 
   import Liquid3DPanel from './generator/Liquid3DPanel.svelte';
+  import Sculpture3DPanel from './generator/Sculpture3DPanel.svelte';
   import PaperCut3DPanel from './generator/PaperCut3DPanel.svelte';
   import FacadesPanel from '$lib/ui/inspector/generator/FacadesPanel.svelte';
   import EdgePanel from '$lib/ui/inspector/generator/EdgePanel.svelte';
@@ -19,6 +20,7 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   import SvgIconPickerPanel from '$lib/ui/inspector/generator/SvgIconPickerPanel.svelte';
   import Triangles2DPanel from '$lib/ui/inspector/generator/Triangles2DPanel.svelte';
   import Moire2DPanel from './generator/Moire2DPanel.svelte';
+  import Topography2DPanel from './generator/Topography2DPanel.svelte';
   import FluidInk2DPanel from './generator/FluidInk2DPanel.svelte';
   import Ridges2DPanel from '$lib/ui/inspector/generator/Ridges2DPanel.svelte';
   import Triangles3DPanel from '$lib/ui/inspector/generator/Triangles3DPanel.svelte';
@@ -60,6 +62,8 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   <Spheres3DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'liquid3d'}
   <Liquid3DPanel {config} {isLocked} {toggleLock} />
+{:else if config.type === 'sculpture3d'}
+  <Sculpture3DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'papercut3d'}
   <PaperCut3DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'sheets3d'}
@@ -90,6 +94,8 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   <Triangles2DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'moire2d'}
   <Moire2DPanel {config} {isLocked} {toggleLock} />
+{:else if config.type === 'topography2d'}
+  <Topography2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'fluidink2d'}
   <FluidInk2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'ridges2d'}
