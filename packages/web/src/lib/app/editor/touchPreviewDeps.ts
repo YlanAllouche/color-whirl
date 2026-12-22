@@ -256,6 +256,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     void c.bands?.paletteMode;
     void c.bands?.colorWeights?.join(',');
   }
+  if (config.type === 'topography2d') void Object.values(config.topography);
   if (config.type === 'moire2d') {
     void config.moire.detail;
     for (const grid of [config.moire.a, config.moire.b]) {

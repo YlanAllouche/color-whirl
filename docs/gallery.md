@@ -59,6 +59,20 @@ These 320 × 180 center crops show seed 1 at 320 × 180, 960 × 540 and 1920 × 
 
 While dragging, Moiré uses a small preview. After you pause, it samples at display density up to the recipe dimensions and a 4K pixel budget. Export draws at the requested resolution in strips. View the PNG at 100% to judge fine lines, since resizing or lossy compression can introduce additional patterns. The new `moire2d` recipes support PNG, JPEG and WebP and require a version that recognizes this type.
 
+## Topography
+
+Start with [Highwater](http://localhost:5173/?look=Highwater). The swatches run from low ground to summits. Change **Elevation** to move the landscape through those colors without moving its peaks. **Terrain scale** zooms the terrain around the center. Increase **Ruggedness** to break up the edges or try **Warp** in All controls for broader bends.
+
+- [Skerries](http://localhost:5173/?look=Skerries) shows separate islands and a lake. Lower **Island falloff** to lift the coastline near the edges of the frame. Raise Elevation from −0.31 to −0.15 to narrow the lake and join the small islands on the right.
+- [Salt Flats](http://localhost:5173/?look=Salt%20Flats) uses eight broad terraces. Raise **Levels** to 24 to subdivide the same elevation range. **Spacing** sets the total range around the midpoint. At 24 levels and 0.72 spacing, each step is 0.03 elevation units. Some heights may fall outside the frame.
+- [Night Survey](http://localhost:5173/?look=Night%20Survey) uses only lines. Under **All controls**, **Major every** thickens each sixth contour here. Set it to 0 for uniform widths. Turn off **Palette lines** to choose one line color. Raise **Band color** to bring back the fills.
+
+![Skerries at −0.31 and −0.15 elevation](topography.webp)
+
+Skerries at −0.31 on the left and −0.15 on the right. Both use seed 130 and the same 1920 × 1080 frame.
+
+Topography uses a seeded height field. A change of seed redraws the terrain. With the same seed and aspect ratio, the contour paths and relative line widths stay fixed across resolutions. Dragging uses a coarser grid. Let the preview settle before comparing fine islands. The grid can miss features smaller than a sample cell, especially on extreme panoramas. Use SVG for scalable paths or PNG for a lossless raster. JPEG and WebP are also available. Older builds do not recognize `topography2d`.
+
 ## Fluid Ink
 
 Start with [Malachite](http://localhost:5173/?look=Malachite). Set **Swirl** to 0 to see the original ribbons of dye. Raise it to 0.73 and advance **Flow steps** one at a time to fold the ribbons around successive vortices. **Scale** zooms in around the center. Change the seed to move the vortices.

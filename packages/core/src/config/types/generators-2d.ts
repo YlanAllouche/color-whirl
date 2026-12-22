@@ -361,3 +361,26 @@ export interface Moire2DConfig extends BaseWallpaperConfig {
   type: 'moire2d';
   moire: { a: MoireGrid; b: MoireGrid; detail: number };
 }
+
+export interface TopographyField {
+  scale: number;
+  roughness: number;
+  warp: number;
+  island: number;
+  elevation: number;
+}
+
+export interface Topography2DConfig extends BaseWallpaperConfig {
+  type: 'topography2d';
+  topography: TopographyField & {
+    levels: number;
+    /** Total elevation span sampled by the contour intervals. */
+    spacing: number;
+    lineWidth: number;
+    lineOpacity: number;
+    majorEvery: number;
+    lineColor: string;
+    paletteLines: boolean;
+    fill: number;
+  };
+}

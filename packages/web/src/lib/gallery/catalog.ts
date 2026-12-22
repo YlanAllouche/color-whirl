@@ -5,6 +5,7 @@ export const typeNames: Record<WallpaperType, string> = {
   bands2d: 'Bands', circles2d: 'Circles', diamondgrid2d: 'Diamonds', flowlines2d: 'Flow Lines',
   fluidink2d: 'Fluid Ink',
   moire2d: 'Moiré',
+  topography2d: 'Topography',
   hexgrid2d: 'Hexagons', polygon2d: 'Polygons', ridges2d: 'Ridges', triangles2d: 'Triangles', svg2d: 'SVG Patterns'
 };
 export const wallpaperTypes = Object.keys(typeNames) as WallpaperType[];

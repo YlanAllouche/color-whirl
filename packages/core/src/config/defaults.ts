@@ -9,6 +9,7 @@ import type {
   Ridges2DConfig,
   FluidInk2DConfig,
   Moire2DConfig,
+  Topography2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
@@ -413,6 +414,18 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
   }
 };
 
+export const DEFAULT_TOPOGRAPHY2D_CONFIG: Topography2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'topography2d',
+  colors: ['#144b61', '#368b96', '#96cabb', '#eee4ad', '#eda166', '#a94738'],
+  backgroundColor: '#0a293e',
+  topography: {
+    scale: 1, roughness: 0.45, warp: 0.42, island: 0.56, elevation: 0,
+    levels: 22, spacing: 0.92, lineWidth: 1.1, lineOpacity: 0.55, majorEvery: 5,
+    lineColor: '#102839', paletteLines: false, fill: 1
+  }
+};
+
 export const DEFAULT_MOIRE2D_CONFIG: Moire2DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'moire2d',
@@ -645,6 +658,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   ridges2d: DEFAULT_RIDGES2D_CONFIG,
   fluidink2d: DEFAULT_FLUIDINK2D_CONFIG,
   moire2d: DEFAULT_MOIRE2D_CONFIG,
+  topography2d: DEFAULT_TOPOGRAPHY2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };

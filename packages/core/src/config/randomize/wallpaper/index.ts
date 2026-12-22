@@ -13,6 +13,7 @@ import { createHexgrid2dConfig } from './hexgrid2d.js';
 import { createPolygon2dConfig } from './polygon2d.js';
 import { createPopsicleConfig } from './popsicle.js';
 import { createMoire2dConfig } from './moire2d.js';
+import { createTopography2dConfig } from './topography2d.js';
 import { createFluidInk2dConfig } from './fluidink2d.js';
 import { createRidges2dConfig } from './ridges2d.js';
 import { createSpheres3dConfig } from './spheres3d.js';
@@ -78,6 +79,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createHexgrid2dConfig(context);
     case 'moire2d':
       return createMoire2dConfig(context);
+    case 'topography2d':
+      return createTopography2dConfig(context);
     case 'fluidink2d':
       return createFluidInk2dConfig(context);
     case 'ridges2d':

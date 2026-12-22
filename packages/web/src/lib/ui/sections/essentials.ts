@@ -1,4 +1,5 @@
 import { gridControls, grids } from '../inspector/generator/moire';
+import { topographyControls } from '../inspector/generator/topographyControls';
 import { liquidControls } from '../inspector/generator/liquidControls';
 import { sculptureControls } from '../inspector/generator/sculptureControls';
 import { paperControls } from '../inspector/generator/paperControls';
@@ -95,6 +96,8 @@ export function controls(c: WallpaperConfig) {
       ...(c.hexgrid.effect.kind === 'none' ? [] : [range(c.hexgrid.effect,'amount','Surface effect',0,1,.01)]),
       range(c.hexgrid,'fillOpacity','Opacity',0,1,.01)
     ];
+    case 'topography2d': return topographyControls.filter(control => control.quick).map(({ key, label, min, max, step }) =>
+      range(c.topography, key, label, min, max, step));
     case 'moire2d': return [
       ...grids.flatMap(id => gridControls.map(({ key, label, min, max, step }) =>
         range(c.moire[id], key, label + ' ' + id.toUpperCase(), min, max, step))),
