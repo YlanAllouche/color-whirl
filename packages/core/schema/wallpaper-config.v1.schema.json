@@ -30,6 +30,7 @@
         "polygon2d",
         "triangles2d",
         "liquid3d",
+        "sculpture3d",
         "papercut3d",
         "triangles3d",
         "hexgrid2d",
@@ -122,6 +123,21 @@
         "fillColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "rimColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "rimStrength": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "sculpture": {
+      "type": "object",
+      "properties": {
+        "path": { "enum": ["loop", "trefoil", "cinquefoil"] },
+        "profile": { "enum": ["oval", "rounded", "fluted"] },
+        "width": { "type": "number", "minimum": 0.15, "maximum": 1 },
+        "thickness": { "type": "number", "minimum": 0.12, "maximum": 1 },
+        "twist": { "type": "integer", "minimum": -5, "maximum": 5 },
+        "taper": { "type": "number", "minimum": 0, "maximum": 0.85 },
+        "bend": { "type": "number", "minimum": 0, "maximum": 1 },
+        "repeats": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "bands": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "rotation": { "type": "number", "minimum": -180, "maximum": 180 }
       }
     },
     "liquid": {

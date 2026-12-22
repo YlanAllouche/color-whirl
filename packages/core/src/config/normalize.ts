@@ -1,4 +1,5 @@
 import { normalizeMoire } from './moire.js';
+import { normalizeSculpture } from './sculpture.js';
 import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin } from './materials.js';
 import { normalizeStudio } from './studio.js';
@@ -51,6 +52,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
     merged.textureParams.pearlescent = normalizePearlescent(merged.textureParams.pearlescent);
   }
   normalizeStudio(merged.lighting);
+  if (base.type === 'sculpture3d') merged.sculpture = normalizeSculpture(merged.sculpture, base.sculpture);
   if (base.type === 'liquid3d') merged.liquid = normalizeLiquid(merged.liquid, base.liquid);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
   if (base.type === 'moire2d') merged.moire = normalizeMoire(merged.moire, base.moire);

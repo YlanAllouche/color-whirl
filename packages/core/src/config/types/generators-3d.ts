@@ -168,3 +168,19 @@ export interface Liquid3DConfig extends BaseWallpaperConfig {
     rotation: number;
   };
 }
+
+export interface Sculpture3DConfig extends BaseWallpaperConfig {
+  type: 'sculpture3d';
+  sculpture: {
+    path: 'loop' | 'trefoil' | 'cinquefoil';
+    profile: 'oval' | 'rounded' | 'fluted';
+    width: number;
+    thickness: number;
+    twist: number;
+    taper: number;
+    bend: number;
+    repeats: number;
+    bands: number;
+    rotation: number;
+  };
+}
