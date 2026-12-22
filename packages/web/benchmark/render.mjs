@@ -81,10 +81,6 @@ export async function capture(name, mode, budget) {
   gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   const ms = Math.round(performance.now() - start);
   const error = gl.getError();
-  if (name === 'glass' && mode === 'hybrid' && !gl.isContextLost() &&
-      shaderErrors.length === 1 && /projectionMatrix.*redefinition/.test(shaderErrors[0])) {
-    return { backend, ...details, unsupported: 'Duplicate projectionMatrix uniform', diagnostic: shaderErrors[0] };
-  }
   if (shaderErrors.length) throw new Error(shaderErrors.join('\n'));
   if (error || gl.isContextLost() || gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height ||
       !pixels.some((v, i) => v !== pixels[i % 4])) {
