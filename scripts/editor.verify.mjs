@@ -123,6 +123,10 @@ try {
     const recipe = await current();
     assert.equal(recipe.type,type);
     await page.waitForSelector('.canvas-host canvas');
+    if (type === 'sculpture3d') {
+      const { verifySculpture } = await import('./sculpture.verify.mjs');
+      await verifySculpture({ page, current, range, recipe });
+    }
     if (type === 'liquid3d') {
       assert.equal(await page.$('select[aria-label="Export format"] option[value="svg"]'), null);
       assert.equal(await page.$('select[aria-label="Render mode"] option[value="path"]'), null);
@@ -204,6 +208,8 @@ try {
     }
     console.log('Opened',name,type);
   }
+  // The last generator visited depends on the gallery filenames.
+  await pick(byType.get('polygon2d'));
   await page.setViewport({ width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:3 });
   await page.waitForSelector('.canvas-host canvas');
   await page.waitForFunction(() => document.querySelector('.quick-side select')?.value === 'polygon2d');
