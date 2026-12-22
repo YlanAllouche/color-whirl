@@ -1,6 +1,7 @@
 <script lang="ts">
+  import GradientControls from './GradientControls.svelte';
   import LightingControls from './LightingControls.svelte';
-  import { supportsHybrid, type WallpaperConfig } from '@wallpaper-maker/core';
+  import { GRADIENT_PRESETS, supportsHybrid, type WallpaperConfig } from '@wallpaper-maker/core';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
   import CollapsiblePanel from '$lib/ui/inspector/CollapsiblePanel.svelte';
   import Dropdown from '$lib/ui/components/Dropdown.svelte';
@@ -19,7 +20,8 @@
   const envStyleOptions = [
     { value: 'studio', label: 'Studio' },
     { value: 'overcast', label: 'Overcast' },
-    { value: 'sunset', label: 'Sunset' }
+    { value: 'sunset', label: 'Sunset' },
+    { value: 'gradient', label: 'Gradient' }
   ];
 
   const shadowTypeOptions = [
@@ -36,7 +38,7 @@
   );
 </script>
 
-<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="renderer tone mapping exposure bloom hybrid path traced lighting thickness roughness translucency samples">
+<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="environment gradient reflections renderer tone mapping exposure bloom hybrid path traced lighting thickness roughness translucency samples">
 
   {#if is3DType}
     <label class="control-row slider">
@@ -150,7 +152,7 @@
   {#if is3DType}
     <div style="border-top: 1px solid #333; margin-top: 0.75rem; padding-top: 0.75rem;">
       <label class="control-row checkbox">
-        <input type="checkbox" bind:checked={config.environment.enabled} />
+        <input type="checkbox" aria-label="Environment enabled" bind:checked={config.environment.enabled} />
         <button
           type="button"
           class="setting-title"
@@ -174,72 +176,43 @@
         >
           Env Intensity: {config.environment.intensity.toFixed(2)}
         </button>
-        <input type="range" bind:value={config.environment.intensity} min="0" max="5" step="0.01" disabled={!config.environment.enabled} />
+        <input type="range" aria-label="Environment intensity" bind:value={config.environment.intensity} min="0" max="5" step="0.01" disabled={!config.environment.enabled} />
       </label>
 
-      {#if config.texture !== 'matte'}
-        <label class="control-row slider">
-          <button
-            type="button"
-            class="setting-title"
-            class:locked={isLocked('environment.rotation')}
-            onclick={() => toggleLock('environment.rotation')}
-            title="Click to lock/unlock for randomize"
-          >
-            Env Rotation: {config.environment.rotation.toFixed(0)}°
-          </button>
-          <input type="range" bind:value={config.environment.rotation} min="0" max="360" step="1" disabled={!config.environment.enabled} />
-        </label>
-        <label class="control-row">
-          <button
-            type="button"
-            class="setting-title"
-            class:locked={isLocked('environment.style')}
-            onclick={() => toggleLock('environment.style')}
-            title="Click to lock/unlock for randomize"
-          >
-            Env Style
-          </button>
-          <Dropdown
-            bind:value={config.environment.style}
-            ariaLabel="Environment style"
-            disabled={!config.environment.enabled}
-            options={envStyleOptions}
-          />
-        </label>
-      {:else}
-        <details class="control-details">
-          <summary class="control-details-summary">More env options</summary>
-          <label class="control-row slider">
-            <button
-              type="button"
-              class="setting-title"
-              class:locked={isLocked('environment.rotation')}
-              onclick={() => toggleLock('environment.rotation')}
-              title="Click to lock/unlock for randomize"
-            >
-              Env Rotation: {config.environment.rotation.toFixed(0)}°
-            </button>
-            <input type="range" bind:value={config.environment.rotation} min="0" max="360" step="1" disabled={!config.environment.enabled} />
-          </label>
-          <label class="control-row">
-            <button
-              type="button"
-              class="setting-title"
-              class:locked={isLocked('environment.style')}
-              onclick={() => toggleLock('environment.style')}
-              title="Click to lock/unlock for randomize"
-            >
-              Env Style
-            </button>
-            <Dropdown
-              bind:value={config.environment.style}
-              ariaLabel="Environment style"
-              disabled={!config.environment.enabled}
-              options={envStyleOptions}
-            />
-          </label>
-        </details>
+      <label class="control-row slider">
+        <button
+          type="button"
+          class="setting-title"
+          class:locked={isLocked('environment.rotation')}
+          onclick={() => toggleLock('environment.rotation')}
+          title="Click to lock/unlock for randomize"
+        >
+          Env Rotation: {config.environment.rotation.toFixed(0)}°
+        </button>
+        <input type="range" aria-label="Environment rotation" bind:value={config.environment.rotation} min="0" max="360" step="1" disabled={!config.environment.enabled} />
+      </label>
+      <label class="control-row">
+        <button
+          type="button"
+          class="setting-title"
+          class:locked={isLocked('environment.style')}
+          onclick={() => toggleLock('environment.style')}
+          title="Click to lock/unlock for randomize"
+        >
+          Env Style
+        </button>
+        <Dropdown
+          bind:value={config.environment.style}
+          onChange={style => {
+            if (style === 'gradient') config.environment.gradient ??= { ...GRADIENT_PRESETS.Aurora };
+          }}
+          ariaLabel="Environment style"
+          disabled={!config.environment.enabled}
+          options={envStyleOptions}
+        />
+      </label>
+      {#if config.environment.enabled && config.environment.style === 'gradient'}
+        <GradientControls {config} />
       {/if}
     </div>
 
