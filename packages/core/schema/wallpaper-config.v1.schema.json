@@ -36,9 +36,28 @@
         "ridges2d",
         "fluidink2d",
         "moire2d",
+        "topography2d",
         "svg2d",
         "svg3d"
       ]
+    },
+    "topography": {
+      "type": "object",
+      "properties": {
+        "scale": { "type": "number", "minimum": 0.4, "maximum": 3 },
+        "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "warp": { "type": "number", "minimum": 0, "maximum": 1 },
+        "island": { "type": "number", "minimum": 0, "maximum": 1 },
+        "elevation": { "type": "number", "minimum": -0.5, "maximum": 0.5 },
+        "levels": { "type": "integer", "minimum": 2, "maximum": 48 },
+        "spacing": { "type": "number", "minimum": 0.25, "maximum": 1.5 },
+        "lineWidth": { "type": "number", "minimum": 0, "maximum": 6 },
+        "lineOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "majorEvery": { "type": "integer", "minimum": 0, "maximum": 12 },
+        "lineColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "paletteLines": { "type": "boolean" },
+        "fill": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
     },
     "moire": {
       "type": "object",
