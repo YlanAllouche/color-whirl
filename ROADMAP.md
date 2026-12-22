@@ -14,19 +14,21 @@ Four product tracks can build in parallel. Rendering research tests the expensiv
 | 4 · Growth and glass | Crystals, Architecture | Growth, Diffusion | Iridescent film, holographic foil, acrylic | Scene reflections, refraction, dispersion, colored shadows |
 | 5 · Fabric and light | Silk, Inflatables | Aurora, Caustics | Wax, opal, thickness and seams | Subsurface scattering and projected caustics |
 
-## Round 2
+## Round 3
 
-Round 1 brought the gallery to 69 looks across 16 generators. The [gallery guide](docs/gallery.md) covers the new controls and the [rendering report](docs/rendering.md) documents the glass and mirror tests. See [AGENTS.md](AGENTS.md) for track ports and verification.
+The first two rounds shipped 76 gallery looks across 18 generators. The [gallery guide](docs/gallery.md) covers the controls. See [AGENTS.md](AGENTS.md) for track ports and verification.
 
-| Track | Merged in round 1 | Round 2 | What to check |
+| Track | Round 1 · merged | Round 2 · merged | Round 3 |
 | --- | --- | --- | --- |
-| 3D | [Paper Cut #4](https://github.com/YlanAllouche/color-whirl/pull/4) | Liquid | Orbit around two merging droplets and look for holes or seams as they separate. |
-| 2D | [Fluid Ink #3](https://github.com/YlanAllouche/color-whirl/pull/3) | Moiré | Compare fine lines at thumbnail, preview and export sizes with a fixed seed. |
-| Materials | [Satin #5](https://github.com/YlanAllouche/color-whirl/pull/5) | Pearlescent finish | Orbit Candyfloss under fixed lights to see how the color shifts with the viewing angle. |
-| Studio | [Colored lights #6](https://github.com/YlanAllouche/color-whirl/pull/6) | Softboxes | Vary light size on Candyfloss and Citadel. Compare highlights and shadow softness in preview and export. |
-| Rendering research | [Reference scenes #7](https://github.com/YlanAllouche/color-whirl/pull/7) | Path-traced export feasibility | Measure noise at 1, 8 and 48 samples, transmission quality, time and memory before deciding whether to ship export. |
+| 3D | [Paper Cut #4](https://github.com/YlanAllouche/color-whirl/pull/4) | [Liquid #12](https://github.com/YlanAllouche/color-whirl/pull/12) | Sweep profiles around loops and knots in Sculpture. Check the closing seam under twist and taper. |
+| 2D | [Fluid Ink #3](https://github.com/YlanAllouche/color-whirl/pull/3) | [Moiré #9](https://github.com/YlanAllouche/color-whirl/pull/9) | Trace Topography contours through saddles and around islands. Check legibility at thumbnail and export sizes. |
+| Materials | [Satin #5](https://github.com/YlanAllouche/color-whirl/pull/5) | [Pearlescent #10](https://github.com/YlanAllouche/color-whirl/pull/10) | Test Vellum on overlapping surfaces in Petals. Look for missing layers and hard edges at intersections. |
+| Studio | [Colored lights #6](https://github.com/YlanAllouche/color-whirl/pull/6) | [Softboxes #13](https://github.com/YlanAllouche/color-whirl/pull/13) | Rotate a gradient environment on Candyfloss and Citadel while keeping the visible background fixed. |
+| Rendering | [Reference scenes #7](https://github.com/YlanAllouche/color-whirl/pull/7) | [Export study #11](https://github.com/YlanAllouche/color-whirl/pull/11) | Fix Hybrid glass compilation and rerun the [reference scenes](docs/rendering.md). Separately test GPU preview noise at 1, 8 and 48 samples. |
 
-Once Liquid, pearlescent and softboxes land, render the same Liquid recipe three times. Start with a matte finish, apply pearl, then widen the softbox. Keep the camera, seed, palette and resolution fixed. Check that the highlight broadens without hiding the color shift, then reopen the final JSON and compare the editor and CLI exports.
+**Round 2 findings.** On Ion Bloom, widening the softbox from 2 to 20 broadened the central highlight while keeping the pearlescent color shift visible. The editor and CLI produced identical 1920 × 1080 pixels after reopening the saved recipe. The [GPU study](docs/path-export.md) found that better sampling can reduce noise. Full path-traced export remains deferred pending reliable output, cancellation and acceptable render times.
+
+**Round 3 integration check.** Hold the Sculpture seed, camera, palette and resolution fixed. Render a matte loop, switch to Vellum and then rotate the gradient environment. Inspect the seam and overlapping curves. Reopen the final JSON and compare editor and CLI output. Check that changing the environment leaves the backdrop unchanged.
 
 ## Shared editor and recipe work
 
@@ -38,13 +40,15 @@ Once Liquid, pearlescent and softboxes land, render the same Liquid recipe three
 ## 1 · Reusable looks
 
 - [x] **Paper Cut** stacks contoured layers with adjustable spacing, opening and edge curl. Each layer has one continuous hole.
-- [ ] **Liquid** blends seeded volumes into a smooth mesh. Control attraction, blend radius, viscosity and turbulence. Test merging and separating droplets for holes and shading seams.
+- [x] **Liquid** blends seeded volumes into a smooth mesh. Control attraction, blend radius, viscosity and turbulence. Test merging and separating droplets for holes and shading seams.
 - [x] **Fluid Ink** folds dye through seeded vortices with adjustable swirl, mixing and flow steps.
-- [ ] **Moiré** overlays grids with independent pitch, phase and angle. Check fine lines at multiple resolutions.
+- [x] **Moiré** overlays grids with independent pitch, phase and angle. Check fine lines at multiple resolutions.
 - [x] **Satin** adds adjustable highlight stretch and direction to 3D shapes.
 - [x] **Studio lighting** adds independent key, fill and rim colors and reusable presets.
 - [ ] Add micrograin, paper fibers, fine scratches and imperfections. Keep image-space film grain independent of surface textures. Compare satin on Cobalt, pearl on Candyfloss, vellum on Petals, directional brushed metal on Domino and ribbed distortion on Citadel.
-- [ ] Control softbox size, shape, placement and softness. Separate environment lighting from the visible backdrop. Check colored key, fill and rim contributions in both preview and export.
+- [x] **Pearlescent** varies the tint with the viewing angle and provides controls for color shift, strength and softness.
+- [x] **Softboxes** control the size, shape, placement and spread of direct highlights.
+- [ ] Separate environment lighting from the visible backdrop. Check colored key, fill and rim contributions in both preview and export.
 
 ## 2 · Contours and relief
 
