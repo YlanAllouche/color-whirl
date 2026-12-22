@@ -245,6 +245,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       state.config.type !== 'ridges2d' &&
       state.config.type !== 'fluidink2d' &&
       state.config.type !== 'moire2d' &&
+      state.config.type !== 'topography2d' &&
       state.config.type !== 'bands2d' &&
       state.config.type !== 'flowlines2d' &&
       state.config.type !== 'diamondgrid2d'
@@ -852,6 +853,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       'ridges2d',
       'fluidink2d',
       'moire2d',
+      'topography2d',
       'triangles3d',
       'hexgrid2d'
     ];

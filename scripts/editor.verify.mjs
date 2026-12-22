@@ -5,6 +5,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { verifyTopography } from './topography.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 
 const base = process.env.EDITOR_URL || 'http://localhost:5173';
@@ -182,6 +183,7 @@ try {
       assert.deepEqual(await current(), dense);
     } else if (type.endsWith('2d')) {
       await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
+      if (type === 'topography2d') await verifyTopography({ page, current, range, recipe });
     }
     assert.equal(await page.$('.quick-side [role=alert]'),null);
     if (type === 'fluidink2d') {

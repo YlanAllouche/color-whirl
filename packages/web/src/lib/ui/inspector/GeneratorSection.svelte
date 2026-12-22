@@ -19,6 +19,7 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   import SvgIconPickerPanel from '$lib/ui/inspector/generator/SvgIconPickerPanel.svelte';
   import Triangles2DPanel from '$lib/ui/inspector/generator/Triangles2DPanel.svelte';
   import Moire2DPanel from './generator/Moire2DPanel.svelte';
+  import Topography2DPanel from './generator/Topography2DPanel.svelte';
   import FluidInk2DPanel from './generator/FluidInk2DPanel.svelte';
   import Ridges2DPanel from '$lib/ui/inspector/generator/Ridges2DPanel.svelte';
   import Triangles3DPanel from '$lib/ui/inspector/generator/Triangles3DPanel.svelte';
@@ -90,6 +91,8 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   <Triangles2DPanel config={config as any} {isLocked} {toggleLock} {setEqualWeights} {setRandomWeights} {updateWeight} />
 {:else if config.type === 'moire2d'}
   <Moire2DPanel {config} {isLocked} {toggleLock} />
+{:else if config.type === 'topography2d'}
+  <Topography2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'fluidink2d'}
   <FluidInk2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'ridges2d'}
