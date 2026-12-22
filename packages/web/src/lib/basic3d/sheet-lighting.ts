@@ -11,8 +11,8 @@ export class SheetLighting extends LightingCache<SheetLightFrame> {
     const lighting = { ...config.lighting, fillColor: undefined, rimColor: undefined, rimStrength: undefined, softbox: undefined };
     const key = JSON.stringify({
       ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
-      environment: tracedEnvironment(config.environment),
       width: 0, height: 0, camera: null, bloom: null, rendering: null, backgroundColor: null,
+      environment: tracedEnvironment(config.environment),
       sheets: { ...config.sheets, roughness: 0, rimLight: 0, occlusion: 0, halo: 0, sheen: 0, sheenColor: null }
     });
     return this.run(key, config.sheets.traceSamples, signal, update, () => {

@@ -1,6 +1,6 @@
-import { sceneEnvironment } from './environment-key';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
+import { sceneEnvironment } from './environment-key';
 import type { SheetLighting } from './sheet-lighting';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -234,8 +234,8 @@ export class Basic3DPreview {
     if (!this.renderer || !this.scene || !this.camera) return;
 
     if (!needsBuild && shouldComputeSig) {
-      updateSoftbox(this.scene, config.lighting);
       updateGradientEnvironment(this.scene, config.environment);
+      updateSoftbox(this.scene, config.lighting);
       const { satin, pearlescent } = config.textureParams;
       if (satin) updateSatin(this.scene, satin);
       if (pearlescent) updatePearlescent(this.scene, pearlescent);

@@ -1,6 +1,6 @@
-import { disposeGradientEnvironment } from '@wallpaper-maker/core';
 import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
+import { disposeGradientEnvironment } from '@wallpaper-maker/core';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { addStudioLights, buildBubbles, buildBubblesSeed, resolvePaletteConfig } from '@wallpaper-maker/core';
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
