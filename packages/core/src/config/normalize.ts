@@ -1,6 +1,6 @@
 import { normalizeMoire } from './moire.js';
-import { normalizeSculpture } from './sculpture.js';
 import { normalizeLiquid } from './liquid.js';
+import { normalizeSculpture } from './sculpture.js';
 import { normalizePearlescent, normalizeSatin } from './materials.js';
 import { normalizeStudio } from './studio.js';
 import { normalizePaper } from './papercut.js';
