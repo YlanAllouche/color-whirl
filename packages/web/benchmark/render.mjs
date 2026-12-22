@@ -1,3 +1,5 @@
+import { version } from 'three-gpu-pathtracer/package.json';
+import { createSampledTracer } from '../src/lib/path-sampler.js';
 import * as THREE from 'three';
 import { createHybridView, createRng } from '@wallpaper-maker/core';
 import { HybridLighting } from '../src/lib/basic3d/hybrid-lighting.ts';
@@ -8,8 +10,11 @@ export async function withTracer(built, options, run) {
   const { WebGLPathTracer } = await import('three-gpu-pathtracer');
   const { GenerateMeshBVHWorker } = await import('three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js');
   const worker = new GenerateMeshBVHWorker();
-  const tracer = new WebGLPathTracer(built.renderer);
+  const { tracer, pcg } = createSampledTracer(
+    () => new WebGLPathTracer(built.renderer), version, options.sampler, options.noiseSeed
+  );
   try {
+    if (options.sampler === 'pcg' && !pcg) throw new Error('Experimental PCG unavailable on ' + version);
     configurePathPreview(tracer);
     tracer.setBVHWorker(worker);
     // Exclude transitional frames, even at budgets below the editor's fade-in.

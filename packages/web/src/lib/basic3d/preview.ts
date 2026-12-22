@@ -1,3 +1,4 @@
+import { createPreviewTracer } from '../preview-tracer';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
 import type { SheetLighting } from './sheet-lighting';
@@ -354,7 +355,7 @@ export class Basic3DPreview {
     const WebGLPathTracer = (mod as any).WebGLPathTracer ?? (mod as any).default?.WebGLPathTracer;
     if (!WebGLPathTracer) throw new Error('WebGLPathTracer export not found in three-gpu-pathtracer');
     if (!this.renderer) return;
-    this.pathTracer = new WebGLPathTracer(this.renderer);
+    this.pathTracer = createPreviewTracer(() => new WebGLPathTracer(this.renderer));
 
     // Required for setSceneAsync.
     if (!this.bvhWorker) {
