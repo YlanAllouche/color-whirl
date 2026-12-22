@@ -105,6 +105,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
   }
 
   // Retain adjustments for finishes that randomization never generates.
+  if (current.textureParams.vellum) merged.textureParams.vellum = { ...current.textureParams.vellum };
   if (current.textureParams.pearlescent) merged.textureParams.pearlescent = { ...current.textureParams.pearlescent };
   if (current.textureParams.satin) merged.textureParams.satin = { ...current.textureParams.satin };
 

@@ -13,6 +13,7 @@ import {
   applySheetLight,
   updateSatin,
   updatePearlescent,
+  updateVellum,
   updateSoftbox,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
@@ -72,7 +73,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
   // These configs are plain data; JSON.stringify is stable enough here.
   const normalized: any = {
     ...config,
-    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
+    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     camera: {}
   };
@@ -232,7 +233,8 @@ export class Basic3DPreview {
 
     if (!needsBuild && shouldComputeSig) {
       updateSoftbox(this.scene, config.lighting);
-      const { satin, pearlescent } = config.textureParams;
+      const { satin, pearlescent, vellum } = config.textureParams;
+      if (vellum) updateVellum(this.scene, vellum);
       if (satin) updateSatin(this.scene, satin);
       if (pearlescent) updatePearlescent(this.scene, pearlescent);
     }

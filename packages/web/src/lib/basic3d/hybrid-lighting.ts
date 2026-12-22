@@ -10,7 +10,7 @@ export class HybridLighting extends LightingCache<HybridFrame> {
     // Fill, rim and softbox only affect direct shading. Reuse the traced key and ambient light.
     const lighting = { ...config.lighting, fillColor: undefined, rimColor: undefined, rimStrength: undefined, softbox: undefined };
     const key = JSON.stringify({
-      ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined },
+      ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
       shadows: null, bloom: null, rendering: null, backgroundColor: null
     });
     return this.run(key, hybridSamples(config), signal, update, () => {
