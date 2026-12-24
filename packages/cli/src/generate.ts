@@ -33,9 +33,13 @@ async function generateRaster(
 ): Promise<GenerateResult> {
   const cfg = encodeAppStateToBase64Url({ v: 1, c: config, f: format, m: mode });
 
+  // Gallery checks on software WebGL can also block the screenshot protocol call.
+  const requestedTimeout = Number(process.env.COLORWHIRL_RENDER_TIMEOUT_MS);
+  const timeout = Number.isFinite(requestedTimeout) && requestedTimeout > 0 ? requestedTimeout : undefined;
   const server = await startRendererServer();
   const browser = await puppeteer.launch({
     headless: 'new',
+    protocolTimeout: timeout,
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
 
@@ -59,7 +63,7 @@ async function generateRaster(
       pageErrors.push(`[error] ${String((err as any)?.stack || err)}`);
     });
 
-    await page.goto(`${server.url}/index.html?cfg=${encodeURIComponent(cfg)}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${server.url}/index.html?cfg=${encodeURIComponent(cfg)}`, { waitUntil: 'domcontentloaded', timeout });
     
     await page.setViewport({
       width: config.width,
@@ -71,7 +75,7 @@ async function generateRaster(
       () => {
         return (globalThis as any).wallpaperRendered === true;
       },
-      { timeout: mode === 'raster' ? 30000 : 300000 }
+      { timeout: timeout ?? (mode === 'raster' ? 30000 : 300000) }
     );
 
     // If the renderer hit runtime errors, don't silently output a blank image.

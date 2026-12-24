@@ -40,6 +40,10 @@ if (!update) {
 const jobs = files.filter(file => !selected.length || selected.includes(file.slice(0,-5)));
 if (selected.some(name => !files.includes(name + '.json'))) throw Error('Unknown gallery recipe');
 const total = jobs.length;
+// Software WebGL can spend several minutes on a single full-resolution frame.
+// Give Chromium time to report a timeout and close before terminating the CLI.
+const renderTimeoutMs = 5 * 60_000;
+const cliTimeoutMs = renderTimeoutMs + 60_000;
 let failures = 0;
 async function worker() {
   while (jobs.length) {
@@ -55,7 +59,10 @@ async function worker() {
       if (!isDeepStrictEqual(saved, JSON.parse(JSON.stringify(current)))) {
         console.warn(name, 'normalization changed the saved fields');
       }
-      await exec(process.execPath, ['packages/cli/dist/index.js','--config','@'+source,'--output',png], { timeout:120000 });
+      await exec(process.execPath, ['packages/cli/dist/index.js','--config','@'+source,'--output',png], {
+        env: { ...process.env, COLORWHIRL_RENDER_TIMEOUT_MS: String(renderTimeoutMs) },
+        timeout: cliTimeoutMs
+      });
       await imageCommand('convert', [png,'-resize','320x180','-strip','-quality','85',candidate]);
       if (update) {
         await copyFile(candidate, baseline);
@@ -71,7 +78,7 @@ async function worker() {
       }
     } catch (error) {
       failures++;
-      console.error(name, error.message.slice(-500));
+      console.error(name, error.killed ? `CLI exceeded ${cliTimeoutMs / 1000}s` : error.message.slice(-500));
     }
   }
 }
