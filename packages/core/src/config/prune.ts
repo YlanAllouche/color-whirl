@@ -85,5 +85,11 @@ export function pruneWallpaperConfigForType(config: WallpaperConfig): WallpaperC
     pruned[key] = input[key];
   }
 
+  // Only these 2D generators carve overlapping shapes. Keep inactive recipes compact.
+  if ((type === 'circles2d' || type === 'polygon2d' || type === 'triangles2d') &&
+      config.collisions?.mode === 'carve') {
+    pruned.collisions = config.collisions;
+  }
+
   return pruned as unknown as WallpaperConfig;
 }

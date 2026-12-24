@@ -1,0 +1,70 @@
+{
+  "type": "circles2d",
+  "seed": 1226349461,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#B19CD9",
+    "#D8BFD8",
+    "#E6B3E0",
+    "#DDA0DD",
+    "#C8A2C8"
+  ],
+  "backgroundColor": "#2a1f3d",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "matte",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.5806539605856552,
+      "grainScale": 2.0152104936365736
+    },
+    "glass": {
+      "style": "frosted"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": true
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 3,
+    "intensity": 5.857225592550876
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 1.1875914906418736,
+    "radius": 0.3341895339168472,
+    "threshold": 0.8649275396620186
+  },
+  "circles": {
+    "mode": "scatter",
+    "count": 88,
+    "rMinPx": 20,
+    "rMaxPx": 122,
+    "jitter": 0.8415703228008087,
+    "fillOpacity": 0.5086149564530633,
+    "stroke": {
+      "enabled": true,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.7
+    },
+    "paletteMode": "weighted",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ],
+    "croissant": {
+      "enabled": true,
+      "innerScale": 0.6429434264436711,
+      "offset": 0.16126095940090845,
+      "angleJitterDeg": 177.61973224328736
+    }
+  }
+}

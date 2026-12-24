@@ -1,0 +1,206 @@
+{
+  "type": "popsicle",
+  "seed": 676491366,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#e3173e",
+    "#e1977e"
+  ],
+  "backgroundColor": "#536071",
+  "palette": {
+    "overrides": [
+      null,
+      {
+        "enabled": true,
+        "geometry": {
+          "popsicle": {
+            "sizeMult": 1,
+            "ratioMult": 0.5,
+            "thicknessMult": 1
+          }
+        }
+      }
+    ]
+  },
+  "texture": "matte",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.6101710751034608,
+      "grainScale": 3.111495270398955
+    },
+    "glass": {
+      "style": "stylized"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 0
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 0.8926784882318199,
+    "radius": 0.49529308727578136,
+    "threshold": 0.6509818442666538
+  },
+  "camera": {
+    "mode": "auto",
+    "padding": 0.829619443981084,
+    "distance": 7.803715297376859,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "azimuth": 51.627306968225525,
+    "elevation": 28.41000000000001,
+    "near": 0.001,
+    "far": 1000
+  },
+  "lighting": {
+    "enabled": false,
+    "intensity": 1.7948902749174653,
+    "position": {
+      "x": 0.08162209430837564,
+      "y": -3.2841063401945245,
+      "z": 13.822094918299104
+    },
+    "ambientIntensity": 0.3304959973989653
+  },
+  "environment": {
+    "enabled": true,
+    "intensity": 0.7482655815792901,
+    "rotation": 28.115502933837035,
+    "style": "studio"
+  },
+  "shadows": {
+    "enabled": true,
+    "type": "pcfsoft",
+    "mapSize": 2048,
+    "bias": -0.0022898626784428676,
+    "normalBias": 0.01953707276332956
+  },
+  "rendering": {
+    "toneMapping": "aces",
+    "exposure": 1.1712798985831818
+  },
+  "geometry": {
+    "quality": 1
+  },
+  "facades": {
+    "side": {
+      "enabled": false,
+      "tintColor": "#ffffff",
+      "tintAmount": 0,
+      "materialAmount": 0,
+      "roughness": 0.1777127202303626,
+      "metalness": 0.33452196454308913,
+      "clearcoat": 0.7291715074858708,
+      "envIntensityMult": 1.1563490726531551
+    },
+    "grazing": {
+      "enabled": false,
+      "mode": "add",
+      "color": "#ffffff",
+      "strength": 0.9430420862112994,
+      "power": 2.801726724067735,
+      "width": 0.4356293160576282,
+      "noise": 0
+    },
+    "outline": {
+      "enabled": true,
+      "color": "#0b0b10",
+      "thickness": 0.044249841328470776,
+      "opacity": 0.834218357858586
+    }
+  },
+  "edge": {
+    "hollow": false,
+    "seam": {
+      "enabled": true,
+      "color": "#333338",
+      "opacity": 0.65,
+      "width": 0.1,
+      "noise": 0,
+      "emissiveIntensity": 6.55
+    },
+    "band": {
+      "enabled": false,
+      "color": "#ffffff",
+      "opacity": 0.25,
+      "width": 0.06,
+      "noise": 0,
+      "emissiveIntensity": 0
+    }
+  },
+  "bubbles": {
+    "enabled": false,
+    "mode": "through",
+    "interior": {
+      "enabled": true
+    },
+    "frequency": 1.8,
+    "frequencyVariance": 0.22,
+    "count": 8,
+    "radiusMin": 0.12,
+    "radiusMax": 0.38,
+    "softness": 0.06,
+    "wallThickness": 0.08,
+    "seedOffset": 0
+  },
+  "voronoi": {
+    "enabled": true,
+    "space": "world",
+    "kind": "cells",
+    "scale": 2.7785539804866195,
+    "seedOffset": -9,
+    "amount": 0.3146970226490587,
+    "edgeWidth": 0.234124574398781,
+    "softness": 0.21614560361501922,
+    "colorStrength": 0.5011358032698175,
+    "colorMode": "darken",
+    "tintColor": "#ffffff",
+    "materialMode": "normal",
+    "materialKind": "edges",
+    "roughnessStrength": 0.5388667329266141,
+    "normalStrength": 0.3769564163030738,
+    "normalScale": 0.6569758090307128,
+    "crackleAmount": 0,
+    "crackleScale": 14,
+    "nucleus": {
+      "enabled": false,
+      "size": 0.09,
+      "softness": 0.28,
+      "strength": 0.7,
+      "color": "#ffffff"
+    }
+  },
+  "collisions": {
+    "mode": "none",
+    "carve": {
+      "direction": "oneWay",
+      "marginPx": 0,
+      "edge": "hard",
+      "featherPx": 0,
+      "finish": "none",
+      "finishAutoDepthMult": 1
+    }
+  },
+  "stickCount": 64,
+  "stickOverhang": 90,
+  "rotationCenterOffsetX": -64.39993692734163,
+  "rotationCenterOffsetY": -27.643324533160055,
+  "stickGap": 0.46887913570123985,
+  "stickSize": 1.7010154037399485,
+  "stickRatio": 1,
+  "stickThickness": 1.0031811266210575,
+  "stickEndProfile": "rounded",
+  "stickRoundness": 0.2896829065600123,
+  "stickChipAmount": 0,
+  "stickChipJaggedness": 0,
+  "stickBevel": 0.22065928142891608,
+  "stickOpacity": 1
+}

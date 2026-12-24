@@ -1,0 +1,197 @@
+{
+  "type": "popsicle",
+  "seed": 2087032330,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#e0bc40",
+    "#1dcfaf",
+    "#bd3ce2",
+    "#eb5200",
+    "#2caae9"
+  ],
+  "backgroundColor": "#181713",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "drywall",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.44,
+      "grainScale": 5.1
+    },
+    "glass": {
+      "style": "stylized"
+    },
+    "cel": {
+      "bands": 6,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 0.45
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 2.128347735582224,
+    "radius": 0.8787492609632653,
+    "threshold": 0.8484382317541628
+  },
+  "camera": {
+    "mode": "auto",
+    "padding": 0.92,
+    "distance": 5.83821062966838,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "azimuth": 200.66001377563654,
+    "elevation": -2.821353994706903,
+    "near": 0.001,
+    "far": 1000
+  },
+  "lighting": {
+    "enabled": false,
+    "intensity": 0.5030540520462795,
+    "position": {
+      "x": 4.792106353434791,
+      "y": 1.538147342985031,
+      "z": 1.0089341984285538
+    },
+    "ambientIntensity": 0.5078900174745211
+  },
+  "environment": {
+    "enabled": true,
+    "intensity": 0.37120774270037377,
+    "rotation": 0.7335842179056726,
+    "style": "studio"
+  },
+  "shadows": {
+    "enabled": true,
+    "type": "pcfsoft",
+    "mapSize": 2048,
+    "bias": 0.00014855306566323478,
+    "normalBias": 0.025629191323794785
+  },
+  "rendering": {
+    "toneMapping": "aces",
+    "exposure": 0.7578348064945708
+  },
+  "geometry": {
+    "quality": 1
+  },
+  "facades": {
+    "side": {
+      "enabled": true,
+      "tintColor": "#ffffff",
+      "tintAmount": 0.6669465479043881,
+      "materialAmount": 0,
+      "roughness": 0.5175243095561713,
+      "metalness": 0.14046656906675592,
+      "clearcoat": 0.4615942508657328,
+      "envIntensityMult": 1.4521865201093367
+    },
+    "grazing": {
+      "enabled": true,
+      "mode": "add",
+      "color": "#ffffff",
+      "strength": 0.8705673824879965,
+      "power": 3.3560121709875643,
+      "width": 0.6794704211168106,
+      "noise": 0
+    },
+    "outline": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "thickness": 0.0809130649125908,
+      "opacity": 0.8636967782865443
+    }
+  },
+  "edge": {
+    "hollow": false,
+    "seam": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "opacity": 0.65,
+      "width": 0.02,
+      "noise": 0,
+      "emissiveIntensity": 0
+    },
+    "band": {
+      "enabled": false,
+      "color": "#ffffff",
+      "opacity": 0.25,
+      "width": 0.06,
+      "noise": 0,
+      "emissiveIntensity": 0
+    }
+  },
+  "bubbles": {
+    "enabled": true,
+    "mode": "through",
+    "interior": {
+      "enabled": true
+    },
+    "frequency": 1.8,
+    "frequencyVariance": 0.22,
+    "count": 8,
+    "radiusMin": 0.12,
+    "radiusMax": 0.38,
+    "softness": 0.06,
+    "wallThickness": 0.08,
+    "seedOffset": 0
+  },
+  "voronoi": {
+    "enabled": false,
+    "space": "world",
+    "kind": "edges",
+    "scale": 4.8,
+    "seedOffset": 0,
+    "amount": 0.82,
+    "edgeWidth": 0.16,
+    "softness": 0.42,
+    "colorStrength": 0.25,
+    "colorMode": "darken",
+    "tintColor": "#ffffff",
+    "materialMode": "both",
+    "materialKind": "match",
+    "roughnessStrength": 0.42,
+    "normalStrength": 0.34,
+    "normalScale": 0.52,
+    "crackleAmount": 0,
+    "crackleScale": 14,
+    "nucleus": {
+      "enabled": false,
+      "size": 0.09,
+      "softness": 0.28,
+      "strength": 0.7,
+      "color": "#ffffff"
+    }
+  },
+  "collisions": {
+    "mode": "none",
+    "carve": {
+      "direction": "oneWay",
+      "marginPx": 0,
+      "edge": "hard",
+      "featherPx": 0,
+      "finish": "none",
+      "finishAutoDepthMult": 1
+    }
+  },
+  "stickCount": 10,
+  "stickOverhang": 42,
+  "rotationCenterOffsetX": -100,
+  "rotationCenterOffsetY": 100,
+  "stickGap": 0.8,
+  "stickSize": 0.30637035871681195,
+  "stickRatio": 8.4,
+  "stickThickness": 3,
+  "stickEndProfile": "chamfer",
+  "stickRoundness": 1,
+  "stickChipAmount": 0,
+  "stickChipJaggedness": 0,
+  "stickBevel": 0,
+  "stickOpacity": 0.84
+}

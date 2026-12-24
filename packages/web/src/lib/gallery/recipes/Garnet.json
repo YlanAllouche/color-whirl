@@ -1,0 +1,69 @@
+{
+  "type": "flowlines2d",
+  "seed": 1278276406,
+  "width": 2560,
+  "height": 1440,
+  "colors": [
+    "#fcf5ee",
+    "#ffc4c4",
+    "#ee6983",
+    "#850e35"
+  ],
+  "backgroundColor": "#1d030c",
+  "palette": {
+    "overrides": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "texture": "mirror",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.4649993513339752,
+      "grainScale": 4.635449326504761
+    },
+    "glass": {
+      "style": "stylized"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "flowlines": {
+    "seedOffset": 21,
+    "frequency": 2.1030298463872037,
+    "octaves": 5,
+    "warpAmount": 1.4634287581816,
+    "warpFrequency": 0.9252879037676351,
+    "strength": 1.3388824021951753,
+    "epsilonPx": 0.8393471991987451,
+    "vortex": 0,
+    "spiralDeg": 0,
+    "spawn": "grid",
+    "density": 0.9866812023621511,
+    "spacingPx": 8.370701711516002,
+    "marginPx": 53.74644137701905,
+    "stepPx": 0.9708146902450432,
+    "maxSteps": 446,
+    "maxLines": 1837,
+    "minLengthPx": 74.07785367092669,
+    "jitter": 0.9391232235215182,
+    "stroke": {
+      "widthPx": 3.46168318636013,
+      "opacity": 0.45800558697680355,
+      "taper": 0.22921422012087722
+    },
+    "paletteMode": "cycle",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ],
+    "colorJitter": 0.2198550733117598
+  }
+}

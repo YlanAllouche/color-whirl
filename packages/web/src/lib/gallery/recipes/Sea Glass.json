@@ -1,0 +1,75 @@
+{
+  "type": "polygon2d",
+  "seed": 776052254,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#99e8dd",
+    "#e478bc",
+    "#e7a784",
+    "#73c9e6",
+    "#ec88aa"
+  ],
+  "backgroundColor": "#191e1d",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glass",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.3625379994088528,
+      "grainScale": 2.1683065254174476
+    },
+    "glass": {
+      "style": "thick"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 0,
+    "intensity": 2.386493749614947
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 1.6781068402971226,
+    "radius": 0.5222135461869126,
+    "threshold": 0.7065101146478442
+  },
+  "polygons": {
+    "mode": "scatter",
+    "shape": "polygon",
+    "count": 67,
+    "edges": 6,
+    "rMinPx": 13,
+    "rMaxPx": 134,
+    "jitter": 0.5406058335455491,
+    "rotateJitterDeg": 177.2309276886335,
+    "grid": {
+      "kind": "square",
+      "cellPx": 80,
+      "jitter": 1
+    },
+    "star": {
+      "innerScale": 0.5
+    },
+    "fillOpacity": 0.669207199468506,
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.7
+    },
+    "paletteMode": "weighted",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ]
+  }
+}
