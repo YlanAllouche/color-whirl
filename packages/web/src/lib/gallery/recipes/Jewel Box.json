@@ -1,0 +1,218 @@
+{
+  "type": "svg3d",
+  "seed": 2054023484,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#e92aa4",
+    "#a9e74b",
+    "#319dda",
+    "#e72631",
+    "#4ae438"
+  ],
+  "backgroundColor": "#201d19",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "mirror",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.5250048446489397,
+      "grainScale": 2.586539580511764
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": true
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 1,
+    "intensity": 5.427216261454829
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 1.2344680907935768,
+    "radius": 1.1019792494679623,
+    "threshold": 0.7616608980780265
+  },
+  "camera": {
+    "mode": "manual",
+    "padding": 0.776589056606683,
+    "distance": 5,
+    "zoom": 4.4766550357149395,
+    "panX": 0,
+    "panY": 0,
+    "azimuth": 209.3163817424722,
+    "elevation": 18.516105398954785,
+    "near": 0.001,
+    "far": 1000
+  },
+  "lighting": {
+    "enabled": false,
+    "intensity": 2.602777042020815,
+    "position": {
+      "x": 5.221002942016177,
+      "y": 3.6399147730164714,
+      "z": 1.7565058845575134
+    },
+    "ambientIntensity": 0.30188916538204513
+  },
+  "environment": {
+    "enabled": true,
+    "intensity": 1.1169629429335477,
+    "rotation": 121.11793131017319,
+    "style": "studio"
+  },
+  "shadows": {
+    "enabled": true,
+    "type": "pcfsoft",
+    "mapSize": 2048,
+    "bias": -0.0014484831715017832,
+    "normalBias": 0.022155363515508925
+  },
+  "rendering": {
+    "toneMapping": "aces",
+    "exposure": 0.9752555704951045
+  },
+  "geometry": {
+    "quality": 0.6
+  },
+  "facades": {
+    "side": {
+      "enabled": false,
+      "tintColor": "#ffffff",
+      "tintAmount": 0,
+      "materialAmount": 0,
+      "roughness": 0.32594381962420454,
+      "metalness": 0.6131712739956601,
+      "clearcoat": 0.44774780668900194,
+      "envIntensityMult": 0.48737719647129235
+    },
+    "grazing": {
+      "enabled": true,
+      "mode": "mix",
+      "color": "#ffffff",
+      "strength": 0.3500975936807996,
+      "power": 7.675382596030875,
+      "width": 0.5901320394897167,
+      "noise": 0.26384560689483944
+    },
+    "outline": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "thickness": 0.030545761077853395,
+      "opacity": 0.41640753556293153
+    }
+  },
+  "edge": {
+    "hollow": false,
+    "seam": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "opacity": 0.65,
+      "width": 0.02,
+      "noise": 0,
+      "emissiveIntensity": 0
+    },
+    "band": {
+      "enabled": false,
+      "color": "#ffffff",
+      "opacity": 0.25,
+      "width": 0.06,
+      "noise": 0,
+      "emissiveIntensity": 0
+    }
+  },
+  "bubbles": {
+    "enabled": false,
+    "mode": "through",
+    "interior": {
+      "enabled": true
+    },
+    "frequency": 1.8,
+    "frequencyVariance": 0.22,
+    "count": 8,
+    "radiusMin": 0.12,
+    "radiusMax": 0.38,
+    "softness": 0.06,
+    "wallThickness": 0.08,
+    "seedOffset": 0
+  },
+  "voronoi": {
+    "enabled": false,
+    "space": "world",
+    "kind": "edges",
+    "scale": 3.7613483394802882,
+    "seedOffset": 18,
+    "amount": 0.82,
+    "edgeWidth": 0.03837434883576063,
+    "softness": 0.5310927224079428,
+    "colorStrength": 0.25,
+    "colorMode": "darken",
+    "tintColor": "#ffffff",
+    "materialMode": "both",
+    "materialKind": "match",
+    "roughnessStrength": 0.42,
+    "normalStrength": 0.34,
+    "normalScale": 0.773592061237889,
+    "crackleAmount": 0,
+    "crackleScale": 14,
+    "nucleus": {
+      "enabled": false,
+      "size": 0.09,
+      "softness": 0.28,
+      "strength": 0.7,
+      "color": "#ffffff"
+    }
+  },
+  "collisions": {
+    "mode": "none",
+    "carve": {
+      "direction": "oneWay",
+      "marginPx": 0,
+      "edge": "hard",
+      "featherPx": 0,
+      "finish": "none",
+      "finishAutoDepthMult": 1
+    }
+  },
+  "svg": {
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"currentColor\"><path d=\"M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3z\"/><path fill-rule=\"evenodd\" d=\"m3.087 9l.54 9.176A3 3 0 0 0 6.62 21h10.757a3 3 0 0 0 2.995-2.824L20.913 9zm6.133 2.845a.75.75 0 0 1 1.06 0l1.72 1.72l1.72-1.72a.75.75 0 1 1 1.06 1.06l-1.72 1.72l1.72 1.72a.75.75 0 1 1-1.06 1.06L12 15.685l-1.72 1.72a.75.75 0 1 1-1.06-1.06l1.72-1.72l-1.72-1.72a.75.75 0 0 1 0-1.06\" clip-rule=\"evenodd\"/></g></svg>",
+    "renderMode": "auto",
+    "colorMode": "palette",
+    "maxTones": 7,
+    "count": 198,
+    "spread": 1.624673835550439,
+    "depth": 2.7167420318384905,
+    "tiltDeg": 0,
+    "rotateDeg": 0,
+    "rotateJitterDeg": 294.95926502444723,
+    "sizeMin": 0.18961743736190315,
+    "sizeMax": 0.4044780731470446,
+    "extrudeDepth": 0.16872810800222962,
+    "stroke": {
+      "enabled": true,
+      "radius": 0.046083284559278535,
+      "segments": 7,
+      "opacity": 1
+    },
+    "bevel": {
+      "enabled": true,
+      "size": 0.05843996035781976,
+      "segments": 1
+    },
+    "paletteMode": "cycle",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ],
+    "opacity": 1
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "type": "svg2d",
+  "seed": 358992267,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#44eeb1",
+    "#d428ca",
+    "#e65247",
+    "#24e1d0",
+    "#e8349c"
+  ],
+  "backgroundColor": "#13131a",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "cel",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.6248507478413023,
+      "grainScale": 2.120351795563347
+    },
+    "glass": {
+      "style": "frosted"
+    },
+    "cel": {
+      "bands": 3,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": true,
+    "paletteIndex": 4,
+    "intensity": 3.5317483964347307
+  },
+  "bloom": {
+    "enabled": true,
+    "strength": 0.07463124933498068,
+    "radius": 0.6478729001986351,
+    "threshold": 0.931096692158346
+  },
+  "svg": {
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 32 32\"><path fill=\"currentColor\" d=\"M4.14 15.39a8.06 8.06 0 0 1-2.2-4.043A6.79 6.79 0 0 1 4.198 5.47a6.73 6.73 0 0 1 8.727-.213l1.26-1.464a8.65 8.65 0 0 0-11.277.232A8.73 8.73 0 0 0 .068 11.6a10.17 10.17 0 0 0 2.793 5.275z\" class=\"ouiIcon__fillSecondary\"/><path fill=\"currentColor\" d=\"M15.515 31.274L4.548 18.454L15.855 4.763a8.67 8.67 0 0 1 12.266-.746a8.73 8.73 0 0 1 2.91 7.205c-.243 2.695-2.037 4.732-3.482 6.37zm-8.427-12.82l8.427 9.862l10.55-11.995c1.32-1.503 2.822-3.21 3.007-5.265a6.79 6.79 0 0 0-2.24-5.586a6.73 6.73 0 0 0-9.504.563z\"/></svg>",
+    "renderMode": "auto",
+    "colorMode": "palette",
+    "maxTones": 7,
+    "mode": "scatter",
+    "count": 223,
+    "rMinPx": 15,
+    "rMaxPx": 95,
+    "jitter": 0.6244492838879945,
+    "rotateJitterDeg": 155.22929344657695,
+    "fillOpacity": 0.7076219829015049,
+    "stroke": {
+      "enabled": false,
+      "widthPx": 2,
+      "color": "#0b0b10",
+      "opacity": 0.7
+    },
+    "paletteMode": "cycle",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "type": "hexgrid2d",
+  "seed": 1763149262,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#ca9ee6",
+    "#8caaee",
+    "#85c1dc",
+    "#81c8be",
+    "#a6d189",
+    "#ef9f76",
+    "#e5c890",
+    "#e78284"
+  ],
+  "backgroundColor": "#303446",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glass",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.7913889719903405,
+      "grainScale": 1.1860443848746332
+    },
+    "glass": {
+      "style": "stylized"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "hexgrid": {
+    "radiusPx": 50,
+    "marginPx": 10,
+    "originPx": {
+      "x": 500,
+      "y": 303
+    },
+    "overscanPx": 400,
+    "stroke": {
+      "enabled": true,
+      "widthPx": 24,
+      "color": "#0b0b10",
+      "opacity": 0.52,
+      "join": "bevel"
+    },
+    "coloring": {
+      "weightsMode": "auto",
+      "preset": "equal",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "paletteMode": "cycle"
+    },
+    "effect": {
+      "kind": "gradient",
+      "amount": 0.6765894186872305,
+      "frequency": 0.754769358541822
+    },
+    "grouping": {
+      "mode": "voronoi",
+      "strength": 0.14,
+      "targetGroupCount": 35
+    },
+    "fillOpacity": 0.54
+  }
+}

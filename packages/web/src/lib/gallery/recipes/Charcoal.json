@@ -1,0 +1,206 @@
+{
+  "type": "spheres3d",
+  "seed": 1783967809,
+  "width": 2560,
+  "height": 1440,
+  "colors": [
+    "#1a1a1a",
+    "#4d4d4d",
+    "#808080",
+    "#b3b3b3",
+    "#e6e6e6"
+  ],
+  "backgroundColor": "#0f0f0f",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "drywall",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.7017527911768806,
+      "grainScale": 5.3
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 5,
+      "halftone": false
+    }
+  },
+  "emission": {
+    "enabled": false,
+    "paletteIndex": 2,
+    "intensity": 2.7730152956794623
+  },
+  "bloom": {
+    "enabled": false,
+    "strength": 0.5205501178333325,
+    "radius": 0.7200378630540488,
+    "threshold": 0.7113988169741403
+  },
+  "camera": {
+    "mode": "auto",
+    "padding": 0.92,
+    "distance": 13,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "azimuth": 195,
+    "elevation": -10,
+    "near": 0.001,
+    "far": 1000
+  },
+  "lighting": {
+    "enabled": true,
+    "intensity": 1.599550214739529,
+    "position": {
+      "x": 0.19239131346543026,
+      "y": -6.965910313740634,
+      "z": 11.4060659143809
+    },
+    "ambientIntensity": 0.5616375553934245
+  },
+  "environment": {
+    "enabled": true,
+    "intensity": 0.9204962662301106,
+    "rotation": 59.00722073855178,
+    "style": "overcast"
+  },
+  "shadows": {
+    "enabled": false,
+    "type": "pcfsoft",
+    "mapSize": 2048,
+    "bias": -0.0005216985953435792,
+    "normalBias": 0.02296832245830209
+  },
+  "rendering": {
+    "toneMapping": "aces",
+    "exposure": 1.0071437412338464
+  },
+  "geometry": {
+    "quality": 1
+  },
+  "facades": {
+    "side": {
+      "enabled": false,
+      "tintColor": "#ffffff",
+      "tintAmount": 0,
+      "materialAmount": 0,
+      "roughness": 0.5082616731850365,
+      "metalness": 0.24883757895746905,
+      "clearcoat": 0.814336329753904,
+      "envIntensityMult": 0.9406079289758177
+    },
+    "grazing": {
+      "enabled": false,
+      "mode": "add",
+      "color": "#ffffff",
+      "strength": 0.389427178166027,
+      "power": 2,
+      "width": 0.5025955249134244,
+      "noise": 0.6824654378540016
+    },
+    "outline": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "thickness": 0.04203282109572057,
+      "opacity": 0.9272535511964792
+    }
+  },
+  "edge": {
+    "hollow": false,
+    "seam": {
+      "enabled": false,
+      "color": "#0b0b10",
+      "opacity": 0.65,
+      "width": 0.02,
+      "noise": 0,
+      "emissiveIntensity": 0
+    },
+    "band": {
+      "enabled": false,
+      "color": "#ffffff",
+      "opacity": 0.25,
+      "width": 0.06,
+      "noise": 0,
+      "emissiveIntensity": 0
+    }
+  },
+  "bubbles": {
+    "enabled": false,
+    "mode": "through",
+    "interior": {
+      "enabled": true
+    },
+    "frequency": 1.8,
+    "frequencyVariance": 0.22,
+    "count": 8,
+    "radiusMin": 0.12,
+    "radiusMax": 0.38,
+    "softness": 0.06,
+    "wallThickness": 0.08,
+    "seedOffset": 0
+  },
+  "voronoi": {
+    "enabled": false,
+    "space": "world",
+    "kind": "edges",
+    "scale": 4.8,
+    "seedOffset": 0,
+    "amount": 0.82,
+    "edgeWidth": 0.16,
+    "softness": 0.42,
+    "colorStrength": 0.25,
+    "colorMode": "darken",
+    "tintColor": "#ffffff",
+    "materialMode": "both",
+    "materialKind": "match",
+    "roughnessStrength": 0.42,
+    "normalStrength": 0.34,
+    "normalScale": 0.52,
+    "crackleAmount": 0,
+    "crackleScale": 14,
+    "nucleus": {
+      "enabled": false,
+      "size": 0.09,
+      "softness": 0.28,
+      "strength": 0.7,
+      "color": "#ffffff"
+    }
+  },
+  "collisions": {
+    "mode": "carve",
+    "carve": {
+      "direction": "twoWay",
+      "marginPx": 5,
+      "edge": "hard",
+      "featherPx": 9,
+      "finish": "none",
+      "finishAutoDepthMult": 1
+    }
+  },
+  "spheres": {
+    "count": 249,
+    "distribution": "jitteredGrid",
+    "radiusMin": 0.65,
+    "radiusMax": 0.3274829285664038,
+    "spread": 4.662358964669009,
+    "depth": 2.4965531899444136,
+    "layers": 1,
+    "paletteMode": "weighted",
+    "colorWeights": [
+      0.34,
+      0.28,
+      0.18,
+      0.12,
+      0.08
+    ],
+    "opacity": 0.91,
+    "shape": {
+      "kind": "uvSphere",
+      "roundness": 1,
+      "faceting": 0
+    }
+  }
+}
