@@ -1,5 +1,6 @@
 import { cloneTextureParams } from '$lib/app/config/materials';
-import { onMount, untrack } from 'svelte';
+import { urlWriterKey, type UrlWriter } from './url/writer';
+import { getContext, onMount, untrack } from 'svelte';
 import { HybridLighting } from '$lib/basic3d/hybrid-lighting';
 import { SheetLighting } from '$lib/basic3d/sheet-lighting';
 import { looks, type ApplyMode } from '$lib/gallery/catalog';
@@ -112,6 +113,7 @@ export type PageState = ReturnType<typeof createPageState>;
 export type EditorCoreMode = 'embedded' | 'standalone';
 
 export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?: WallpaperConfig | null } = {}) {
+  const write = getContext<UrlWriter | undefined>(urlWriterKey);
   const embedded = options.mode === 'embedded';
   const state = $state({
     config: options.initialRecipe ? normalizeWallpaperConfig(options.initialRecipe) : cloneDefaultConfig() as WallpaperConfig,
@@ -1097,7 +1099,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     pendingUrlWriteMode = 'replace';
     if (shouldSkipUrlUpdate(url, cfg)) return;
 
-    return scheduleWriteCfgInUrl(cfg, { debounceMs: mode === 'push' ? 0 : 120, mode });
+    return scheduleWriteCfgInUrl(cfg, { debounceMs: mode === 'push' ? 0 : 120, mode, write });
   });
 
   $effect(() => {
