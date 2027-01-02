@@ -84,7 +84,7 @@ export async function verifyPearlescent({ page, base, recipes, current, range })
   await compareExport(page, edited);
 }
 
-async function compareExport(page, edited) {
+export async function compareExport(page, edited) {
   // Read the exact export blob before the editor revokes the download URL.
   await page.evaluate(() => {
     document.addEventListener('click', event => {

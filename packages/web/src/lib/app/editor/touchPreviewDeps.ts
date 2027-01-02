@@ -81,6 +81,9 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
     }
   }
   void c.texture;
+  void c.textureParams?.titanium?.angle;
+  void c.textureParams?.titanium?.grain;
+  void c.textureParams?.titanium?.detail;
   void c.textureParams?.vellum?.diffusion;
   void c.textureParams?.vellum?.fibers;
   void c.textureParams?.pearlescent?.shift;

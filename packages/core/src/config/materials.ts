@@ -1,4 +1,4 @@
-import type { PearlescentSettings, SatinSettings, TextureParams, TextureType, VellumSettings } from './types/index.js';
+import type { PearlescentSettings, SatinSettings, TextureParams, TextureType, TitaniumSettings, VellumSettings } from './types/index.js';
 
 export const MATERIAL_PRESETS = [
   { value: 'matte', label: 'Matte' },
@@ -6,6 +6,7 @@ export const MATERIAL_PRESETS = [
   { value: 'pearlescent', label: 'Pearlescent' },
   { value: 'vellum', label: 'Vellum' },
   { value: 'glossy', label: 'Glossy' },
+  { value: 'titanium', label: 'Brushed titanium' },
   { value: 'metallic', label: 'Metallic' },
   { value: 'glass', label: 'Glass' },
   { value: 'mirror', label: 'Mirror' },
@@ -46,11 +47,22 @@ export function normalizeVellum(input?: Partial<VellumSettings>): VellumSettings
   return { diffusion: unit('diffusion'), fibers: unit('fibers') };
 }
 
+export const DEFAULT_TITANIUM: Readonly<TitaniumSettings> = { angle: 0, grain: 0.75, detail: 0.55 };
+
+export function normalizeTitanium(input?: Partial<TitaniumSettings>): TitaniumSettings {
+  function bounded(key: keyof TitaniumSettings, max = 1) {
+    const n = input?.[key];
+    return typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : DEFAULT_TITANIUM[key];
+  }
+  return { angle: bounded('angle', 180), grain: bounded('grain'), detail: bounded('detail') };
+}
+
 // Only return material fields. Switching back restores the last adjustments.
 export function materialPreset(texture: TextureType, params: TextureParams) {
   let textureParams = params;
   if (texture === 'satin') textureParams = { ...params, satin: normalizeSatin(params.satin) };
   if (texture === 'pearlescent') textureParams = { ...params, pearlescent: normalizePearlescent(params.pearlescent) };
   if (texture === 'vellum') textureParams = { ...params, vellum: normalizeVellum(params.vellum) };
+  if (texture === 'titanium') textureParams = { ...params, titanium: normalizeTitanium(params.titanium) };
   return { texture, textureParams };
 }

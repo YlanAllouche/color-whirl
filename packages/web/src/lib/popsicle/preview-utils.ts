@@ -80,6 +80,8 @@ export function disposeMaterial(m: THREE.Material | THREE.Material[] | null | un
 
 export function textureParamsKey(config: PopsicleConfig): string {
   const t = config.texture;
+  const titanium = config.textureParams.titanium;
+  if (t === 'titanium' && titanium) return `titanium:${titanium.angle}:${titanium.grain}:${titanium.detail}`;
   const vellum = config.textureParams.vellum;
   if (t === 'vellum' && vellum) return `vellum:${vellum.diffusion}:${vellum.fibers}`;
   const pearl = config.textureParams.pearlescent;
