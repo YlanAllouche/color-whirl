@@ -457,6 +457,8 @@ export type WallpaperType =
   | 'svg3d';
 
 export interface BaseWallpaperConfig {
+  /** Absent in legacy recipes, which always render as v1. */
+  renderVersion?: 1;
   type: WallpaperType;
   /** Stable seed for any randomness in generators */
   seed: number;

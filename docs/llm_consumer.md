@@ -27,7 +27,7 @@ Generate visually strong wallpapers while avoiding brittle or overfit configurat
 
 ## Recipe Construction Pattern
 
-1. Choose `type`.
+1. Choose `type` and set [`renderVersion`](render-version.md) to 1 for new recipes.
 2. Set `width`, `height`, `colors`, `backgroundColor`.
 3. Add one style axis at a time (geometry, then material, then effects).
 4. Validate against schema.
@@ -44,6 +44,7 @@ Generate visually strong wallpapers while avoiding brittle or overfit configurat
 
 ```json
 {
+  "renderVersion": 1,
   "type": "popsicle",
   "seed": 42,
   "width": 1920,

@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "svelte-kit sync && vite build",
+    "dev": "node book/build.mjs && vite",
+    "build": "node book/build.mjs && svelte-kit sync && vite build",
     "preview": "vite preview",
+    "verify:book": "node book/verify.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@sveltejs/kit": "^2.0.0",
     "@sveltejs/vite-plugin-svelte": "^3.0.0",
     "@types/three": "^0.160.0",
+    "marked": "15.0.12",
     "svelte": "^5.0.0",
     "svelte-check": "^3.6.0",
     "typescript": "^5.4.0",
