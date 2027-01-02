@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { PreviewMode, WallpaperConfig, WallpaperType } from '@wallpaper-maker/core';
-  import { filterLooks, readFavorites, tabs, toggleFavorite } from './browse';
+  import { filterLooks, tabs } from './browse';
   import { readRecipe } from './readRecipe';
   import { dimension, typeNames, wallpaperTypes, type ApplyMode } from './catalog';
 
@@ -18,11 +18,9 @@
   let type = $state<WallpaperType | ''>('');
   let filter = $state('All');
   let mode = $state<ApplyMode>('look');
-  let favorites = $state<string[]>([]);
-  let results = $derived(filterLooks(type, filter, query, favorites));
+  let results = $derived(filterLooks(type, filter, query));
 
   export async function open(current?: WallpaperType) {
-    favorites = readFavorites();
     type = current ?? '';
     mode = 'look';
     filter = 'All';
@@ -64,7 +62,7 @@
     </div>
     <select aria-label="Filter by generator" bind:value={type} onchange={() => scroll.scrollTop = 0}>
       <option value="">All generators</option>
-      {#each wallpaperTypes.filter(t => filter === 'All' || filter === 'Favorites' || dimension(t) === filter) as t}
+      {#each wallpaperTypes.filter(t => filter === 'All' || dimension(t) === filter) as t}
         <option value={t}>{typeNames[t]}</option>
       {/each}
     </select>
@@ -79,13 +77,10 @@
           <strong>{look.name}</strong>
           <small>{typeNames[look.recipe.type]} · {dimension(look.recipe.type)}</small>
         </button>
-        <button type="button" class="star" aria-label={'Favorite ' + look.name} title="Favorite" aria-pressed={favorites.includes(look.name)} onclick={() => favorites = toggleFavorite(favorites, look.name)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.3.9-4.5 4.5 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.5 6.3-.9Z"/></svg>
-        </button>
       </div>
     {:else}
       <div class="empty">
-        {filter === 'Favorites' && !favorites.length ? 'Star a look to keep it here on this device.' : 'No looks match these filters.'}
+        No looks match these filters.
         <button type="button" onclick={() => { filter = 'All'; query = type = ''; }}>Show all looks</button>
       </div>
     {/each}
@@ -124,16 +119,12 @@
   input[type=search] { max-width: 210px; }
   .close { font-size:24px; line-height:1; }
   .results { flex:1; min-height:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr)); gap: 23px 16px; padding: 18px 22px; overflow:auto; align-content:start; }
-  .item { position:relative; min-width:0; }
+  .item { min-width:0; }
   .pick { width:100%; display:block; text-align:left; border-radius: 7px; }
   .pick img { width:100%; height:auto; display:block; border-radius:7px; margin-bottom:9px; }
-  .pick strong,.pick small { display:block; padding-right:36px; }
+  .pick strong,.pick small { display:block; }
   .pick strong { font-size:14px; font-weight:550; margin-bottom:2px; }
   .pick:hover img { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .star { position:absolute; bottom:0; right:0; width:36px; height:36px; color:#b0b2ba; border-radius:6px; }
-  .star svg { width:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; }
-  .star[aria-pressed=true] svg { fill:var(--accent); color:var(--accent); }
-  .star:hover { color:white; background:#ffffff10; }
   .empty { grid-column:1/-1; padding:40px 0; display:grid; justify-items:center; gap:12px; font-size:14px; }
   .empty button { text-decoration: underline; }
   p { margin:10px 22px 0; color:#ffab92; font-size:13px; }
@@ -148,7 +139,5 @@
     footer { flex-wrap:wrap; gap:6px; }
     footer small { font-size:11px; }
     .pick small { font-size:11px; }
-    .star { bottom:auto; top:0; background:#151619a6; border-radius:0 7px 0 7px; color:white; }
-    .pick strong,.pick small { padding-right:0; }
   }
 </style>

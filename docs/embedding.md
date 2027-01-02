@@ -53,7 +53,7 @@ The host renders on the server. After hydration one same-origin frame fills its 
 - Pass a saved `WallpaperConfig` as `recipe` or omit it for the default. Replace the prop to load a new recipe. Keep drafts from `change` separate from that input. The event includes `{ recipe, mode }` and can also fire at initialization.
 - After `ready`, `getRecipe()` returns a normalized snapshot and `submit()` emits `{ recipe, meta }` with the supplied `initialMeta`. Before readiness they return null and do nothing, respectively. Save in the host's submit handler. The editor makes no persistence requests.
 - Set `accent` to override the primary CSS accent. Host styles and actions stay outside the frame. The editor retains its own gallery, JSON, export and history controls. `readonly` disables pointer input on form controls only.
-- The local build uses embedded mode. It ignores host query parameters and does not persist layout or favorites. Removing the component tears down the editor. Save a snapshot before removal to restore it later.
+- The local build uses embedded mode. It ignores host query parameters and does not persist layout. Removing the component tears down the editor. Save a snapshot before removal to restore it later.
 
 ## Smoke check
 

@@ -1,6 +1,6 @@
 # Exploring ColorWhirl
 
-[Open Cobalt](https://ylanallouche.github.io/color-whirl/?look=Cobalt) in the editor. Click **Gallery** to browse looks across all generators. Star anything you want to revisit on this device.
+[Open Cobalt](https://ylanallouche.github.io/color-whirl/?look=Cobalt) in the editor. Click **Gallery** to browse looks across all generators.
 
 ## A five-minute tour
 
@@ -8,7 +8,7 @@
 2. **Borrow a color scheme.** Start with [Carnation](https://ylanallouche.github.io/color-whirl/?look=Carnation). In Gallery, set **Apply** to **Colors only** before choosing [Dunes](https://ylanallouche.github.io/color-whirl/?look=Dunes). For the inverse, select **Keep my colors** and pick a different shape. Both options include the background. Material, rim and stroke accents can still have their own colors.
 3. **Turn currents into rings.** Open [Nautilus](https://ylanallouche.github.io/color-whirl/?look=Nautilus). Move **Vortex** between 0 and 1 to blend irregular flow with circular motion. Set **Spiral angle** near 0° for rings, then move toward ±90° for spokes. Try [Corona](https://ylanallouche.github.io/color-whirl/?look=Corona) for short streaks.
 4. **Change the finish.** Open [Candyfloss](https://ylanallouche.github.io/color-whirl/?look=Candyfloss) and switch the material between Glossy, Metallic and Cel. Compare with [Obsidian](https://ylanallouche.github.io/color-whirl/?look=Obsidian). Drag to orbit. The buttons below the canvas work without dragging.
-5. **Keep a version.** Use **Save JSON** for the editable settings or **Export** for the wallpaper. Load a file through **Gallery → Open JSON**. Gallery picks keep your current canvas size. File import restores the saved dimensions. Stars remember built-in looks, so save the JSON of any edits you want to keep.
+5. **Keep a version.** Use **Save JSON** for the editable settings or **Export** for the wallpaper. Load a file through **Gallery → Open JSON**. Gallery picks keep your current canvas size. File import restores the saved dimensions.
 
 ## Satin on 3D shapes
 
@@ -228,7 +228,7 @@ Start with [Abyssal](https://ylanallouche.github.io/color-whirl/?look=Abyssal&mo
 
 **Adjust palette** changes hue, saturation and lightness from the original swatches. Turn off **Include background** to hold it steady. Reset applies to this adjustment session. After changing swatches or switching views, the displayed colors are the new starting point. Colors are saved as ordinary hex values.
 
-Undo and Redo keep up to 40 recipe snapshots in the current session. Use the toolbar or Ctrl/Command+Z and Ctrl/Command+Shift+Z. Text fields retain their native undo behavior. Canvas size belongs to the recipe. Favorites, panel layout and export format are separate preferences.
+Undo and Redo keep up to 40 recipe snapshots in the current session. Use the toolbar or Ctrl/Command+Z and Ctrl/Command+Shift+Z. Text fields retain their native undo behavior. Canvas size belongs to the recipe. Panel layout and export format are separate preferences.
 
 ## Compatibility notes
 
