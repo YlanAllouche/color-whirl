@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from '@wallpaper-maker/core';
+import { remixes } from './remixes.mjs';
 
 export const gallery = new URL('../src/lib/gallery/', import.meta.url);
 
@@ -31,8 +34,12 @@ const variations = [
   ['spheres', 'Spheres', 'Candyfloss', 'Count', 'spheres.count', 24]
 ];
 
+function readLook(name) {
+  return JSON.parse(readFileSync(new URL('recipes/' + encodeURIComponent(name) + '.json', gallery)));
+}
+
 export const examples = variations.map(([slug, title, look, label, path, value]) => {
-  const recipe = JSON.parse(readFileSync(new URL('recipes/' + encodeURIComponent(look) + '.json', gallery)));
+  const recipe = readLook(look);
   const changed = structuredClone(recipe);
   const keys = path.split('.');
   const key = keys.pop();
@@ -40,5 +47,31 @@ export const examples = variations.map(([slug, title, look, label, path, value])
   const original = parent[key];
   if (typeof original !== typeof value || original === value) throw Error('Invalid example ' + look + ' ' + path);
   parent[key] = value;
-  return { slug, title, look, label, path, original, value, recipe, changed };
+  const { originalCaption, also, name, caption, edits } = remixes[slug];
+  const related = also.map(([name, caption]) => {
+    if (readLook(name).type !== recipe.type) throw Error('Wrong wallpaper type for ' + name);
+    return { name, caption };
+  });
+  if (related.length !== 2 || new Set([look, name, ...related.map(r => r.name)]).size !== 4)
+    throw Error('Expected four different looks for ' + slug);
+
+  const remix = { name, caption, edits, recipe: remixRecipe(recipe, edits) };
+  const normalized = pruneWallpaperConfigForType(normalizeWallpaperConfig(remix.recipe));
+  if (!isDeepStrictEqual(normalized, remixRecipe(normalized, edits)))
+    throw Error('Remix settings outside the supported range for ' + slug);
+
+  return { slug, title, look, label, path, original, value, recipe, changed, originalCaption, related, remix };
 });
+
+function remixRecipe(original, edits) {
+  const result = structuredClone(original);
+  function apply(target, patch) {
+    for (const [key, value] of Object.entries(patch)) {
+      if (typeof value === 'object' && !Array.isArray(value)) {
+        apply(target[key] ??= {}, value);
+      } else target[key] = value;
+    }
+  }
+  apply(result, edits);
+  return result;
+}
