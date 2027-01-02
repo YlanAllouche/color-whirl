@@ -12,6 +12,7 @@ import { verifyTopography } from './topography.verify.mjs';
 import { verifyPacking } from './packing.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 import { verifyGradientEnvironment } from './gradient-environment.verify.mjs';
+import { verifyStudioFloor } from './studio-floor.verify.mjs';
 import { verifyBackground } from './background.verify.mjs';
 
 const base = process.env.EDITOR_URL || 'http://localhost:5173';
@@ -341,6 +342,7 @@ try {
   await verifyVellum({ page, base, recipes, current, range });
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });
+  await verifyStudioFloor({ page, base, recipes, current, range });
   await verifyHybridGlass(recipes);
   const futureUrl = base + '/?cfg=' + Buffer.from(JSON.stringify(unsupported)).toString('base64url');
   await page.goto(futureUrl);
