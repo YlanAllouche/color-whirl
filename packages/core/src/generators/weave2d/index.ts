@@ -1,4 +1,5 @@
 import type { Weave2DConfig } from '../../types.js';
+import { backgroundPaint, svgBackground } from '../background.js';
 import { weaveLayout, type Rectangle } from './loom.js';
 
 type Stop = [position: number, color: string, opacity: number];
@@ -72,7 +73,7 @@ export function renderWeave2DToCanvas(
   canvas.width = size.width;
   canvas.height = size.height;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.scale(canvas.width / w, canvas.height / h);
   ctx.translate(w / 2, h / 2);
@@ -112,6 +113,6 @@ export function generateWeave2DSVG(config: Weave2DConfig) {
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${config.width}" height="${config.height}" viewBox="0 0 ${w} ${h}">
-<defs>${defs}</defs><rect width="100%" height="100%" fill="${hex(config.backgroundColor)}"/>
+<defs>${defs}</defs>${svgBackground(w, h, hex(config.backgroundColor), config.backgroundGradient)}
 <g transform="translate(${w / 2} ${h / 2}) rotate(${Number(config.weave.angleDeg)}) translate(${dx} ${dy})">${body}</g></svg>`;
 }

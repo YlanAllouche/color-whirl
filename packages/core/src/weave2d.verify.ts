@@ -89,3 +89,21 @@ test('Weave preserves SVG geometry at 4K and canvas coordinates after preview ro
   }
   assert.deepEqual(draws(config), draws({ width: 391, height: 220 }));
 });
+
+test('a shared backdrop paints the frame before the rotated Weave group', () => {
+  const config = normalizeWallpaperConfig({ type: 'weave2d', backgroundGradient: {
+    type: 'linear', angle: 0, stops: [{ position: 0, color: '#1e4267' }, { position: 1, color: '#fff2b7' }]
+  } });
+  assert.equal(config.type, 'weave2d');
+  const svg = generateWeave2DSVG(config);
+  assert.match(svg, /fill="url\(#cw-background\)"/);
+  assert.ok(svg.indexOf('#1e4267') < svg.indexOf('<g transform'));
+  const stops: string[] = [];
+  const ctx = {
+    canvas: { width: 391, height: 220 },
+    createLinearGradient() { return { addColorStop(_: number, color: string) { stops.push(color); } }; },
+    fillRect() {}, scale() {}, translate() {}, rotate() {}
+  };
+  renderWeave2DToCanvas(config, { getContext: () => ctx } as unknown as HTMLCanvasElement, ctx.canvas);
+  assert.deepEqual(stops.slice(0, 2), ['#1e4267', '#fff2b7']);
+});
