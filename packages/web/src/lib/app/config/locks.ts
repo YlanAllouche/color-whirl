@@ -1,5 +1,5 @@
 import { cloneTextureParams } from '$lib/app/config/materials';
-import { STUDIO_CHANNELS, type WallpaperConfig } from '@wallpaper-maker/core';
+import { STUDIO_CHANNELS, supportsStudioFloor, type WallpaperConfig } from '@wallpaper-maker/core';
 
 const studioPaths = new Set([...STUDIO_CHANNELS, 'rimStrength', 'softbox'].map(key => 'lighting.' + key));
 
@@ -78,6 +78,10 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
 
   // The existing background lock covers the solid fallback and the entire ramp.
   if (locks.backgroundColor && current.backgroundGradient) merged.backgroundGradient = current.backgroundGradient;
+
+  if (locks.studioFloor && current.studioFloor && supportsStudioFloor(merged.type)) {
+    merged.studioFloor = { ...current.studioFloor };
+  }
 
   // Resolution is not randomized; always preserve the current values.
   merged.width = current.width;

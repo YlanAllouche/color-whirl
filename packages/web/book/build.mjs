@@ -11,6 +11,7 @@ const chapters = new Map([
   ['relief', 'Relief'],
   ['filaments', 'Filaments'],
   ['gradient-backgrounds', 'Gradient backgrounds'],
+  ['studio-floor', 'Studio floor'],
   ['embedding', 'Embed the editor'],
   ['brushed-titanium', 'Brushed titanium'],
   ['fluted-glass', 'Fluted glass study'],

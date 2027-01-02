@@ -1,5 +1,6 @@
 import type { BackgroundGradient } from '../background.js';
 import type { GradientEnvironment } from '../gradient-environment.js';
+import type { StudioFloor } from '../studio-floor.js';
 import type { SoftboxSettings } from '../softbox.js';
 
 export type TextureType = 'titanium' | 'vellum' | 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
@@ -474,6 +475,7 @@ export interface BaseWallpaperConfig {
   textureParams: TextureParams;
   voronoi: VoronoiConfig;
   backgroundColor: string;
+  studioFloor?: StudioFloor;
   backgroundGradient?: BackgroundGradient;
   facades: FacadesConfig;
   edge: EdgeConfig;

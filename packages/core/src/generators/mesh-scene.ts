@@ -3,6 +3,7 @@ import type { WallpaperConfig } from '../types.js';
 import { createSurfaceMaterial } from '../materials.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
+import { registerFloorSubject, updateStudioFloor } from './studio-floor.js';
 import { addStudioLights } from './studio.js';
 import { updateSceneBackground, disposeSceneBackground } from './scene-background.js';
 import { updateGradientEnvironment } from './gradient-environment.js';
@@ -61,6 +62,7 @@ export function createMeshScene(
   mesh.rotation.z = THREE.MathUtils.degToRad(rotation);
   mesh.castShadow = mesh.receiveShadow = shadows.enabled;
   scene.add(mesh);
+  registerFloorSubject(scene, mesh, config.studioFloor);
   if (config.camera.mode === 'auto') {
     autoFitOrthographicCameraToBox(camera, new THREE.Box3().setFromObject(mesh), { padding: config.camera.padding, minNear: 0.001 });
   }
@@ -69,6 +71,7 @@ export function createMeshScene(
 
 export function renderMeshScene(config: WallpaperConfig, view: ReturnType<typeof createMeshScene>) {
   renderWithOptionalBloom({ ...view, width: config.width, height: config.height, bloom: config.bloom });
+  updateStudioFloor(view.scene, undefined);
   disposeSceneBackground(view.scene);
   view.scene.userData.__wmDisposeProceduralEnvironment?.();
   return view.renderer.domElement;

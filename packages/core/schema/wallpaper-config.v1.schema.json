@@ -121,6 +121,15 @@
         }
       }
     },
+    "studioFloor": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "height": { "type": "number", "minimum": -0.3, "maximum": 0, "default": 0 },
+        "softness": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.4 },
+        "strength": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 }
+      }
+    },
     "backgroundGradient": {
       "type": "object",
       "required": ["type", "stops"],

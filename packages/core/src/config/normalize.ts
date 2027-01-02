@@ -4,6 +4,7 @@ import { normalizeTopography } from './topography.js';
 import { normalizePacking } from './packing.js';
 import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin, normalizeTitanium, normalizeVellum } from './materials.js';
+import { normalizeStudioFloor, supportsStudioFloor } from './studio-floor.js';
 import { normalizeStudio } from './studio.js';
 import { normalizeGradientEnvironment } from './gradient-environment.js';
 import { normalizeBackgroundGradient } from './background.js';
@@ -56,6 +57,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   const background = normalizeBackgroundGradient(merged.backgroundGradient);
   if (background) merged.backgroundGradient = background;
   else delete merged.backgroundGradient;
+  const floor = supportsStudioFloor(type) && normalizeStudioFloor(merged.studioFloor);
+  if (floor) merged.studioFloor = floor;
+  else delete merged.studioFloor;
   merged.renderVersion = renderVersion;
   if (merged.texture === 'satin' || merged.textureParams.satin !== undefined) {
     merged.textureParams.satin = normalizeSatin(merged.textureParams.satin);

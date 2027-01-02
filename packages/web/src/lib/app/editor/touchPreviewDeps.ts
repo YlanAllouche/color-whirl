@@ -121,6 +121,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   void c.voronoi?.nucleus?.color;
   void c.backgroundColor;
   void c.backgroundGradient;
+  void c.studioFloor;
   void c.facades?.side?.enabled;
   void c.facades?.side?.tintColor;
   void c.facades?.side?.tintAmount;
