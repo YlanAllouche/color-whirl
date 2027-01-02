@@ -1,0 +1,93 @@
+import type { Weave2DConfig } from '../../types.js';
+import { weaveLayout, type Rectangle } from './loom.js';
+
+type Stop = [position: number, color: string, opacity: number];
+
+function hex(color: string) {
+  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color) ? color : '#000000';
+}
+
+function ribbon(ink: string, depth: number, trim: number): Stop[] {
+  const n = parseInt(hex(ink).slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16);
+  function tone(position: number, light: number, edge = 0): Stop {
+    const delta = depth * light + trim * edge;
+    const channels = [n >> 16, (n >> 8) & 255, n & 255].map(v =>
+      Math.round(v + (delta > 0 ? 255 - v : v) * delta));
+    return [position, 'rgb(' + channels.join(',') + ')', 1];
+  }
+  return [
+    tone(0, -0.48), tone(0.018, 0.26), tone(0.04, 0.02),
+    tone(0.072, 0.04), tone(0.078, 0.04, -0.42), tone(0.085, 0.04, 0.68),
+    tone(0.108, 0.05, 0.68), tone(0.115, 0.05),
+    tone(0.33, 0.24), tone(0.5, 0.03), tone(0.78, -0.11),
+    tone(0.885, -0.18), tone(0.892, -0.18, 0.68), tone(0.915, -0.18, 0.68),
+    tone(0.922, -0.18, -0.42), tone(0.928, -0.18),
+    tone(0.97, -0.28), tone(0.985, 0.04), tone(1, -0.56)
+  ];
+}
+
+function paints(config: Weave2DConfig) {
+  const { width, depth, trim } = config.weave;
+  const gap = (1 - width) / 2;
+  const shadow: Stop[] = [
+    [0, '#000', 0], [gap * 0.65, '#000', depth * 0.2], [gap, '#000', depth * 0.67],
+    [1 - gap, '#000', depth * 0.86], [1 - gap * 0.55, '#000', depth * 0.39], [1, '#000', 0]
+  ];
+  const palette = config.colors.length ? config.colors : [config.backgroundColor];
+  return [shadow, ...palette.map(color => ribbon(color, depth, trim))];
+}
+
+const paintIndex = (rect: Rectangle) => (rect.ink ?? -1) + 1;
+const alongX = (rect: Rectangle) => rect.vertical !== (rect.ink === null);
+
+export function renderWeave2DToCanvas(
+  config: Weave2DConfig, canvas = document.createElement('canvas'),
+  size: { width: number; height: number } = config
+) {
+  const { w, h, angle, dx, dy, rectangles } = weaveLayout(config);
+  canvas.width = size.width;
+  canvas.height = size.height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = config.backgroundColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(canvas.width / w, canvas.height / h);
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(angle);
+  ctx.translate(dx, dy);
+  const stops = paints(config);
+  const gradients = new Map<string, CanvasGradient>();
+  for (const rect of rectangles) {
+    const { x, y, w, h } = rect;
+    const horizontal = alongX(rect);
+    const index = paintIndex(rect);
+    const key = index + (horizontal ? 'x' + x : 'y' + y);
+    let gradient = gradients.get(key);
+    if (!gradient) {
+      gradient = ctx.createLinearGradient(x, y, horizontal ? x + w : x, horizontal ? y : y + h);
+      for (const [at, color, alpha] of stops[index]) {
+        gradient.addColorStop(at, alpha === 1 ? color : 'rgba(0,0,0,' + alpha + ')');
+      }
+      gradients.set(key, gradient);
+    }
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x, y, w, h);
+  }
+  return canvas;
+}
+
+export function generateWeave2DSVG(config: Weave2DConfig) {
+  const { w, h, dx, dy, rectangles } = weaveLayout(config);
+  const defs = paints(config).map((list, index) => {
+    const stops = list.map(([at, color, alpha]) =>
+      `<stop offset="${at}" stop-color="${color}" stop-opacity="${alpha}"/>`).join('');
+    return `<linearGradient id="x${index}">${stops}</linearGradient><linearGradient id="y${index}" x2="0" y2="1">${stops}</linearGradient>`;
+  }).join('');
+  const body = rectangles.map(rect => {
+    const { x, y, w, h } = rect;
+    const id = (alongX(rect) ? 'x' : 'y') + paintIndex(rect);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${config.width}" height="${config.height}" viewBox="0 0 ${w} ${h}">
+<defs>${defs}</defs><rect width="100%" height="100%" fill="${hex(config.backgroundColor)}"/>
+<g transform="translate(${w / 2} ${h / 2}) rotate(${Number(config.weave.angleDeg)}) translate(${dx} ${dy})">${body}</g></svg>`;
+}
