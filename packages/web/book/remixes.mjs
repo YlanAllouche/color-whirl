@@ -112,7 +112,7 @@ export const remixes = {
     originalCaption: 'Scattered stars',
     also: [['Clover', 'Clover grid'], ['Portico', 'Repeating arches']],
     name: 'Frond', caption: 'Rotated leaves',
-    tip: 'Replace the star with the leaf below, switch to Grid and vary the rotation by 180°.',
+    tip: 'Replace the star with a leaf, switch to Grid and vary the rotation by 180°.',
     edits: {
       backgroundColor: '#ffd6cd', colors: ['#c01d33', '#e64629', '#fb7144', '#842042', '#e04975'],
       svg: { renderMode: 'fill', source: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#000" d="M5 95 Q3 8 95 5 Q96 91 12 95 L69 31Z"/></svg>',
