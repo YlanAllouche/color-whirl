@@ -20,3 +20,18 @@ for (const type of Object.keys(DEFAULT_CONFIG_BY_TYPE)) {
   const saved = encodeAppStateToBase64Url({ v: 1, m: 'raster', f: 'png', c });
   assert.deepEqual(decodeAppStateFromBase64Url(saved).c.backgroundGradient, linear);
 }
+
+const { backgroundSampler, svgBackground } = await import('./generators/background.js');
+const radial = { ...linear, type: 'radial', centerX: 0.25, size: 0.5 } as const;
+assert.deepEqual(backgroundSampler(linear, 200, 100)(100, 50), [127.5, 0, 127.5]);
+assert.deepEqual(backgroundSampler(radial, 200, 100)(50, 50), [255, 0, 0]);
+assert.deepEqual(backgroundSampler(radial, 200, 100)(100, 50), [0, 0, 255]);
+assert.equal(svgBackground(100, 100, 'red'), '<rect width="100%" height="100%" fill="red"/>');
+assert.match(svgBackground(200, 100, 'red', radial), /cx="50" cy="50" r="50"/);
+const { exportToSVG } = await import('./export/svg.js');
+for (const type of ['spheres3d', 'circles2d', 'topography2d']) {
+  const recipe = normalizeWallpaperConfig({ type, width: 160, height: 90, backgroundGradient: linear });
+  const { data } = await exportToSVG(recipe);
+  assert.match(String(data), /linearGradient id="cw-background"/);
+  assert.match(String(data), /fill="url\(#cw-background\)"/);
+}

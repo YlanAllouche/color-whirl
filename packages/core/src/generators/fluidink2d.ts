@@ -1,3 +1,4 @@
+import { backgroundSampler } from './background.js';
 import type { FluidInk2DConfig } from '../types.js';
 import { createRng } from '../config/randomize/rng.js';
 
@@ -82,7 +83,11 @@ function createFlow(config: FluidInk2DConfig) {
 export function fluidInkPixels(config: FluidInk2DConfig, interactive = false) {
   const { width, height } = fluidInkSize(config.width, config.height, interactive);
   const sample = createFlow(config);
-  const ramp = dyeRamp(config);
+  // The dye ramp is affine in the background. Integrate its response once
+  // against black and white, then mix at each pixel after filtering.
+  const gradient = config.backgroundGradient && backgroundSampler(config.backgroundGradient, width, height);
+  const ramp = dyeRamp(gradient ? { ...config, backgroundColor: '#000000' } : config);
+  const white = gradient && dyeRamp({ ...config, backgroundColor: '#ffffff' });
   const pixels = new Uint8ClampedArray(width * height * 4);
   const row = new Float64Array(width);
   // Keep the exact recipe aspect even when the sample grid is rounded.
@@ -100,9 +105,15 @@ export function fluidInkPixels(config: FluidInk2DConfig, interactive = false) {
       const count = Math.min(RAMP, Math.max(1, Math.round(span)));
       const start = Math.floor(t - count / 2) & (RAMP - 1);
       const end = start + count;
+      const bg = gradient?.(i + 0.5, j + 0.5);
       for (let c = 0; c < 3; c++) {
         const sum = end <= RAMP ? ramp[3 * end + c] : ramp[3 * RAMP + c] + ramp[3 * (end - RAMP) + c];
-        pixels[p++] = (sum - ramp[3 * start + c]) / count;
+        let ink = (sum - ramp[3 * start + c]) / count;
+        if (white && bg) {
+          const high = end <= RAMP ? white[3 * end + c] : white[3 * RAMP + c] + white[3 * (end - RAMP) + c];
+          ink += ((high - white[3 * start + c]) / count - ink) * bg[c] / 255;
+        }
+        pixels[p++] = ink;
       }
       pixels[p++] = 255;
     }

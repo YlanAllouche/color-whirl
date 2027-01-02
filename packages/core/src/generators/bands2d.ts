@@ -1,3 +1,4 @@
+import { backgroundPaint } from './background.js';
 import type { Bands2DConfig, PaletteAssignMode } from '../types.js';
 
 function clamp(n: number, min: number, max: number): number {
@@ -124,7 +125,7 @@ export function renderBands2DToCanvas(config: Bands2DConfig, canvas?: HTMLCanvas
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, c.width, c.height);
 
   const bands = (config as any).bands;

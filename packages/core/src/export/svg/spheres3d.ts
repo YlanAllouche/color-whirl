@@ -65,7 +65,7 @@ export function generateSpheres3DSVG(config: Extract<WallpaperConfig, { type: 's
     instances.sort((a, b) => a.z - b.z);
   }
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   const opacity = clamp01(Number(config.spheres.opacity) || 0);
   for (const it of instances) {
     svg += `  <circle cx="${it.cx}" cy="${it.cy}" r="${it.r}" fill="${it.col}" opacity="${opacity}"/>\n`;
