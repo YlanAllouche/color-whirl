@@ -356,8 +356,8 @@ export class Basic3DPreview {
   }
 
   private getPathKey(config: Basic3DConfig): string {
-    // Stable + cheap enough.
-    return JSON.stringify(config);
+    // The screen-space paint is composited after sampling.
+    return JSON.stringify({ ...config, backgroundGradient: !!config.backgroundGradient });
   }
 
   private async initPathTracer(): Promise<void> {
@@ -387,7 +387,7 @@ export class Basic3DPreview {
     const present = this.pathTracer.renderToCanvasCallback;
     this.pathTracer.renderToCanvasCallback = (target: THREE.WebGLRenderTarget, renderer: THREE.WebGLRenderer,
       quad: Parameters<typeof drawOverBackground>[2]) => {
-      if (!drawOverBackground(renderer, this.pathScene, quad)) present(target, renderer, quad);
+      if (!drawOverBackground(renderer, this.scene, quad)) present(target, renderer, quad);
     };
   }
 
@@ -445,6 +445,9 @@ export class Basic3DPreview {
       this.pathTracer.reset();
     } else if (qualityChanged) {
       this.pathTracer.reset();
+    } else if (config.backgroundGradient && this.pathTracer.samples >= finalPathSamples) {
+      // Present a changed backdrop even after the animation loop has settled.
+      this.pathTracer.renderSample();
     }
 
     if (quality === 'interactive') {

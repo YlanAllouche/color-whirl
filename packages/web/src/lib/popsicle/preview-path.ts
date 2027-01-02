@@ -222,6 +222,8 @@ export class PopsiclePathTracer {
       this.pathTracer.reset();
     }
 
+    if (this.pathScene && !sceneChanged) updateSceneBackground(this.pathScene, effective);
+
     const sampleBudget = quality === 'interactive' ? 2 : 48;
     this.pathTracer.dynamicLowRes = true;
     this.pathTracer.lowResScale = 0.5;
@@ -331,7 +333,7 @@ export class PopsiclePathTracer {
       palette: (config as any).palette?.overrides ?? [],
       tex: config.texture,
       bg: config.backgroundColor,
-      backgroundGradient: config.backgroundGradient,
+      backgroundGradient: !!config.backgroundGradient,
       count: config.stickCount,
       overhang: config.stickOverhang,
       rotx: config.rotationCenterOffsetX,
