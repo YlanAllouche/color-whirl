@@ -114,7 +114,7 @@
   });
 
   $effect(() => {
-    const message = state.renderError;
+    const message = state.linkError ?? state.renderError;
     if (!message) return;
     dispatch('error', { message });
   });
@@ -123,6 +123,9 @@
 <svelte:window onkeydown={handleHistory} />
 <div class="editor-core-root" class:readonly>
   <Gallery bind:this={gallery} apply={actions.applyLook} loadFile={actions.loadRecipe} />
+  {#if state.linkError}
+    <p role="alert">{state.linkError} <a href={window.location.pathname}>Open ColorWhirl</a></p>
+  {:else}
   <EditorShell
     appTitle="ColorWhirl"
     {history}
@@ -241,6 +244,7 @@
       />
     {/snippet}
   </EditorShell>
+  {/if}
 </div>
 
 <style>

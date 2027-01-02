@@ -154,6 +154,9 @@ importers:
       '@types/three':
         specifier: ^0.160.0
         version: 0.160.0
+      marked:
+        specifier: 15.0.12
+        version: 15.0.12
       svelte:
         specifier: ^5.0.0
         version: 5.53.6
@@ -1608,6 +1611,12 @@ packages:
     dependencies:
       semver: 6.3.1
     dev: false
+
+  /marked@15.0.12:
+    resolution: {integrity: sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==}
+    engines: {node: '>= 18'}
+    hasBin: true
+    dev: true
 
   /meshoptimizer@0.18.1:
     resolution: {integrity: sha512-ZhoIoL7TNV4s5B6+rx5mC//fw8/POGyNxS/DZyCJeiZ12ScLfVwRE/GfsxwiTkMYYD5DmK2/JXnEVXqL4rF+Sw==}

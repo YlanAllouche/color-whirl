@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import {
   WallpaperConfig,
   DEFAULT_CONFIG,
+  UnsupportedRenderVersionError,
   decodeAppStateFromBase64Url,
   normalizeWallpaperConfig,
   type WallpaperAppStateV1,
@@ -99,10 +100,10 @@ async function readJsonFile(path: string): Promise<ParsedInput> {
 async function tryReadJsonFile(path: string): Promise<ParsedInput | null> {
   try {
     await access(path);
-    return await readJsonFile(path);
   } catch {
     return null;
   }
+  return readJsonFile(path);
 }
 
 async function parseConfigArg(value: unknown): Promise<ParsedInput> {
@@ -131,8 +132,8 @@ async function parseConfigArg(value: unknown): Promise<ParsedInput> {
   try {
     const state = decodeAppStateFromBase64Url(raw) as WallpaperAppStateV1;
     return parseJsonPayload(state);
-  } catch {
-    // Ignore.
+  } catch (error) {
+    if (error instanceof UnsupportedRenderVersionError) throw error;
   }
 
   throw new Error('Invalid --config: expected inline JSON, a JSON file path, or a base64url app-state payload');
