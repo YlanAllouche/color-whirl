@@ -74,7 +74,6 @@
 
   let lastAppliedSig = '';
   let lastChangeSig = '';
-  let isApplyingExternalRecipe = false;
 
   function safeRecipeClone(input: WallpaperConfig): WallpaperConfig {
     return normalizeWallpaperConfig(JSON.parse(JSON.stringify(input)) as any) as WallpaperConfig;
@@ -97,16 +96,14 @@
     if (sig === lastAppliedSig) return;
     lastAppliedSig = sig;
 
-    isApplyingExternalRecipe = true;
-    state.config = safeRecipeClone(recipe);
+    // Suppress the incoming value while keeping the change effect subscribed.
+    const next = safeRecipeClone(recipe);
+    lastChangeSig = JSON.stringify(next);
+    state.config = next;
     actions.schedulePreviewRender();
-    queueMicrotask(() => {
-      isApplyingExternalRecipe = false;
-    });
   });
 
   $effect(() => {
-    if (isApplyingExternalRecipe) return;
     const sig = JSON.stringify(state.config);
     if (sig === lastChangeSig) return;
     lastChangeSig = sig;
