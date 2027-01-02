@@ -76,6 +76,9 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     geometry: { ...next.geometry }
   };
 
+  // The existing background lock covers the solid fallback and the entire ramp.
+  if (locks.backgroundColor && current.backgroundGradient) merged.backgroundGradient = current.backgroundGradient;
+
   // Resolution is not randomized; always preserve the current values.
   merged.width = current.width;
   merged.height = current.height;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BackgroundControls from './BackgroundControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
   import type { WallpaperConfig } from '@wallpaper-maker/core';
   import type { ColorPreset } from '$lib/color-presets';
@@ -481,18 +482,10 @@
     <span class="setting-hint">Presets + palette overrides</span>
   </label>
 
-  <label class="control-row">
-    <button
-      type="button"
-      class="setting-title"
-      class:locked={isLocked('backgroundColor')}
-      onclick={() => toggleLock('backgroundColor')}
-      title="Click to lock/unlock for randomize"
-    >
-      Background
-    </button>
-    <input type="color" bind:value={config.backgroundColor} />
-  </label>
+  <BackgroundControls {config} {isLocked} {toggleLock} />
+  {#if !config.backgroundGradient}
+    <label class="control-row">Solid color <input aria-label="Solid background" type="color" bind:value={config.backgroundColor} /></label>
+  {/if}
   <div class="palette-controls">
     <div class="palette-row">
       <button type="button" class="palette-nav" onclick={() => cycleColorPreset(-1)} title="Previous preset">Prev</button>
