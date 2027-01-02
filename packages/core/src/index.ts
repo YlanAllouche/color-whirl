@@ -40,6 +40,7 @@ export * from './config/studio-floor.js';
 export * from './config/gradient-environment.js';
 export * from './config/background.js';
 export { updateSceneBackground, disposeSceneBackground } from './generators/scene-background.js';
+export { studioFloorSubject, updateStudioFloor } from './generators/studio-floor.js';
 export { updateSoftbox } from './generators/softbox.js';
 export { updateGradientEnvironment, disposeGradientEnvironment } from './generators/gradient-environment.js';
 export { createPathPreviewScene } from './generators/path-environment.js';

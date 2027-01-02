@@ -24,6 +24,7 @@ import {
   updateVellum,
   updateSoftbox,
   updateGradientEnvironment,
+  studioFloorSubject, updateStudioFloor,
   updateSceneBackground,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
@@ -86,6 +87,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
     textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined, titanium: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
+    studioFloor: undefined,
     backgroundGradient: !!config.backgroundGradient,
     camera: {}
   };
@@ -242,6 +244,7 @@ export class Basic3DPreview {
     if (!this.renderer || !this.scene || !this.camera) return;
 
     if (!needsBuild && shouldComputeSig) {
+      updateStudioFloor(this.scene, config.studioFloor);
       updateSceneBackground(this.scene, config);
       updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
@@ -270,7 +273,7 @@ export class Basic3DPreview {
     if (config.type !== 'papercut3d' && config.camera.mode !== 'manual') {
       // Auto-fit after applying user camera settings.
       try {
-        const bounds = new THREE.Box3().setFromObject(this.scene);
+        const bounds = new THREE.Box3().setFromObject(studioFloorSubject(this.scene) ?? this.scene);
         const padding = Math.max(0.5, Math.min(0.999, Number(config.camera.padding) || 0.92));
         autoFitOrthographicCameraToBox(this.camera, bounds, { padding, minNear: 0.001, pushBackIfSlicing: true });
       } catch {
