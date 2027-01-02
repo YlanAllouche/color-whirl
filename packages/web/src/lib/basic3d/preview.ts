@@ -16,6 +16,7 @@ import {
   applySheetLight,
   updateSatin,
   updatePearlescent,
+  updateTitanium,
   updateVellum,
   updateSoftbox,
   updateGradientEnvironment,
@@ -77,7 +78,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
   // These configs are plain data; JSON.stringify is stable enough here.
   const normalized: any = {
     ...config,
-    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
+    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined, titanium: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
     camera: {}
@@ -239,7 +240,8 @@ export class Basic3DPreview {
     if (!needsBuild && shouldComputeSig) {
       updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
-      const { satin, pearlescent, vellum } = config.textureParams;
+      const { satin, pearlescent, vellum, titanium } = config.textureParams;
+      if (titanium) updateTitanium(this.scene, titanium);
       if (vellum) updateVellum(this.scene, vellum);
       if (satin) updateSatin(this.scene, satin);
       if (pearlescent) updatePearlescent(this.scene, pearlescent);

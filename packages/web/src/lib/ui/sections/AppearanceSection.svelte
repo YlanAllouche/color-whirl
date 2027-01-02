@@ -15,7 +15,7 @@
 </script>
 
 {#if is3DType}
-  <CollapsiblePanel id="appearance" title="Appearance" icon="sliders-horizontal" defaultOpen={true} searchKeys="material texture satin stretch direction pearlescent color shift strength softness vellum diffusion paper fibers">
+  <CollapsiblePanel id="appearance" title="Appearance" icon="sliders-horizontal" defaultOpen={true} searchKeys="material texture satin stretch direction pearlescent color shift strength softness vellum diffusion paper fibers brushed titanium angle grain detail">
     <MaterialPicker {config} {isLocked} {toggleLock} />
 
     {#if config.texture === 'drywall'}
