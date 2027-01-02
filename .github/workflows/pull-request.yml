@@ -55,6 +55,8 @@ jobs:
           trap 'kill "$!" || true' EXIT
           curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$EDITOR_URL" -o /dev/null
           pnpm verify:editor
+          node scripts/landing.verify.mjs
+          pnpm -F @wallpaper-maker/web verify:book
 
       # Ubuntu's ImageMagick 6 changes WebP thumbnails enough to fail the
       # 1% comparison even when the input PNG is identical to the original.
