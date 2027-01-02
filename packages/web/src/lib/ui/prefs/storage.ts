@@ -1,6 +1,7 @@
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
 function canUseStorage(): boolean {
+  if (import.meta.env.MODE === 'embedded') return false;
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 }
 
