@@ -20,11 +20,16 @@ export function reliefMesh(r: Relief, seed: number, quality: number) {
   const heights = new Float64Array(size);
   const bands = Array.from({ length: r.levels + 1 }, () => [] as number[]);
   const positions: number[] = [], normals: number[] = [], tangents: number[] = [];
+  // Rounded shoulders need a finite run even at minimum bevel.
   const half = Math.round(20 + 232 * r.bevel);
+  // On steep bevels the normal turns most rapidly at each shoulder.
+  // Sample there explicitly so a stray grid vertex cannot move the
+  // specular highlight across an entire riser.
+  const offsets = [-1, -0.92, -0.6, 0, 0.6, 0.92, 1];
   const cuts: number[] = [];
   for (let i = 0; i < r.levels; i++) {
     const mid = (i + 0.5) * unit;
-    cuts.push(mid - half, mid, mid + half);
+    for (const offset of offsets) cuts.push(mid + Math.round(offset * half));
   }
 
   function vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number) {
@@ -33,7 +38,7 @@ export function reliefMesh(r: Relief, seed: number, quality: number) {
     const length = Math.hypot(nx, ny, nz);
     normals.push(nx / length, ny / length, nz / length);
     const d = Math.hypot(nz, nx);
-    if (nz === 0) tangents.push(-ny, nx, 0, 1);
+    if (nz === 0) tangents.push(-ny / length, nx / length, 0, 1);
     else tangents.push(nz / d, 0, -nx / d, 1);
     return index;
   }
@@ -98,7 +103,7 @@ export function reliefMesh(r: Relief, seed: number, quality: number) {
     while (cuts[i] < min) i++;
     do {
       const low = cuts[i - 1] ?? -Infinity, high = cuts[i] ?? Infinity;
-      const indices = bands[Math.floor((i + 1) / 3)];
+      const indices = bands[Math.round(i / offsets.length)];
       if (min > low && max < high) {
         indices.push(a, b, c);
         return;
@@ -123,11 +128,12 @@ export function reliefMesh(r: Relief, seed: number, quality: number) {
   const bottom = -r.height / 2 - 0.3;
   const center = vertex(0, 0, bottom, 0, 0, -1);
   function wall(a: number, b: number, nx: number, ny: number) {
-    const rim = [a];
+    const rim: number[] = [];
     for (const plane of cuts) {
       if ((heights[a] < plane) !== (heights[b] < plane)) rim.push(crossing(a, b, plane));
     }
-    if (heights[a] > heights[b]) rim.splice(1, rim.length - 1, ...rim.slice(1).reverse());
+    if (heights[a] > heights[b]) rim.reverse();
+    rim.unshift(a);
     rim.push(b);
     let prev = 0;
     for (const id of rim) {
