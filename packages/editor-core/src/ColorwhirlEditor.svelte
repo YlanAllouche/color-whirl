@@ -128,6 +128,7 @@
   {:else}
   <EditorShell
     appTitle="ColorWhirl"
+    bookHref={mode === 'standalone' ? './book/index.html' : undefined}
     {history}
     {openGallery}
     saveRecipe={actions.saveRecipe}

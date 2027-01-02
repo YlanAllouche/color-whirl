@@ -43,6 +43,7 @@ jobs:
         if: matrix.suite == 'Editor and core'
         run: |
           pnpm verify:core
+          pnpm -F @wallpaper-maker/editor-core build
           pnpm -F @wallpaper-maker/web check
       - name: Build and exercise the production editor
         if: matrix.suite == 'Editor and core'
