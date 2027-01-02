@@ -1,4 +1,5 @@
 import { verifyHybridGlass } from './hybrid-glass.verify.mjs';
+import { verifySurfaceEffects } from './surface-effects.verify.mjs';
 import { verifySoftbox } from './softbox.verify.mjs';
 import { verifyPearlescent, verifySatin, verifyVellum } from './materials.verify.mjs';
 import { verifyTitanium } from './titanium.verify.mjs';
@@ -346,6 +347,7 @@ try {
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });
   await verifyHybridGlass(recipes);
+  await verifySurfaceEffects(recipes);
   const futureUrl = base + '/?cfg=' + Buffer.from(JSON.stringify(unsupported)).toString('base64url');
   await page.goto(futureUrl);
   await page.waitForSelector('[role=alert]');
