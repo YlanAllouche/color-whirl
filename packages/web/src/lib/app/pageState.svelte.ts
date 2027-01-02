@@ -74,6 +74,7 @@ import {
 } from '$lib/app/editor/paletteActions';
 import {
   disposeBasic3DPreview as disposeBasic3DPreviewImpl,
+  usesPopsiclePreview,
   renderCurrentOnce as renderCurrentOnceImpl,
   type FallbackQuality,
   type PreviewRefs,
@@ -1121,7 +1122,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (!state.canvasHost) return;
     void state.config.type;
 
-    if (state.config.type === 'popsicle' && state.renderMode !== 'hybrid') {
+    if (usesPopsiclePreview(state.config, state.renderMode)) {
       if (!previewRefs.preview) {
         disposeBasic3DPreview();
         previewRefs.fallbackCanvas = null;
@@ -1241,7 +1242,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     previewRefs.fallbackCanvas = null;
     if (state.canvasHost) state.canvasHost.innerHTML = '';
 
-    if (state.config.type === 'popsicle' && state.renderMode !== 'hybrid') {
+    if (usesPopsiclePreview(state.config, state.renderMode)) {
       if (state.canvasHost) {
         previewRefs.preview = new PopsiclePreview(state.canvasHost);
         previewRefs.preview.setMode(state.renderMode);

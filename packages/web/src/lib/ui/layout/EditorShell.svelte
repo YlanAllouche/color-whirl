@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { base } from '$app/paths';
   import { onMount, type Snippet } from 'svelte';
   import type { createHistory } from '$lib/app/editor/history.svelte';
   import type { OpenGallery } from '$lib/gallery/catalog';
@@ -13,6 +12,7 @@
     center: Snippet;
     right: Snippet;
     appTitle?: string;
+    bookHref?: string;
     history: ReturnType<typeof createHistory>;
     openGallery: OpenGallery;
     saveRecipe: () => void;
@@ -26,6 +26,7 @@
   let {
     left, center, right, essentials,
     appTitle = 'ColorWhirl',
+    bookHref,
     history, openGallery, saveRecipe, exporting,
     quickExport,
     searchQuery = $bindable(''),
@@ -166,10 +167,12 @@
       </div>
 
       <div class="topbar-actions">
-        <a class="tool book" href={base + '/book/index.html'} target="_blank" rel="noopener noreferrer" aria-label="Book (opens in a new tab)">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>
-          <span>Book</span>
-        </a>
+        {#if bookHref}
+          <a class="tool book" href={bookHref} target="_blank" rel="noopener noreferrer" aria-label="Book (opens in a new tab)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>
+            <span>Book</span>
+          </a>
+        {/if}
         <button class="tool gallery-btn" type="button" onclick={() => openGallery()}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z"/></svg>
           Gallery

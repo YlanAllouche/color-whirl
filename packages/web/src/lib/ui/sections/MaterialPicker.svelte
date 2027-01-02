@@ -63,6 +63,23 @@
     <input type="range" aria-label="Vellum fibers" min="0" max="1" step="0.01" bind:value={vellum.fibers} />
     <output>{vellum.fibers.toFixed(2)}</output>
   </label>
+{:else if config.texture === 'titanium' && config.textureParams.titanium}
+  {@const titanium = config.textureParams.titanium}
+  <label title="Turn the brush marks and their reflection together.">
+    Angle
+    <input type="range" aria-label="Titanium angle" min="0" max="180" step="1" bind:value={titanium.angle} />
+    <output>{titanium.angle}°</output>
+  </label>
+  <label title="Raise the grain for stronger marks and a wider directional highlight.">
+    Grain
+    <input type="range" aria-label="Titanium grain" min="0" max="1" step="0.01" bind:value={titanium.grain} />
+    <output>{titanium.grain.toFixed(2)}</output>
+  </label>
+  <label title="Move from broad strokes to closely spaced hairlines.">
+    Detail
+    <input type="range" aria-label="Titanium detail" min="0" max="1" step="0.01" bind:value={titanium.detail} />
+    <output>{titanium.detail.toFixed(2)}</output>
+  </label>
 {/if}
 
 <style>
