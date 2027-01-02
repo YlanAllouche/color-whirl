@@ -10,6 +10,7 @@ import type {
   FluidInk2DConfig,
   Moire2DConfig,
   Topography2DConfig,
+  Packing2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
@@ -414,6 +415,17 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
   }
 };
 
+export const DEFAULT_PACKING2D_CONFIG: Packing2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'packing2d',
+  backgroundColor: '#161930',
+  colors: ['#fe674a', '#ffcb68', '#fcf1dc', '#32b6ac', '#4654ad'],
+  packing: {
+    density: 0.84, minRadius: 12, maxRadius: 132, gap: 6,
+    motif: 'orbit', rings: 3, eccentricity: 0.55, angleDeg: -35, variation: 0.6
+  }
+};
+
 export const DEFAULT_TOPOGRAPHY2D_CONFIG: Topography2DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'topography2d',
@@ -659,6 +671,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   fluidink2d: DEFAULT_FLUIDINK2D_CONFIG,
   moire2d: DEFAULT_MOIRE2D_CONFIG,
   topography2d: DEFAULT_TOPOGRAPHY2D_CONFIG,
+  packing2d: DEFAULT_PACKING2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };
