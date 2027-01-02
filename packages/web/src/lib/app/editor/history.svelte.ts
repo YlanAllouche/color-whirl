@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import { HISTORY_MERGE_MS } from './history-timing.js';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 
 // Snapshot only the recipe. A continuous drag is a single step, while loading
@@ -17,7 +18,7 @@ export function createHistory(state: { config: WallpaperConfig; urlSyncEnabled: 
     untrack(() => {
       if (entries[index] === next) return;
       const now = performance.now();
-      const merge = config === lastConfig && now - lastAt < 450 && index === length - 1;
+      const merge = config === lastConfig && now - lastAt < HISTORY_MERGE_MS && index === length - 1;
       if (!merge) {
         entries.splice(index + 1);
         if (entries.length === 40) entries.shift();

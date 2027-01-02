@@ -4,6 +4,7 @@ import { verifyPearlescent, verifySatin, verifyVellum } from './materials.verify
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
+import { HISTORY_MERGE_MS } from '../packages/web/src/lib/app/editor/history-timing.js';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyTopography } from './topography.verify.mjs';
@@ -34,8 +35,16 @@ try {
   await page.goto(base + '/?look=Cobalt', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.canvas-host canvas');
   const current = async () => {
-    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 420)));
-    return decodeAppStateFromBase64Url(new URL(await page.evaluate(() => location.href)).searchParams.get('cfg')).c;
+    // Each snapshot can become the target of a later Undo. Wait in the
+    // browser's clock until the next edit will start a separate history entry.
+    const href = await page.evaluate(async mergeMs => {
+      const end = performance.now() + mergeMs;
+      while (performance.now() < end) {
+        await new Promise(resolve => setTimeout(resolve, Math.ceil(end - performance.now())));
+      }
+      return location.href;
+    }, HISTORY_MERGE_MS);
+    return decodeAppStateFromBase64Url(new URL(href).searchParams.get('cfg')).c;
   };
   const open = async () => {
     await page.click('.gallery-btn');
