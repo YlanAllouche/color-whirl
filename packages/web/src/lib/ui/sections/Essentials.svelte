@@ -1,5 +1,6 @@
 <script lang="ts">
   import { grids, patterns } from '../inspector/generator/moire';
+  import { weavePatterns } from '../inspector/generator/weaveControls';
   import { reliefShapes } from '../inspector/generator/reliefControls';
   import { sculptureChoices } from '../inspector/generator/sculptureControls';
   import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
@@ -81,6 +82,10 @@
       {:else if config.type === 'packing2d'}
         <select aria-label="Motif" bind:value={config.packing.motif}>
           <option value="solid">Solid</option><option value="split">Split</option><option value="orbit">Orbit</option>
+        </select>
+      {:else if config.type === 'weave2d'}
+        <select aria-label="Crossing pattern" bind:value={config.weave.pattern}>
+          {#each weavePatterns as pattern}<option value={pattern}>{pattern[0].toUpperCase() + pattern.slice(1)}</option>{/each}
         </select>
       {:else if config.type === 'bands2d'}
         <select aria-label="Band shape" bind:value={config.bands.mode}>

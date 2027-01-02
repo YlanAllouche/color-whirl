@@ -1,4 +1,5 @@
 import { Sampled2DPreview } from './sampled-2d';
+import { renderWeave2DToCanvas } from '@wallpaper-maker/core';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
 import {
   interactiveLiquid, interactiveRelief, renderPacking2DToCanvas, renderTopography2DToCanvas,
@@ -186,6 +187,8 @@ function render2DOnce(ctx: PreviewRendererCtx, quality: FallbackQuality): void {
         ctx.refs.fallbackCanvas ?? undefined, true);
     } else if (config.type === 'packing2d' && !fullSize) {
       next = renderPacking2DToCanvas(config, ctx.refs.fallbackCanvas ?? undefined, effective);
+    } else if (config.type === 'weave2d' && !fullSize) {
+      next = renderWeave2DToCanvas(config, ctx.refs.fallbackCanvas ?? undefined, effective);
     } else if (config.type === 'fluidink2d' || config.type === 'moire2d') {
       next = ctx.refs.fallbackCanvas ?? document.createElement('canvas');
       const preview = ctx.refs.sampled2D ??= new Sampled2DPreview();
