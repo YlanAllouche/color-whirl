@@ -29,16 +29,21 @@ function ribbon(ink: string, depth: number, trim: number): Stop[] {
 function paints(config: Weave2DConfig) {
   const { width, depth, trim } = config.weave;
   const gap = (1 - width) / 2;
+  const bend = depth * 0.27;
+  const crest: Stop[] = [
+    [0, '#000', bend], [0.16, '#000', depth * 0.045], [0.3, '#000', 0],
+    [0.64, '#000', 0], [0.85, '#000', depth * 0.09], [1, '#000', bend]
+  ];
   const shadow: Stop[] = [
-    [0, '#000', 0], [gap * 0.65, '#000', depth * 0.2], [gap, '#000', depth * 0.67],
-    [1 - gap, '#000', depth * 0.86], [1 - gap * 0.55, '#000', depth * 0.39], [1, '#000', 0]
+    [0, '#000', bend], [gap * 0.65, '#000', depth * 0.42], [gap, '#000', depth * 0.67],
+    [1 - gap, '#000', depth * 0.86], [1 - gap * 0.55, '#000', depth * 0.58], [1, '#000', bend]
   ];
   const palette = config.colors.length ? config.colors : [config.backgroundColor];
-  return [shadow, ...palette.map(color => ribbon(color, depth, trim))];
+  return [shadow, crest, ...palette.map(color => ribbon(color, depth, trim))];
 }
 
-const paintIndex = (rect: Rectangle) => (rect.ink ?? -1) + 1;
-const alongX = (rect: Rectangle) => rect.vertical !== (rect.ink === null);
+const paintIndex = (rect: Rectangle) => typeof rect.ink === 'number' ? rect.ink + 2 : rect.ink === 'shadow' ? 0 : 1;
+const alongX = (rect: Rectangle) => rect.vertical !== (typeof rect.ink !== 'number');
 
 export function renderWeave2DToCanvas(
   config: Weave2DConfig, canvas = document.createElement('canvas'),
@@ -60,7 +65,7 @@ export function renderWeave2DToCanvas(
     const { x, y, w, h } = rect;
     const horizontal = alongX(rect);
     const index = paintIndex(rect);
-    const key = index + (horizontal ? 'x' + x : 'y' + y);
+    const key = index + (horizontal ? 'x' + x + '/' + w : 'y' + y + '/' + h);
     let gradient = gradients.get(key);
     if (!gradient) {
       gradient = ctx.createLinearGradient(x, y, horizontal ? x + w : x, horizontal ? y : y + h);
