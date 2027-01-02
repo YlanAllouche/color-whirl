@@ -40,6 +40,8 @@ Coordinates and positions use fractions. The normalizer keeps up to eight valid 
 
 ## Rendering notes
 
+In [Brine](https://ylanallouche.github.io/color-whirl/?look=Brine), lower **Density** to expose more of the gradient between disks. Packing uses the solid background color as ink inside some ring motifs, so the rings keep their color as the gradient moves.
+
 The backdrop stays fixed in screen space. **Render → Environment** controls lighting and reflections independently. In 3D the background uses an sRGB texture capped at 1536 pixels on the long side. Hard edges can soften at high resolution. Sheets overlays a brighter copy of the stops under its radial halo. Bloom can affect bright backgrounds. Background edits reuse the Hybrid and Sheets lighting solution. GPU path tracing remains preview-only.
 
 Canvas and supported SVG exports use the same gradient coordinates. SVG preserves editable stops and retains the existing limits on materials and lighting. Opaque shapes can cover much of the background. Topography still uses the solid fallback for its contour fill mixes. Fluid Ink and Moiré sample the gradient through their ink, so their foreground colors can change too.

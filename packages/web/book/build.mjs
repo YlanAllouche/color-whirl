@@ -8,6 +8,7 @@ const chapters = new Map([
   ['gallery', 'Editing guide'],
   ['packing', 'Packing'],
   ['relief', 'Relief'],
+  ['gradient-backgrounds', 'Gradient backgrounds'],
   ['embedding', 'Embed the editor'],
   ['rendering', 'Reference scenes'],
   ['path-export', 'GPU export study'],
