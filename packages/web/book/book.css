@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#242334, #f5f2ec);
+  --paper: light-dark(#fffdf8, #17171d);
+  --tint: light-dark(#efedf9, #302d42);
+  --link: light-dark(#4935aa, #c7baff);
+  font: 106.25%/1.65 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+body { max-width: 68rem; margin: auto; padding: 0 5vw 5rem; }
+a { color: var(--link); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: .15em; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.skip { position: absolute; top: -10rem; background: var(--paper); padding: 1rem; }
+.skip:focus { top: 0; }
+header, header a { display: flex; align-items: center; gap: .6rem; }
+header { justify-content: space-between; border-bottom: 2px solid var(--tint); padding: 1rem 0; }
+header a:first-child { color: inherit; text-decoration: none; font-weight: 750; }
+.layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; margin-top: 2rem; }
+.layout > nav { position: sticky; top: 1rem; align-self: start; }
+nav, .note, header { font-size: .9rem; }
+nav a { display: block; padding: .35rem .6rem; border-radius: .4rem; }
+nav strong { display: block; padding: .35rem .6rem; }
+[aria-current], details, pre, code, th { background: var(--tint); }
+[aria-current] { font-weight: bold; text-decoration: none; }
+main { max-width: 45rem; min-width: 0; }
+.note { margin-top: 0; }
+details, pre { padding: .7rem 1rem; border-radius: .6rem; }
+summary { cursor: pointer; font-weight: 600; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3.3rem); }
+h2 { margin-top: 2.4em; border-top: 2px solid var(--tint); padding-top: 1em; }
+:target:is(h2,h3) { color: var(--link); }
+li + li { margin-top: .7rem; }
+img { max-width: 100%; height: auto; border-radius: .6rem; }
+pre { white-space: pre-wrap; }
+code { font-size: .92em; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: .5rem; vertical-align: top; border-bottom: 2px solid var(--tint); }
+@media (max-width: 50rem) {
+  .layout { display: block; margin-top: 1rem; }
+  .layout > nav { position: static; display: flex; flex-wrap: wrap; margin-bottom: 1rem; }
+  nav strong { width: 100%; }
+  ul, ol { padding-left: 1.25rem; }
+  table { min-width: 32rem; }
+  header { font-size: .82rem; }
+}
