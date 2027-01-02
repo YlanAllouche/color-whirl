@@ -10,7 +10,7 @@ Open [Cobalt](https://ylanallouche.github.io/color-whirl/?look=Cobalt). Raise **
 
 ## Try variations
 
-- Keep the **Seed** fixed to compare settings. Change it for a new arrangement.
+- Keep the recipe’s seed fixed to compare settings. Change `seed` in the JSON for a new arrangement.
 - Click a setting label to lock it during randomization. You can also lock individual [swatches](colors.md).
 - Under **Randomize**, choose a camera profile and palette scheme. **Colors** changes the palette and background. **Current** stays with this generator. **All** can change the type too.
 

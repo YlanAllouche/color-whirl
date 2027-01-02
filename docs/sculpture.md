@@ -15,3 +15,9 @@ Follow a stripe around [Parade](https://ylanallouche.github.io/color-whirl/?look
 In [Undula](https://ylanallouche.github.io/color-whirl/?look=Undula), increase **Taper** to narrow parts of the loop. **Repeats** sets how often it narrows and how many bends a loop makes. **Color bands** wraps swatches around the profile. Use 1 for a single finish.
 
 Add a [Studio floor](studio-floor.md) to see which part sits lowest.
+
+## Studio lighting
+
+Compare [Undula](https://ylanallouche.github.io/color-whirl/?look=Undula) in Matte, Vellum and Vellum with the gradient environment rotated 125°. Follow the light along the crossing curves. The backdrop stays fixed.
+
+![Undula in Matte, Vellum and Vellum under a rotated gradient](relief-studio.webp)

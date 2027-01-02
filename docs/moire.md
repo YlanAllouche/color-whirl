@@ -11,4 +11,4 @@ Two fine grids create a third, much larger pattern. Rotate only grid B in [Tidal
 
 ![Tidal Light at three sampling resolutions](moire.webp)
 
-Thin lines soften when they fall below a pixel. Check the exported image at its intended display size.
+From left to right, these crops show 320 × 180, 960 × 540 and 1920 × 1080. Thin lines soften when they fall below a pixel. Check the exported image at its intended display size.
