@@ -35,3 +35,23 @@ for (const type of ['spheres3d', 'circles2d', 'topography2d']) {
   assert.match(String(data), /linearGradient id="cw-background"/);
   assert.match(String(data), /fill="url\(#cw-background\)"/);
 }
+
+// These generators incorporate the backdrop in their pigment equations.
+// A constant gradient must reduce to the old solid, within byte rounding.
+const { fluidInkPixels } = await import('./generators/fluidink2d.js');
+const { moirePixels } = await import('./generators/moire2d.js');
+for (const type of ['fluidink2d', 'moire2d']) {
+  const sample = (stops?: readonly { color: string; position: number }[]) => {
+    const c = normalizeWallpaperConfig({
+      type, width: 64, height: 48, backgroundColor: red.color,
+      backgroundGradient: stops && { ...linear, stops }
+    });
+    if (c.type === 'fluidink2d') return fluidInkPixels(c).pixels;
+    if (c.type === 'moire2d') return moirePixels(c).pixels;
+    throw new Error('Unexpected sampled generator');
+  };
+  const solid = sample();
+  const constant = sample([red, { ...red, position: 1 }]);
+  assert.ok(solid.every((v, i) => Math.abs(v - constant[i]) <= 1));
+  assert.notDeepEqual(solid, sample(linear.stops));
+}

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { verifyTopography } from './topography.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 import { verifyGradientEnvironment } from './gradient-environment.verify.mjs';
+import { verifyBackground } from './background.verify.mjs';
 
 const base = process.env.EDITOR_URL || 'http://localhost:5173';
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
@@ -318,6 +319,7 @@ try {
   await page.click(lighting + ' .panel-header');
   await page.click('.tool.switch');
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
+  await verifyBackground({ page, current });
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   await verifyVellum({ page, base, recipes, current, range });
   await verifySatin({ page, base, recipes, current, range });

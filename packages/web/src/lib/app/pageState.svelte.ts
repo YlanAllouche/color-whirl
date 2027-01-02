@@ -1099,6 +1099,8 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (!state.urlSyncEnabled) return;
     if (embedded || typeof window === 'undefined') return;
 
+    // Pruning skips absent optional keys. Track the first gradient edit as well.
+    void state.config.backgroundGradient;
     const cfg = encodeCfgParam(getAppState());
     const url = new URL(window.location.href);
     const mode = pendingUrlWriteMode;
