@@ -1,4 +1,4 @@
-import type { BackgroundGradient } from '../config/background.js';
+import { normalizeBackgroundGradient, type BackgroundGradient } from '../config/background.js';
 import type { BaseWallpaperConfig } from '../types.js';
 
 type Background = Pick<BaseWallpaperConfig, 'backgroundColor' | 'backgroundGradient'>;
@@ -26,7 +26,9 @@ export function backgroundPaint(ctx: CanvasRenderingContext2D, config: Backgroun
   return paint;
 }
 
-export function svgBackground(w: number, h: number, color: string, g?: BackgroundGradient) {
+export function svgBackground(w: number, h: number, color: string, gradient?: BackgroundGradient) {
+  // Direct SVG exports can bypass recipe import. Only interpolate validated stops.
+  const g = normalizeBackgroundGradient(gradient);
   if (!g) return `<rect width="100%" height="100%" fill="${color}"/>`;
   const p = backgroundGeometry(g, w, h);
   const tag = p.type + 'Gradient';
