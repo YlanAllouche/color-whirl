@@ -7,6 +7,7 @@ const editor = 'https://ylanallouche.github.io/color-whirl/';
 const chapters = new Map([
   ['gallery', 'Editing guide'],
   ['embedding', 'Embed the editor'],
+  ['brushed-titanium', 'Brushed titanium'],
   ['rendering', 'Reference scenes'],
   ['path-export', 'GPU export study'],
   ['preview-sampling', 'Preview sampling'],
