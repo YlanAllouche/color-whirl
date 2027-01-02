@@ -65,6 +65,10 @@ const brush = `
   vec3 strokes = vec3(tiGrain(tiPosition.zy), tiGrain(tiPosition.xz), tiGrain(tiPosition.xy));
   float score = dot(strokes, tiWeights) * tiBrush.z;
   vec3 transverse = tiAcross - normal * dot(tiAcross, normal);
+  // At a pole the projected direction collapses. Ease into an isotropic
+  // reflection before the tangent flips, even on scaled instances.
+  float alignment = smoothstep(0.0, 0.36, length(transverse) / max(length(tiAcross), 1e-6));
+  score *= alignment;
   if (dot(transverse, transverse) < 1e-8) {
     transverse = cross(normal, abs(normal.y) < 0.9 ? vec3(0,1,0) : vec3(1,0,0));
   }
@@ -77,6 +81,11 @@ const brush = `
   roughnessFactor = clamp(roughnessFactor + 0.22 * score, 0.18, 0.82);
   // A cool, reflective substrate under the palette tint.
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.48, 0.52, 0.57), 0.22) * (1.0 + 0.46 * score);
+  #include <lights_physical_fragment>
+  #ifdef USE_ANISOTROPY
+    material.anisotropy *= alignment;
+    material.alphaT = mix(pow2(material.roughness), 1.0, pow2(material.anisotropy));
+  #endif
 `;
 
 export function applyTitanium(material: THREE.MeshPhysicalMaterial, seed: number, settings?: TitaniumSettings) {
@@ -88,7 +97,7 @@ export function applyTitanium(material: THREE.MeshPhysicalMaterial, seed: number
     shader.uniforms.tiSeed = { value: seed >>> 0 };
     shader.vertexShader = shared + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + frame);
     shader.fragmentShader = shared + grooves + shader.fragmentShader.replace(
-      '#include <lights_physical_fragment>', brush + '\n#include <lights_physical_fragment>'
+      '#include <lights_physical_fragment>', brush
     );
   }, 'titanium');
 }
