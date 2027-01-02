@@ -19,6 +19,7 @@ import type {
   Triangles2DConfig,
   Liquid3DConfig,
   Sculpture3DConfig,
+  Relief3DConfig,
   PaperCut3DConfig,
   Triangles3DConfig,
   WallpaperConfig,
@@ -230,6 +231,22 @@ export const DEFAULT_SCULPTURE3D_CONFIG: Sculpture3DConfig = {
   sculpture: {
     path: 'trefoil', profile: 'rounded', width: 0.92, thickness: 0.55, twist: 2,
     taper: 0.18, bend: 0.72, repeats: 3, bands: 4, rotation: 26
+  }
+};
+
+export const DEFAULT_RELIEF3D_CONFIG: Relief3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'relief3d',
+  seed: 58,
+  colors: ['#16224d', '#245397', '#1f9aaa', '#81d6b1', '#ffe295', '#ff8a57'],
+  backgroundColor: '#091732',
+  texture: 'matte',
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 0, elevation: -24, zoom: 1.03 },
+  lighting: { enabled: true, position: { x: -7, y: 5, z: 4 }, intensity: 3, ambientIntensity: 0.45 },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.45 },
+  relief: {
+    shape: 'panel', height: 1.8, bevel: 0.48, repeats: 1, levels: 5,
+    scale: 1.15, roughness: 0.18, warp: 0.5, island: 0.4, elevation: 0, rotation: 0
   }
 };
 
@@ -666,6 +683,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   triangles2d: DEFAULT_TRIANGLES2D_CONFIG,
   liquid3d: DEFAULT_LIQUID3D_CONFIG,
   sculpture3d: DEFAULT_SCULPTURE3D_CONFIG,
+  relief3d: DEFAULT_RELIEF3D_CONFIG,
   papercut3d: DEFAULT_PAPERCUT3D_CONFIG,
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,

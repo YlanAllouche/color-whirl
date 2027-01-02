@@ -1,5 +1,6 @@
 <script lang="ts">
   import { grids, patterns } from '../inspector/generator/moire';
+  import { reliefShapes } from '../inspector/generator/reliefControls';
   import { sculptureChoices } from '../inspector/generator/sculptureControls';
   import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import { supportsSvgExport } from '$lib/app/config/config';
@@ -47,7 +48,7 @@
           <option value="raster">Raster</option>
           {#if supportsHybrid(config)}
             <option value="hybrid">Hybrid</option>
-            {#if config.type !== 'liquid3d' && config.type !== 'sculpture3d' && config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
+            {#if config.type !== 'liquid3d' && config.type !== 'sculpture3d' && config.type !== 'relief3d' && config.type !== 'papercut3d'}<option value="path">Path traced · preview</option>{/if}
           {:else}
             <option value="path">Path traced</option>
           {/if}
@@ -95,7 +96,13 @@
         <label class="check"><input type="checkbox" bind:checked={config.circles.croissant.enabled} /> Crescents</label>
       {/if}
     </div>
-    {#if config.type === 'sculpture3d'}
+    {#if config.type === 'relief3d'}
+      <label class="line">Base shape
+        <select aria-label="Base shape" bind:value={config.relief.shape}>
+          {#each reliefShapes as option}<option value={option.value}>{option.label}</option>{/each}
+        </select>
+      </label>
+    {:else if config.type === 'sculpture3d'}
       {#each sculptureChoices as { key, label, options }}
         <label class="line">{label}
           <select aria-label={label} bind:value={config.sculpture[key]}>

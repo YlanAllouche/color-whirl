@@ -51,6 +51,7 @@ const KEYS_BY_TYPE: Record<WallpaperType, ReadonlyArray<string>> = {
   spheres3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'spheres'],
   sheets3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'sheets'],
   sculpture3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'sculpture'],
+  relief3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'relief'],
   liquid3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'liquid'],
   papercut3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'paper'],
   triangles3d: [...COMMON_KEYS, ...EFFECT_KEYS, ...THREE_D_SHARED_KEYS, 'prisms'],

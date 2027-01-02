@@ -1,4 +1,5 @@
 import { createSculpture3dConfig } from './sculpture3d.js';
+import { createRelief3dConfig } from './relief3d.js';
 import { createLiquid3dConfig } from './liquid3d.js';
 import { createPaperCut3dConfig } from './papercut3d.js';
 import type { Sheets3DConfig, WallpaperConfig, WallpaperType } from '../../types.js';
@@ -66,6 +67,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createTriangles2dConfig(context);
     case 'sculpture3d':
       return createSculpture3dConfig(context);
+    case 'relief3d':
+      return createRelief3dConfig(context);
     case 'liquid3d':
       return createLiquid3dConfig(context);
     case 'papercut3d':

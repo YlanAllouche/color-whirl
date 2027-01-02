@@ -29,6 +29,7 @@
         { value: 'spheres3d', label: 'Spheres (3D)' },
         { value: 'liquid3d', label: 'Liquid (3D)' },
         { value: 'sculpture3d', label: 'Sculpture (3D)' },
+        { value: 'relief3d', label: 'Relief (3D)' },
         { value: 'papercut3d', label: 'Paper Cut (3D)' },
         { value: 'sheets3d', label: 'Sheets (3D)' },
         { value: 'bands2d', label: 'Bands (2D)' },
