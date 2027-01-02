@@ -422,14 +422,15 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   }
 
   function applyLook(recipe: WallpaperConfig, mode: ApplyMode) {
-    const { width, height, colors, backgroundColor } = state.config;
+    const { width, height, colors, backgroundColor, backgroundGradient } = state.config;
     if (mode === 'colors') {
       markNextUrlWriteAsPush();
       replaceColors([...recipe.colors]);
       state.config.backgroundColor = recipe.backgroundColor;
+      state.config.backgroundGradient = recipe.backgroundGradient;
       return;
     }
-    const palette = mode === 'shape' ? { colors: [...colors], backgroundColor } : {};
+    const palette = mode === 'shape' ? { colors: [...colors], backgroundColor, backgroundGradient } : {};
     loadRecipe({ ...recipe, ...palette, width, height }, savedMode());
   }
 
@@ -652,6 +653,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       (next as any).palette = { overrides: nextOverrides };
     }
     next.backgroundColor = current.backgroundColor;
+    if (current.backgroundGradient) next.backgroundGradient = current.backgroundGradient;
     next.texture = current.texture;
     next.textureParams = cloneTextureParams(current.textureParams);
     (next as any).voronoi = {
@@ -1114,6 +1116,8 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (!state.urlSyncEnabled) return;
     if (embedded || typeof window === 'undefined') return;
 
+    // Pruning skips absent optional keys. Track the first gradient edit as well.
+    void state.config.backgroundGradient;
     const cfg = encodeCfgParam(getAppState());
     const url = new URL(window.location.href);
     const mode = pendingUrlWriteMode;

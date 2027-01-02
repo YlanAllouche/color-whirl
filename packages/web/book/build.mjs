@@ -9,6 +9,7 @@ const chapters = new Map([
   ['packing', 'Packing'],
   ['relief', 'Relief'],
   ['filaments', 'Filaments'],
+  ['gradient-backgrounds', 'Gradient backgrounds'],
   ['embedding', 'Embed the editor'],
   ['brushed-titanium', 'Brushed titanium'],
   ['rendering', 'Reference scenes'],

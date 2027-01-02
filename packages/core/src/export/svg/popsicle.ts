@@ -17,7 +17,7 @@ export function generatePopsicleSVG(config: Extract<WallpaperConfig, { type: 'po
   const stickWidth = Math.sqrt(area / safeRatio);
   const stickHeight = Math.sqrt(area * safeRatio);
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   const centerX = width / 2;
   const centerY = height / 2;
 

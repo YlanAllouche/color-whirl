@@ -52,7 +52,7 @@ export function generateSvg2DSVG(config: Extract<WallpaperConfig, { type: 'svg2d
   const strokeOpacity = clamp01(Number(config.svg.stroke?.opacity) || 0);
   const strokeColor = typeof config.svg.stroke?.color === 'string' ? config.svg.stroke.color : '#000000';
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   svg += `  <defs><symbol id="wmSvgShape" viewBox="${vbMinX} ${vbMinY} ${vbW} ${vbH}">${cleanInner}</symbol></defs>\n`;
 
   for (let i = 0; i < count; i++) {

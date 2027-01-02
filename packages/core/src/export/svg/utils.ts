@@ -1,5 +1,8 @@
-export function svgStart(width: number, height: number, backgroundColor: string): string {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">\n  <rect width="100%" height="100%" fill="${backgroundColor}"/>\n`;
+import type { BackgroundGradient } from '../../config/background.js';
+import { svgBackground } from '../../generators/background.js';
+
+export function svgStart(width: number, height: number, backgroundColor: string, gradient?: BackgroundGradient): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">\n  ${svgBackground(width, height, backgroundColor, gradient)}\n`;
 }
 
 export function svgEnd(): string {

@@ -1,3 +1,4 @@
+import { updateSceneBackground, disposeSceneBackground } from '../scene-background.js';
 import { updateGradientEnvironment } from '../gradient-environment.js';
 import * as THREE from 'three';
 import type { PaperCut3DConfig } from '../../types.js';
@@ -34,6 +35,7 @@ export function createPaperCut3DScene(config: PaperCut3DConfig, options?: {
   renderer.setPixelRatio(options?.pixelRatio ?? 1);
   renderer.setSize(config.width, config.height);
   renderer.setClearColor(config.backgroundColor);
+  updateSceneBackground(scene, config);
   renderer.toneMapping = rendering.toneMapping === 'none' ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = rendering.exposure;
   renderer.shadowMap.enabled = shadows.enabled;
@@ -73,6 +75,7 @@ export function createPaperCut3DScene(config: PaperCut3DConfig, options?: {
 export function renderPaperCut3DToCanvas(config: PaperCut3DConfig, canvas?: HTMLCanvasElement) {
   const view = createPaperCut3DScene(config, { canvas });
   renderWithOptionalBloom({ ...view, width: config.width, height: config.height, bloom: config.bloom });
+  disposeSceneBackground(view.scene);
   view.scene.userData.__wmDisposeProceduralEnvironment?.();
   return view.renderer.domElement;
 }

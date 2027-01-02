@@ -106,11 +106,43 @@ test('a rounded interactive preview preserves every canvas arc from the export',
   assert.deepEqual(arcs({ width: 391, height: 220 }), arcs(recipe));
 });
 
+test('Packing gradients use canvas pixels and the equivalent SVG viewBox coordinates', () => {
+  const stops = [{ position: 0, color: '#111111' }, { position: 1, color: '#abcdef' }];
+  const calls: unknown[] = [];
+  const paint = { addColorStop(position: number, color: string) { calls.push([position, color]); } };
+  const ctx = {
+    canvas: { width: 0, height: 0, getContext: () => ctx },
+    fillStyle: null, fillRect() { calls.push(this.fillStyle); }, scale() { calls.push('scale'); },
+    createLinearGradient(...args: number[]) { calls.push(args); return paint; },
+    createRadialGradient(...args: number[]) { calls.push(args); return paint; }
+  };
+  for (const type of ['linear', 'radial'] as const) {
+    const recipe = {
+      ...base, width: 2000, height: 1000, packing: { ...base.packing, density: 0 },
+      backgroundGradient: { type, angle: 0, centerX: 0.25, centerY: 0.5, size: 0.75, stops }
+    };
+    calls.length = 0;
+    renderPacking2DToCanvas(recipe, ctx.canvas as unknown as HTMLCanvasElement, { width: 320, height: 160 });
+    const coords = type === 'linear' ? [0, 80, 320, 80] : [80, 80, 0, 80, 80, 120];
+    assert.deepEqual(calls, [coords, [0, '#111111'], [1, '#abcdef'], paint, 'scale']);
+    const svg = generatePacking2DSVG({ ...recipe, width: 640, height: 320 });
+    assert.match(svg, /viewBox="0 0 2000 1000"/);
+    assert.match(svg, type === 'linear' ? /x1="0" y1="500" x2="2000" y2="500"/ : /cx="500" cy="500" r="750"/);
+    assert.match(svg, /fill="url\(#cw-background\)"/);
+  }
+});
+
 test('Packing rejects unbounded grids and keeps palette input inside SVG attributes', () => {
   for (const aspect of [0, -1, Infinity, NaN, 1e30]) {
     assert.throws(() => buildPackingLayout(1, aspect, base.packing), RangeError);
   }
-  const svg = generatePacking2DSVG({ ...base, backgroundColor: 'navy', colors: ['"><image/>'] });
+  const svg = generatePacking2DSVG({
+    ...base, backgroundColor: 'navy', colors: ['"><image/>'],
+    backgroundGradient: {
+      type: 'linear', angle: 0, centerX: 0, centerY: 0, size: 1,
+      stops: [{ position: 0, color: '#111111' }, { position: 1, color: '"><image/>' }]
+    }
+  });
   assert.match(svg, /fill="navy"/);
   assert.doesNotMatch(svg, /<image/);
 });
