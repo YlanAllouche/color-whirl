@@ -17,6 +17,7 @@
   },
   "required": ["type", "width", "height", "colors"],
   "properties": {
+    "renderVersion": { "type": "integer", "const": 1, "default": 1 },
     "type": {
       "type": "string",
       "enum": [
