@@ -34,6 +34,8 @@ Change the `seed` in `islands.json` from `130` to `131` and rerun the last comma
 
 The `@` tells the CLI to read a file. You can also pass inline JSON or the `cfg` value from an editor link. PNG is the default. Use `--format jpg`, `--format webp`, or `--format svg` for generators that support it.
 
+[Automate your wallpaper](https://ylanallouche.github.io/color-whirl/book/wallpaper-automation.html). Recolor Skerries with pywal or Matugen, then use Ansible to render a different seed and size for a second screen.
+
 ## Working with ColorWhirl
 
 Run `pnpm dev` after the build above to start the editor locally. Open the address printed by Vite, or use the [live editor](https://ylanallouche.github.io/color-whirl/).
