@@ -35,10 +35,11 @@ try {
     if (process.env.LANDING_OUTPUT) {
       await page.screenshot({path: process.env.LANDING_OUTPUT + '/' + width + '.png'});
     }
-    await page.click('[aria-label="Star Cobalt"]');
+    assert.deepEqual(await page.$$eval('.tabs button', buttons => buttons.map(b => b.textContent.trim())),
+      ['All', '2D', '3D']);
+    assert.equal(await page.$('article button'), null);
     await page.click('.tabs button:last-child');
-    await page.waitForFunction(() => document.querySelectorAll('article').length === 1);
-    await page.click('[aria-label="Star Cobalt"]');
+    await page.waitForFunction(() => [...document.querySelectorAll('article')].every(a => a.textContent.includes('3D')));
     await page.click('.tabs button:first-child');
     await page.select('main select', 'sheets3d');
     assert.ok(await page.$$eval('article', nodes => nodes.length > 0 &&

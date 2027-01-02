@@ -1,6 +1,6 @@
 # Relief
 
-Relief cuts a seeded Topography height field into a solid panel or disc. Orbit down to see each terrace rise above the last. A continuous wall follows the cut edge all the way around to a flat back.
+Relief turns a [Topography](topography.md) landscape into a solid panel or disc. Lower the camera to see the terraces.
 
 ## Three starting points
 
@@ -22,7 +22,7 @@ Start from Aureus and set camera elevation to −63°, zoom to 1.6 and both pan 
 
 **Relief height** controls the total available rise. Zero keeps the colored bands and solid backing. **Terraces** sets the number of rises across the field. Some can fall outside the visible area. Colors advance from low to high, cycling through the palette. The first color also covers the sides and back. **Bevel** controls how much of each step is slope. Even at zero, a narrow shoulder keeps the surface continuous.
 
-**Repeats** at one uses the original terrain coordinates. Two through four mirror the motif across both axes and ease the turns at each join. **Rotation** turns the whole object in its plane.
+**Repeats** mirrors the motif across both axes. Choose 1 for a single landscape. **Rotation** turns the whole object in its plane.
 
 ## Shaping and lighting the terrain
 
@@ -30,10 +30,4 @@ Raise **Terrain scale** for larger forms. **Roughness** adds fine detail, **Warp
 
 Try a light from the side to read the slopes. Use Raster for quick adjustments and Hybrid for softer shadows. Dense repeats, rough terrain and narrow metallic bevels can show fine aliasing at grazing angles. Raise geometry quality or reduce roughness and let the preview settle before judging the final render.
 
-Relief shares its material and Studio controls with [Undula](https://ylanallouche.github.io/color-whirl/?look=Undula). This Sculpture comparison keeps the shape, palette, camera and backdrop fixed. From left to right, compare Matte, Vellum and Vellum with the gradient rotated 125°. Follow the light along the crossing curves.
-
-![Undula in Matte, Vellum and Vellum under a rotated gradient](relief-studio.webp)
-
-## Save and export
-
-Save JSON to keep the seed, terrain and camera. Reopen it in a Relief-capable editor or pass the saved file to the matching CLI with `--config @look.json`. Keep the saved editor state wrapper for Hybrid. Raster and Hybrid support PNG, JPEG and WebP. Relief has no SVG or path-traced mode. Existing looks need no conversion.
+Try [Studio floor](studio-floor.md) to ground the object or see how [rotating the environment](sculpture.md#studio-lighting) changes the reflections.

@@ -118,10 +118,11 @@ try {
 
   await open();
   assert.equal((await page.$$('dialog[open] .pick')).length, files.length);
-  await page.click('[aria-label="Favorite Cobalt"]');
+  assert.deepEqual(await page.$$eval('dialog[open] .tabs button', buttons => buttons.map(b => b.textContent.trim())),
+    ['All', '2D', '3D']);
+  assert.equal(await page.$$eval('dialog[open] .item button', buttons => buttons.length), files.length);
   await page.click('dialog .close');
   await open();
-  assert.equal(await page.$eval('[aria-label="Favorite Cobalt"]',el=>el.getAttribute('aria-pressed')),'true');
   await page.keyboard.press('Escape');
   await pick('Dunes','colors');
   const recolored = await current();

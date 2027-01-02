@@ -1,19 +1,12 @@
 # Filaments
 
-Filaments sweeps fine tubes along a seeded flow. Each bundle follows a different current. The strands twist around that current, with rounded ends that can taper to fine points.
+Follow the gold tips of [Whorl](https://ylanallouche.github.io/color-whirl/?look=Whorl). Raising **Curl** winds the strands around each other while the larger arc stays in place.
 
 ## Shape a loop
 
-Open [Whorl](https://ylanallouche.github.io/color-whirl/?look=Whorl). Keep the camera, lighting and seed fixed. Follow the gold tips at the opening on the left through these four views.
-
 ![Whorl with twelve and sixty-eight strands above, then with stronger curl and lower stiffness below](filaments.webp)
 
-1. **Top left** — Set **Density** to 12. This is the total number of strands across all bundles.
-2. **Top right** — Return Density to 68. The first twelve strands stay in place as their neighbors appear.
-3. **Bottom left** — Raise **Curl** from 0.04 to 0.78. The strands wind around each other while the large arc remains.
-4. **Bottom right** — Lower **Stiffness** from 0.85 to 0.10. The currents take tighter turns and the thin ends sweep outward.
-
-These are 1920 × 1080 Raster exports at seed 12, reduced for display. In All controls, click the Curl label to lock its value before randomizing the Filaments panel.
+Across the top, raise **Density** from 12 to 68. The first twelve strands stay in place. Below, raise **Curl** to 0.78, then lower **Stiffness** from 0.85 to 0.10. The currents take tighter turns and the thin ends sweep outward.
 
 ## Follow the light
 
@@ -27,6 +20,4 @@ For this low view, reload Whorl, set Density to 112 and set camera elevation to 
 
 ## Preview and export
 
-Camera and lighting edits reuse the sampled geometry. Dragging keeps the same strands and silhouette as the settled frame. **Geometry quality** controls the sampling along and around each strand. The maximum is 112 strands, six bundles and 223,776 triangles. At small display sizes very thin highlights can shimmer. Check the export at full resolution or increase Thickness.
-
-The curves can pass through each other. They do not simulate collisions or knots. Try Raster while composing, then Hybrid for soft shadows. Both modes export PNG, JPEG and WebP. Save JSON to keep the seed and settings. For a Hybrid render, pass the whole saved editor state to the CLI with `--config @look.json` so it keeps the lighting mode.
+Raise **Geometry quality** for smoother strands. Very thin highlights can shimmer, and curves can intersect. Try Raster while composing and [Hybrid](export.md#choose-the-light) for softer shadows.

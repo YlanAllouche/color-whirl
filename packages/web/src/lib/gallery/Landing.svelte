@@ -2,9 +2,10 @@
   import '@fontsource/geist-sans/latin-400.css';
   import '@fontsource/geist-sans/latin-600.css';
   import type { WallpaperType } from '@wallpaper-maker/core';
+  import DocumentationIcon from '$lib/ui/icons/DocumentationIcon.svelte';
   import { base } from '$app/paths';
   import { dimension, typeNames, wallpaperTypes } from './catalog';
-  import { filterLooks, readFavorites, tabs, toggleFavorite } from './browse';
+  import { filterLooks, tabs } from './browse';
 
   let { active }: { active: boolean } = $props();
   const artwork = import.meta.glob<string>('./artwork/*.webp', {
@@ -14,14 +15,8 @@
   let query = $state('');
   let filter = $state('All');
   let type = $state<WallpaperType | ''>('');
-  let favorites = $state<string[]>([]);
-  let results = $derived(filterLooks(type, filter, query, favorites));
+  let results = $derived(filterLooks(type, filter, query));
   let viewport: HTMLElement;
-
-  // The editor dialog can change stars while this scroll container is hidden.
-  $effect(() => {
-    if (active) favorites = readFavorites();
-  });
 
   function choose(tab: string) {
     filter = tab;
@@ -34,8 +29,12 @@
   <div class="wrap">
     <header>
       <h1><img src={base + '/favicon.svg'} alt="" width="34" height="34" />ColorWhirl</h1>
-      {#if hasBook}<a href={base + '/book/'} data-sveltekit-reload>Book</a>{/if}
-      <a class="editor" href="?editor">Open editor <span aria-hidden="true">↗</span></a>
+      {#if hasBook}
+        <a class="docs" href={base + '/book/index.html'} aria-label="Documentation" title="Documentation" data-sveltekit-reload>
+          <DocumentationIcon /><span>Documentation</span>
+        </a>
+      {/if}
+      <a class="editor" href="?editor">Open editor</a>
     </header>
     <div class="filters">
       <div class="tabs">
@@ -45,7 +44,7 @@
       </div>
       <select aria-label="Generator" bind:value={type} onchange={() => viewport.scrollTop = 0}>
         <option value="">All generators</option>
-        {#each wallpaperTypes.filter(t => filter === 'All' || filter === 'Favorites' || dimension(t) === filter) as t}
+        {#each wallpaperTypes.filter(t => filter === 'All' || dimension(t) === filter) as t}
           <option value={t}>{typeNames[t]}</option>
         {/each}
       </select>
@@ -64,13 +63,9 @@
               <span>{typeNames[look.recipe.type]} · {dimension(look.recipe.type)}</span>
             </div>
           </a>
-          <button class="star" aria-label={'Star ' + look.name} aria-pressed={favorites.includes(look.name)}
-            onclick={() => favorites = toggleFavorite(favorites, look.name)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.3.9-4.5 4.5 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.5 6.3-.9Z"/></svg>
-          </button>
         </article>
       {:else}
-        <p>{filter === 'Favorites' && !favorites.length ? 'Star a wallpaper to save it on this device.' : 'No wallpapers match these filters.'}
+        <p>No wallpapers match these filters.
           <button onclick={() => { query = ''; choose('All'); }}>Show all</button>
         </p>
       {/each}
@@ -93,23 +88,22 @@
     background: #1d1d21; border: 1px solid #36363a; border-radius: 9px;
     color: inherit; padding: 0 14px; height: 40px; font: inherit; cursor: pointer;
   }
-  .editor { display: flex; gap: 10px; align-items: center; color: #171719; background: #fafafa; font-weight: 600; }
+  .docs, .editor { display: flex; gap: 8px; align-items: center; }
+  .docs { min-height: 40px; color: #d2d2da; }
+  .docs:hover { color: white; }
+  .editor { color: #171719; background: #fafafa; font-weight: 600; }
   .filters { gap: 10px; padding: 22px 0; }
   .tabs { gap: 4px; margin-right: auto; }
-  .tabs button, .star { background: transparent; border: 0; color: #bcbcc4; }
+  .tabs button { background: transparent; border: 0; color: #bcbcc4; }
   .tabs button[aria-pressed=true] { background: #303035; color: white; }
   input { cursor: text; width: 220px; }
   input::placeholder { color: #aaaab4; }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 22px; }
-  article { position: relative; }
   article a, article img { display: block; border-radius: 12px; }
   article img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
-  .caption { min-height: 52px; padding-right: 44px; gap: 10px; flex-wrap: wrap; }
+  .caption { min-height: 52px; gap: 10px; flex-wrap: wrap; }
   strong { font-size: 16px; font-weight: 600; }
   .caption span { color: #aaaab4; font-size: 13px; }
-  .star { position: absolute; right: 0; bottom: 4px; height: 44px; width: 44px; padding: 11px; }
-  svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-  .star[aria-pressed=true] svg { fill: #ffba60; stroke: #ffba60; }
   :focus-visible { outline: 2px solid #ffba60; outline-offset: 2px; }
   article a:hover img { outline: 2px solid #fff9; }
   button:hover { background: #303035; color: white; }
@@ -126,7 +120,10 @@
     h1 { font-size: 19px; gap: 6px; }
     h1 img { width: 26px; height: 26px; }
     .editor { padding: 0 10px; }
-    .editor span { display: none; }
+  }
+  @media (max-width: 520px) {
+    .docs { width: 36px; justify-content: center; }
+    .docs span { display: none; }
   }
   @media (max-width: 660px) {
     .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }

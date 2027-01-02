@@ -1,6 +1,6 @@
 # ColorWhirl roadmap
 
-The [gallery expansion](https://github.com/YlanAllouche/color-whirl/pull/22) brought ColorWhirl to 140 saved looks across 20 generators. Open the [gallery guide](docs/gallery.md) to try them. The long-term plan covers 34 generators, starting from the 14 in [the first release](https://github.com/YlanAllouche/color-whirl/pull/1).
+The [gallery](https://ylanallouche.github.io/color-whirl/) has 153 saved looks across 24 generators. Explore them in the [documentation](https://ylanallouche.github.io/color-whirl/book/). The long-term plan covers 34 generators, starting from the 14 in [the first release](https://github.com/YlanAllouche/color-whirl/pull/1).
 
 ## How work fits together
 
@@ -32,11 +32,12 @@ The [preview study](docs/preview-sampling.md) found that PCG reduced noise but c
 
 ## Library, gallery and documentation
 
-- [ ] Open the static gallery on first visit. Show sharp, responsive artwork and open a selected look in the editor in one click without reloading. Back should restore the gallery position and filters. Existing `?look=` and `?cfg=` links should still open the editor directly.
+- [x] Open the static gallery on first visit. Show sharp, responsive artwork and open a selected look in the editor in one click without reloading. Back should restore the gallery position and filters. Existing `?look=` and `?cfg=` links should still open the editor directly.
 - [ ] Test the [editor package](docs/embedding.md) in an independent SvelteKit project. Keep every control accessible and let the host own navigation, styling and save actions.
-- [ ] Build a reference book from Markdown and images on GitHub Pages. Link it from the gallery and editor. Open live examples in new tabs. Cover every generator and control, check coverage as new settings land and review the full reference before release.
-- [ ] Show how to supply a palette, seed and output size to the CLI. Include reproducible examples using pywal, Matugen and Ansible.
-- [ ] Record `renderVersion` on new saves. Read missing values as rendering major 1. Keep this independent of the editor state envelope and schema version. Introduce a new major only for changes that risk materially different output from old recipes.
+- [x] Publish illustrated Markdown documentation on GitHub Pages. Link it from the gallery and editor. Check every generator has a guide and its examples open in new tabs.
+- [ ] Review control coverage as settings change and before each release.
+- [x] Show how to supply a palette, seed and output size to the CLI. Include reproducible examples using pywal, Matugen and Ansible.
+- [x] Record `renderVersion` on new saves. Read missing values as rendering major 1. Keep this independent of the editor state envelope and schema version. Introduce a new major only for changes that risk materially different output from old recipes.
 - [ ] Keep pinned rendering available. Compare the old and proposed render side by side with a fixed seed, camera and resolution. Upgrade only on request and retain the original recipe. Explain unsupported versions explicitly.
 
 ## Shared editor and recipe work
