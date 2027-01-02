@@ -1,12 +1,14 @@
 import { verifyHybridGlass } from './hybrid-glass.verify.mjs';
 import { verifySoftbox } from './softbox.verify.mjs';
 import { verifyPearlescent, verifySatin, verifyVellum } from './materials.verify.mjs';
+import { verifyTitanium } from './titanium.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyTopography } from './topography.verify.mjs';
+import { verifyPacking } from './packing.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 import { verifyGradientEnvironment } from './gradient-environment.verify.mjs';
 
@@ -127,6 +129,10 @@ try {
     const recipe = await current();
     assert.equal(recipe.type,type);
     await page.waitForSelector('.canvas-host canvas');
+    if (type === 'relief3d') {
+      const { verifyRelief } = await import('./relief.verify.mjs');
+      await verifyRelief({ page, current, range, recipe });
+    }
     if (type === 'sculpture3d') {
       const { verifySculpture } = await import('./sculpture.verify.mjs');
       await verifySculpture({ page, current, range, recipe });
@@ -191,6 +197,7 @@ try {
     } else if (type.endsWith('2d')) {
       await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
       if (type === 'topography2d') await verifyTopography({ page, current, range, recipe });
+      if (type === 'packing2d') await verifyPacking({ page, current, range });
     }
     assert.equal(await page.$('.quick-side [role=alert]'),null);
     if (type === 'fluidink2d') {
@@ -319,6 +326,7 @@ try {
   await page.click('.tool.switch');
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  await verifyTitanium({ page, base, recipes, current, range });
   await verifyVellum({ page, base, recipes, current, range });
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });

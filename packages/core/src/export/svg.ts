@@ -10,6 +10,7 @@ import { generatePolygon2DSVG } from './svg/polygon2d.js';
 import { generatePopsicleSVG } from './svg/popsicle.js';
 import { generateRidges2DSVG } from './svg/ridges2d.js';
 import { generateTopography2DSVG } from '../generators/topography2d/index.js';
+import { generatePacking2DSVG } from '../generators/packing2d/index.js';
 import { generateSpheres3DSVG } from './svg/spheres3d.js';
 import { generateSvg2DSVG } from './svg/svg2d.js';
 import { generateSvg3DSVG } from './svg/svg3d.js';
@@ -42,6 +43,8 @@ function generateSVGContent(config: WallpaperConfig): string {
       return generateRidges2DSVG(config);
     case 'topography2d':
       return generateTopography2DSVG(config);
+    case 'packing2d':
+      return generatePacking2DSVG(config);
     case 'flowlines2d':
       return generateFlowlines2DSVG(config);
     case 'hexgrid2d':

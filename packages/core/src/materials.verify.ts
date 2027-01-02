@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { Mesh, MeshPhysicalMaterial, Scene } from 'three';
 import {
   STUDIO_PRESETS, applyStudioPreset,
-  DEFAULT_PEARLESCENT, DEFAULT_SATIN, DEFAULT_VELLUM, MATERIAL_PRESETS, materialPreset, normalizeWallpaperConfig, pruneWallpaperConfigForType,
+  DEFAULT_PEARLESCENT, DEFAULT_SATIN, DEFAULT_TITANIUM, DEFAULT_VELLUM, MATERIAL_PRESETS, materialPreset, normalizeWallpaperConfig, pruneWallpaperConfigForType,
   encodeAppStateToBase64Url, decodeAppStateFromBase64Url, createSurfaceMaterial, createStickMeshMaterial,
   addSheetLayers, createSheetLightInput, updateSatin
 } from './index.js';
@@ -10,7 +10,7 @@ import {
 const afterglow = STUDIO_PRESETS.find(p => p.name === 'Afterglow');
 assert.ok(afterglow);
 
-for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d', 'liquid3d', 'papercut3d']) {
+for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d', 'sculpture3d', 'liquid3d', 'papercut3d']) {
   const original = normalizeWallpaperConfig({
     type, texture: 'matte', seed: 43, width: 720, height: 405,
     colors: ['#241650', '#feaa89'], backgroundColor: '#224466',
@@ -30,6 +30,7 @@ for (const type of ['sheets3d', 'popsicle', 'spheres3d', 'triangles3d', 'svg3d',
     const expected = structuredClone(before);
     expected.texture = value;
     if (value === 'pearlescent') expected.textureParams.pearlescent = { ...DEFAULT_PEARLESCENT };
+    if (value === 'titanium') expected.textureParams.titanium = { ...DEFAULT_TITANIUM };
     if (value === 'vellum') expected.textureParams.vellum = { ...DEFAULT_VELLUM };
     if (value === 'satin') expected.textureParams.satin = { ...DEFAULT_SATIN };
     assert.deepEqual(applied, expected);

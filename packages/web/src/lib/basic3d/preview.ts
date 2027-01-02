@@ -7,15 +7,19 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-import type { Liquid3DConfig, Sculpture3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
+import type { PopsicleConfig, Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
   applyPaperCutCamera,
   createLiquid3DScene,
+  createPopsicleScene,
   createSculpture3DScene,
+  createRelief3DScene,
   createPaperCut3DScene,
+  createPathPreviewScene,
   applySheetLight,
   updateSatin,
   updatePearlescent,
+  updateTitanium,
   updateVellum,
   updateSoftbox,
   updateGradientEnvironment,
@@ -27,8 +31,8 @@ import {
   createSvg3DScene
 } from '@wallpaper-maker/core';
 
-export type Basic3DType = 'liquid3d' | 'sculpture3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
-export type Basic3DConfig = Liquid3DConfig | Sculpture3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
+export type Basic3DType = 'popsicle' | 'liquid3d' | 'sculpture3d' | 'relief3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
+export type Basic3DConfig = PopsicleConfig | Liquid3DConfig | Sculpture3DConfig | Relief3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
 export type PreviewQuality = 'interactive' | 'final';
 export type RenderMode = 'raster' | 'path';
 
@@ -77,7 +81,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
   // These configs are plain data; JSON.stringify is stable enough here.
   const normalized: any = {
     ...config,
-    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
+    textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined, titanium: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
     camera: {}
@@ -105,8 +109,7 @@ export class Basic3DPreview {
   private bvhWorker: any = null;
   private pathInitPromise: Promise<void> | null = null;
   private pathRenderToken = 0;
-  private pathScene: THREE.Scene | null = null;
-  private pathCamera: THREE.Camera | null = null;
+  private pathView: ReturnType<typeof createPathPreviewScene> | null = null;
   private lastPathKey: string | null = null;
   private lastPathQuality: PreviewQuality | null = null;
   private pathLoopId: number | null = null;
@@ -133,6 +136,7 @@ export class Basic3DPreview {
       this.lastSig = null;
     }
     if (next === 'raster') {
+      this.pathRenderToken++;
       this.stopPathTracingLoop();
     }
     // Reset accumulation on mode change.
@@ -187,8 +191,6 @@ export class Basic3DPreview {
     this.bvhWorker = null;
 
     this.pathInitPromise = null;
-    this.pathScene = null;
-    this.pathCamera = null;
     this.lastPathKey = null;
     this.lastPathQuality = null;
 
@@ -239,7 +241,8 @@ export class Basic3DPreview {
     if (!needsBuild && shouldComputeSig) {
       updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
-      const { satin, pearlescent, vellum } = config.textureParams;
+      const { satin, pearlescent, vellum, titanium } = config.textureParams;
+      if (titanium) updateTitanium(this.scene, titanium);
       if (vellum) updateVellum(this.scene, vellum);
       if (satin) updateSatin(this.scene, satin);
       if (pearlescent) updatePearlescent(this.scene, pearlescent);
@@ -429,9 +432,10 @@ export class Basic3DPreview {
 
     if (changed) {
       this.lastPathKey = key;
-      this.pathScene = this.scene;
-      this.pathCamera = this.camera;
-      await this.pathTracer.setSceneAsync(this.pathScene, this.pathCamera);
+      // Legacy style and rotation changes rebuild the scene. Gradient
+      // edits update its borrowed environment in place.
+      this.pathView ??= createPathPreviewScene(this.scene, config.environment);
+      await this.pathTracer.setSceneAsync(this.pathView.scene, this.camera);
       if (token !== this.pathRenderToken) return;
       this.pathTracer.reset();
     } else if (qualityChanged) {
@@ -451,12 +455,16 @@ export class Basic3DPreview {
     this.stopSheetTrace();
     const collisionMaskScale = config.collisions?.mode === 'carve' ? 0.6 : 1;
     const built =
-      this.type === 'spheres3d'
+      this.type === 'popsicle'
+        ? createPopsicleScene(config as PopsicleConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale })
+        : this.type === 'spheres3d'
         ? createSpheres3DScene(config as Spheres3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1, collisionMaskScale })
         : this.type === 'liquid3d'
           ? createLiquid3DScene(config as Liquid3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sculpture3d'
           ? createSculpture3DScene(config as Sculpture3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
+        : this.type === 'relief3d'
+          ? createRelief3DScene(config as Relief3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'papercut3d'
           ? createPaperCut3DScene(config as PaperCut3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sheets3d'
@@ -538,6 +546,9 @@ export class Basic3DPreview {
   }
 
   private disposeSceneAndRenderer(scene: THREE.Scene | null, renderer: THREE.WebGLRenderer | null): void {
+    this.pathRenderToken++;
+    this.pathView?.dispose();
+    this.pathView = null;
     if (scene) {
       try {
         (scene.userData as any).__wmDisposeCollisionMasking?.();

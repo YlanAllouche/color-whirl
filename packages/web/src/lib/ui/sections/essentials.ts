@@ -1,7 +1,9 @@
 import { gridControls, grids } from '../inspector/generator/moire';
+import { packingControls } from '../inspector/generator/packingControls';
 import { topographyControls } from '../inspector/generator/topographyControls';
 import { liquidControls } from '../inspector/generator/liquidControls';
 import { sculptureControls } from '../inspector/generator/sculptureControls';
+import { reliefControls } from '../inspector/generator/reliefControls';
 import { paperControls } from '../inspector/generator/paperControls';
 import { fluidInkControls } from '../inspector/generator/fluidInk';
 import type { WallpaperConfig } from '@wallpaper-maker/core';
@@ -19,6 +21,8 @@ export function controls(c: WallpaperConfig) {
   switch (c.type) {
     case 'liquid3d': return liquidControls.filter(control => control.key !== 'rotation').map(({ key, label, min, max, step }) =>
       range(c.liquid, key, label, min, max, step));
+    case 'relief3d': return reliefControls.filter(control => control.quick).map(({ key, label, min, max, step }) =>
+      range(c.relief, key, label, min, max, step));
     case 'sculpture3d': return sculptureControls.filter(control => control.key !== 'rotation').map(({ key, label, min, max, step }) =>
       range(c.sculpture, key, label, min, max, step));
     case 'papercut3d': return paperControls.filter(control => control.quick).map(({ key, label, min, max, step }) =>
@@ -96,6 +100,8 @@ export function controls(c: WallpaperConfig) {
       ...(c.hexgrid.effect.kind === 'none' ? [] : [range(c.hexgrid.effect,'amount','Surface effect',0,1,.01)]),
       range(c.hexgrid,'fillOpacity','Opacity',0,1,.01)
     ];
+    case 'packing2d': return packingControls(c.packing).map(({ key, label, min, max, step }) =>
+      range(c.packing, key, label, min, max, step));
     case 'topography2d': return topographyControls.filter(control => control.quick).map(({ key, label, min, max, step }) =>
       range(c.topography, key, label, min, max, step));
     case 'moire2d': return [

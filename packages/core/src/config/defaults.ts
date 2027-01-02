@@ -11,6 +11,7 @@ import type {
   FluidInk2DConfig,
   Moire2DConfig,
   Topography2DConfig,
+  Packing2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
@@ -18,6 +19,7 @@ import type {
   Triangles2DConfig,
   Liquid3DConfig,
   Sculpture3DConfig,
+  Relief3DConfig,
   PaperCut3DConfig,
   Triangles3DConfig,
   WallpaperConfig,
@@ -232,6 +234,22 @@ export const DEFAULT_SCULPTURE3D_CONFIG: Sculpture3DConfig = {
   }
 };
 
+export const DEFAULT_RELIEF3D_CONFIG: Relief3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'relief3d',
+  seed: 58,
+  colors: ['#16224d', '#245397', '#1f9aaa', '#81d6b1', '#ffe295', '#ff8a57'],
+  backgroundColor: '#091732',
+  texture: 'matte',
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 0, elevation: -24, zoom: 1.03 },
+  lighting: { enabled: true, position: { x: -7, y: 5, z: 4 }, intensity: 3, ambientIntensity: 0.45 },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.45 },
+  relief: {
+    shape: 'panel', height: 1.8, bevel: 0.48, repeats: 1, levels: 5,
+    scale: 1.15, roughness: 0.18, warp: 0.5, island: 0.4, elevation: 0, rotation: 0
+  }
+};
+
 export const DEFAULT_PAPERCUT3D_CONFIG: PaperCut3DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'papercut3d',
@@ -413,6 +431,17 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
     effect: { kind: 'bevel', amount: 0.45, frequency: 1.0 },
     grouping: { mode: 'noise', strength: 0.6, targetGroupCount: 24 },
     fillOpacity: 0.96
+  }
+};
+
+export const DEFAULT_PACKING2D_CONFIG: Packing2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'packing2d',
+  backgroundColor: '#161930',
+  colors: ['#fe674a', '#ffcb68', '#fcf1dc', '#32b6ac', '#4654ad'],
+  packing: {
+    density: 0.84, minRadius: 12, maxRadius: 132, gap: 6,
+    motif: 'orbit', rings: 3, eccentricity: 0.55, angleDeg: -35, variation: 0.6
   }
 };
 
@@ -654,6 +683,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   triangles2d: DEFAULT_TRIANGLES2D_CONFIG,
   liquid3d: DEFAULT_LIQUID3D_CONFIG,
   sculpture3d: DEFAULT_SCULPTURE3D_CONFIG,
+  relief3d: DEFAULT_RELIEF3D_CONFIG,
   papercut3d: DEFAULT_PAPERCUT3D_CONFIG,
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,
@@ -661,6 +691,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   fluidink2d: DEFAULT_FLUIDINK2D_CONFIG,
   moire2d: DEFAULT_MOIRE2D_CONFIG,
   topography2d: DEFAULT_TOPOGRAPHY2D_CONFIG,
+  packing2d: DEFAULT_PACKING2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };

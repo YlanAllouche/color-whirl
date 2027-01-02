@@ -7,10 +7,14 @@ const editor = 'https://ylanallouche.github.io/color-whirl/';
 const chapters = new Map([
   ['gallery', 'Editing guide'],
   ['render-version', 'Recipe compatibility'],
+  ['packing', 'Packing'],
+  ['relief', 'Relief'],
   ['embedding', 'Embed the editor'],
+  ['brushed-titanium', 'Brushed titanium'],
   ['rendering', 'Reference scenes'],
   ['path-export', 'GPU export study'],
   ['preview-sampling', 'Preview sampling'],
+  ['path-environment', 'Path preview environments'],
 ]);
 const page = name => name === 'gallery' ? './index.html' : './' + name + '.html';
 const ids = new Map();
