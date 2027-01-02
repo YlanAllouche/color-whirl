@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { base } from '$app/paths';
   import { onMount, type Snippet } from 'svelte';
   import type { createHistory } from '$lib/app/editor/history.svelte';
   import type { OpenGallery } from '$lib/gallery/catalog';
@@ -165,6 +166,10 @@
       </div>
 
       <div class="topbar-actions">
+        <a class="tool book" href={base + '/book/index.html'} target="_blank" rel="noopener noreferrer" aria-label="Book (opens in a new tab)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>
+          <span>Book</span>
+        </a>
         <button class="tool gallery-btn" type="button" onclick={() => openGallery()}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z"/></svg>
           Gallery
@@ -271,6 +276,8 @@
   .tool:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .tool:not(:disabled):hover { background:#ffffff13; }
   .tool.icon { width:32px; padding:0; }
+  .book { text-decoration:none; padding-inline:5px; }
+  @media(max-width:980px){ .book span { display:none; } .topbar-search { min-width:0; } }
   .gallery-btn { background:#292a2f; border-color:var(--stroke1); margin-left:10px; }
   .tool.export { color:#251405; background:#ff9249; padding-inline:19px; }
   .tool.export:not(:disabled):hover { background:#ffab75; }
@@ -297,6 +304,7 @@
     .mobile-drawer { height:min(68dvh,600px); }
   }
   @media(max-width:360px) {
+    .tool.book { padding-inline:1px; }
     .tool,.tool.export { padding-inline:5px; }
     .tool.icon { width:24px; }
     .app-topbar { padding-inline:4px; }
