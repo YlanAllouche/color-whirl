@@ -1,7 +1,7 @@
 import type { WallpaperConfig, WallpaperType } from '@wallpaper-maker/core';
 
 export const typeNames: Record<WallpaperType, string> = {
-  sheets3d: 'Sheets', papercut3d: 'Paper Cut', liquid3d: 'Liquid', sculpture3d: 'Sculpture', relief3d: 'Relief', popsicle: 'Popsicle', spheres3d: 'Spheres', triangles3d: 'Prisms', svg3d: 'Extruded SVG',
+  sheets3d: 'Sheets', papercut3d: 'Paper Cut', liquid3d: 'Liquid', sculpture3d: 'Sculpture', relief3d: 'Relief', filaments3d: 'Filaments', popsicle: 'Popsicle', spheres3d: 'Spheres', triangles3d: 'Prisms', svg3d: 'Extruded SVG',
   bands2d: 'Bands', circles2d: 'Circles', diamondgrid2d: 'Diamonds', flowlines2d: 'Flow Lines',
   fluidink2d: 'Fluid Ink',
   moire2d: 'Moiré',

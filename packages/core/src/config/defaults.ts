@@ -1,3 +1,4 @@
+import { materialPreset } from './materials.js';
 import { CURRENT_RENDER_VERSION } from './render-version.js';
 import type {
   Bands2DConfig,
@@ -20,6 +21,7 @@ import type {
   Liquid3DConfig,
   Sculpture3DConfig,
   Relief3DConfig,
+  Filaments3DConfig,
   PaperCut3DConfig,
   Triangles3DConfig,
   WallpaperConfig,
@@ -247,6 +249,23 @@ export const DEFAULT_RELIEF3D_CONFIG: Relief3DConfig = {
   relief: {
     shape: 'panel', height: 1.8, bevel: 0.48, repeats: 1, levels: 5,
     scale: 1.15, roughness: 0.18, warp: 0.5, island: 0.4, elevation: 0, rotation: 0
+  }
+};
+
+export const DEFAULT_FILAMENTS3D_CONFIG: Filaments3DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'filaments3d',
+  seed: 316,
+  colors: ['#ff855c', '#ffc287', '#db3867', '#683ca9'],
+  backgroundColor: '#170d29',
+  ...materialPreset('satin', DEFAULT_POPSICLE_CONFIG.textureParams),
+  shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
+  camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 0, elevation: 0, zoom: 1.16 },
+  lighting: { enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.48 },
+  environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.6 },
+  filaments: {
+    density: 60, bundles: 4, curl: 0.44, taper: 0.73, stiffness: 0.4,
+    spread: 1, thickness: 0.065, bend: 0, rotation: 12
   }
 };
 
@@ -684,6 +703,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   liquid3d: DEFAULT_LIQUID3D_CONFIG,
   sculpture3d: DEFAULT_SCULPTURE3D_CONFIG,
   relief3d: DEFAULT_RELIEF3D_CONFIG,
+  filaments3d: DEFAULT_FILAMENTS3D_CONFIG,
   papercut3d: DEFAULT_PAPERCUT3D_CONFIG,
   triangles3d: DEFAULT_TRIANGLES3D_CONFIG,
   hexgrid2d: DEFAULT_HEXGRID2D_CONFIG,

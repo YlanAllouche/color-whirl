@@ -144,6 +144,10 @@ try {
       const { verifyRelief } = await import('./relief.verify.mjs');
       await verifyRelief({ page, current, range, recipe });
     }
+    if (type === 'filaments3d') {
+      const { verifyFilaments } = await import('./filaments.verify.mjs');
+      await verifyFilaments({ page, base, current, range, recipe });
+    }
     if (type === 'sculpture3d') {
       const { verifySculpture } = await import('./sculpture.verify.mjs');
       await verifySculpture({ page, current, range, recipe });

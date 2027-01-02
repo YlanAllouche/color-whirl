@@ -19,11 +19,11 @@ Try [Gumball](https://ylanallouche.github.io/color-whirl/?look=Gumball) at 24° 
 - **Shadow strength** controls opacity. Use a lighter touch on dark backgrounds. At 0% the receiver is removed.
 - Click the **Studio floor** label to lock the settings during randomization. The checkbox turns the floor off without losing the sliders.
 
-Change **Palette → Background** to Linear or Radial to see the shadow over a gradient. Switch the environment separately to move highlights on the object.
+Open [Whorl](https://ylanallouche.github.io/color-whirl/?look=Whorl), set **Tilt** to 30° and **Zoom** to 0.68, then enable the floor. Choose **Palette → Background → Radial** with stops at `#fff0d6` and `#7893a8`. Watch the shadow under the gold strands as you lower the floor. Change the environment separately to move highlights on the strands.
 
 ## Rendering and recipes
 
-Liquid, Sculpture and Relief use the same floor in Raster and Hybrid, including PNG exports and the CLI. Add this field to a recipe, or inside `c` for a saved state.
+Liquid, Sculpture, Relief and [Filaments](filaments.md) use the same floor in Raster and Hybrid, including PNG exports and the CLI. Add this field to a recipe, or inside `c` for a saved state.
 
 ```json
 {

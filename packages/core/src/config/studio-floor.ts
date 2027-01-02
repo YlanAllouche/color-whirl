@@ -13,7 +13,7 @@ export const DEFAULT_STUDIO_FLOOR: Readonly<StudioFloor> = {
 };
 
 export function supportsStudioFloor(type: WallpaperType) {
-  return type === 'liquid3d' || type === 'sculpture3d' || type === 'relief3d';
+  return type === 'liquid3d' || type === 'sculpture3d' || type === 'relief3d' || type === 'filaments3d';
 }
 
 export function normalizeStudioFloor(value: unknown): StudioFloor | undefined {

@@ -8,13 +8,14 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-import type { PopsicleConfig, Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
+import type { PopsicleConfig, Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, Filaments3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
   applyPaperCutCamera,
   createLiquid3DScene,
   createPopsicleScene,
   createSculpture3DScene,
   createRelief3DScene,
+  createFilaments3DScene,
   createPaperCut3DScene,
   createPathPreviewScene,
   applySheetLight,
@@ -34,8 +35,8 @@ import {
   createSvg3DScene
 } from '@wallpaper-maker/core';
 
-export type Basic3DType = 'popsicle' | 'liquid3d' | 'sculpture3d' | 'relief3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
-export type Basic3DConfig = PopsicleConfig | Liquid3DConfig | Sculpture3DConfig | Relief3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
+export type Basic3DType = 'popsicle' | 'liquid3d' | 'sculpture3d' | 'relief3d' | 'filaments3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
+export type Basic3DConfig = PopsicleConfig | Liquid3DConfig | Sculpture3DConfig | Relief3DConfig | Filaments3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
 export type PreviewQuality = 'interactive' | 'final';
 export type RenderMode = 'raster' | 'path';
 
@@ -114,6 +115,7 @@ export class Basic3DPreview {
   private bvhWorker: any = null;
   private pathInitPromise: Promise<void> | null = null;
   private pathRenderToken = 0;
+  private pathBuild: Promise<unknown> | null = null;
   private pathView: ReturnType<typeof createPathPreviewScene> | null = null;
   private lastPathKey: string | null = null;
   private lastPathQuality: PreviewQuality | null = null;
@@ -317,13 +319,16 @@ export class Basic3DPreview {
     }
 
     if (this.mode === 'path' && config.type !== 'sheets3d') {
-      void this.renderPath(config, quality, renderW, renderH).catch((err) => {
+      const token = ++this.pathRenderToken;
+      void this.renderPath(config, quality, renderW, renderH, token).catch((err) => {
+        if (token !== this.pathRenderToken) return;
         // Never leave the UI blank if path tracing setup fails.
-        console.error('Path traced preview failed:', err);
+        if (!(err instanceof RangeError)) console.error('Path traced preview failed:', err);
         try {
           this.stopPathTracingLoop();
           this.mode = 'raster';
           this.renderOnce(config, quality, opts);
+          opts?.onTraceError?.(err);
         } catch {
           // Ignore.
         }
@@ -368,15 +373,18 @@ export class Basic3DPreview {
 
   private async initPathTracer(): Promise<void> {
     if (this.pathTracer) return;
-    const mod = await import('three-gpu-pathtracer');
+    const renderer = this.renderer;
+    const [mod, bvhMod] = await Promise.all([
+      import('three-gpu-pathtracer'),
+      import('three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js')
+    ]);
+    if (!renderer || renderer !== this.renderer) return;
     const WebGLPathTracer = (mod as any).WebGLPathTracer ?? (mod as any).default?.WebGLPathTracer;
     if (!WebGLPathTracer) throw new Error('WebGLPathTracer export not found in three-gpu-pathtracer');
-    if (!this.renderer) return;
-    this.pathTracer = createPreviewTracer(() => new WebGLPathTracer(this.renderer));
+    this.pathTracer = createPreviewTracer(() => new WebGLPathTracer(renderer));
 
     // Required for setSceneAsync.
     if (!this.bvhWorker) {
-      const bvhMod = await import('three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js');
       const GenerateMeshBVHWorker = (bvhMod as any).GenerateMeshBVHWorker ?? (bvhMod as any).default;
       if (!GenerateMeshBVHWorker) {
         throw new Error('GenerateMeshBVHWorker export not found in three-mesh-bvh');
@@ -423,13 +431,18 @@ export class Basic3DPreview {
     this.pathLoopId = requestAnimationFrame(loop);
   }
 
-  private async renderPath(config: Basic3DConfig, quality: PreviewQuality, renderW: number, renderH: number): Promise<void> {
-    const token = ++this.pathRenderToken;
+  private async renderPath(config: Basic3DConfig, quality: PreviewQuality, renderW: number, renderH: number, token: number): Promise<void> {
     if (!this.renderer || !this.scene || !this.camera) return;
 
+    this.stopPathTracingLoop();
+    // Reject expensive expansion before allocating a tracer or BVH worker.
+    this.pathView ??= createPathPreviewScene(this.scene, config.environment);
     // Lazy init path tracer.
     if (!this.pathInitPromise) this.pathInitPromise = this.initPathTracer();
     await this.pathInitPromise;
+    // Only one BVH build can own this worker. Coalesce edits while it runs.
+    // The superseded request handles its own errors. Retry with the latest view.
+    if (this.pathBuild) await this.pathBuild.catch(() => {});
     if (token !== this.pathRenderToken) return;
     if (!this.pathTracer) return;
 
@@ -443,12 +456,18 @@ export class Basic3DPreview {
     this.lastPathQuality = quality;
 
     if (changed) {
-      this.lastPathKey = key;
-      // Legacy style and rotation changes rebuild the scene. Gradient
-      // edits update its borrowed environment in place.
-      this.pathView ??= createPathPreviewScene(this.scene, config.environment);
-      await this.pathTracer.setSceneAsync(traceScene(this.pathView.scene), this.camera);
+      // A cancelled build may still replace the tracer's internal scene.
+      this.lastPathKey = null;
+      this.pathView.refresh();
+      const build = this.pathTracer.setSceneAsync(traceScene(this.pathView.scene), this.camera);
+      this.pathBuild = build;
+      try {
+        await build;
+      } finally {
+        if (this.pathBuild === build) this.pathBuild = null;
+      }
       if (token !== this.pathRenderToken) return;
+      this.lastPathKey = key;
       this.pathTracer.reset();
     } else if (qualityChanged) {
       this.pathTracer.reset();
@@ -480,6 +499,8 @@ export class Basic3DPreview {
           ? createSculpture3DScene(config as Sculpture3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'relief3d'
           ? createRelief3DScene(config as Relief3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
+        : this.type === 'filaments3d'
+          ? createFilaments3DScene(config as Filaments3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'papercut3d'
           ? createPaperCut3DScene(config as PaperCut3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sheets3d'
@@ -562,6 +583,8 @@ export class Basic3DPreview {
 
   private disposeSceneAndRenderer(scene: THREE.Scene | null, renderer: THREE.WebGLRenderer | null): void {
     this.pathRenderToken++;
+    this.pathBuild = null;
+    this.pathInitPromise = null;
     this.pathView?.dispose();
     this.pathView = null;
     if (scene) {

@@ -3,6 +3,7 @@ import {
   HalfFloatType, LinearFilter, LinearSRGBColorSpace, RepeatWrapping, RGBAFormat, Scene
 } from 'three';
 import type { EnvironmentConfig } from '../types.js';
+import { pathInstances } from './path-instances.js';
 import { proceduralPanorama } from './spheres3d/utils.js';
 
 function linearPanorama(env: EnvironmentConfig) {
@@ -28,28 +29,42 @@ function linearPanorama(env: EnvironmentConfig) {
   return texture;
 }
 
-// Keep the raster scene intact while the asynchronous BVH build is running.
-// Only the path panorama belongs to this view. Geometry and lights stay with
-// the original scene, including when the editor switches back to Raster.
-export function createPathPreviewScene(source: Scene, env: EnvironmentConfig) {
-  if (!env.enabled || env.style === 'gradient' || source.environment?.mapping !== CubeUVReflectionMapping) {
-    return { scene: source, dispose() {} };
-  }
+// Scene topology changes rebuild the view. In-place updates reuse the
+// expanded meshes and borrow the latest gradient without taking ownership.
+type LitScene = Scene & { environmentIntensity: number; environmentRotation: import('three').Euler };
 
-  // The generator may center its root after its last matrix update. Refresh
-  // the original parent before the tracer traverses the borrowed children.
-  source.updateMatrixWorld(true);
-  const scene = new Scene();
-  scene.background = source.background;
-  scene.children = source.children.slice();
-  scene.environment = linearPanorama(env);
-  // Scene.environmentIntensity is available in Three ahead of its typings.
-  (scene as Scene & { environmentIntensity: number }).environmentIntensity = env.intensity;
+export function createPathPreviewScene(source: Scene, env: EnvironmentConfig) {
+  const scene = new Scene() as LitScene;
+  const instances = pathInstances(source, scene);
+  const legacy = env.enabled && env.style !== 'gradient' && source.environment?.mapping === CubeUVReflectionMapping;
+  if (!instances && !legacy) return { scene: source, refresh() {}, dispose() {} };
+
+  const panorama = legacy ? linearPanorama(env) : null;
+  scene.matrixAutoUpdate = false;
+  if (!instances) scene.children = source.children.slice();
+  let disposed = false;
+  function refresh() {
+    if (disposed) return;
+    // Centering can move the original root after its last matrix update.
+    source.updateMatrixWorld(true);
+    scene.matrix.copy(source.matrixWorld);
+    scene.background = source.background;
+    scene.environment = panorama ?? source.environment;
+    scene.environmentIntensity = panorama ? env.intensity : (source as LitScene).environmentIntensity;
+    if (!panorama) scene.environmentRotation.copy((source as LitScene).environmentRotation);
+    instances?.refresh();
+    scene.updateMatrixWorld(true);
+  }
+  refresh();
   return {
-    scene,
+    scene, refresh,
     dispose() {
-      scene.environment?.dispose();
+      if (disposed) return;
+      disposed = true;
+      instances?.dispose();
+      panorama?.dispose();
       scene.environment = null;
+      scene.children.length = 0;
     }
   };
 }
