@@ -3,3 +3,4 @@ dist
 .svelte-kit
 milestone/
 packages/web/build/
+packages/web/static/book/
