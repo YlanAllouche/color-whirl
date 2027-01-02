@@ -4,7 +4,7 @@ import {
   applyRandomizedWidgetPaths, DEFAULT_PACKING2D_CONFIG as base, generateRandomConfigNoPresetsFromSeed,
   normalizeWallpaperConfig, pruneWallpaperConfigForType, type PackingSettings
 } from './types.js';
-import { buildPackingLayout, generatePacking2DSVG } from './generators/packing2d/index.js';
+import { buildPackingLayout, generatePacking2DSVG, renderPacking2DToCanvas } from './generators/packing2d/index.js';
 import { exportToSVG } from './export/svg.js';
 
 test('Packing normalizes malformed ranges and round-trips seeded settings', () => {
@@ -86,4 +86,22 @@ test('Packing exports the same native geometry at preview and 4K sizes', async (
     assert.match(preview, /<circle /);
     assert.equal(preview.includes('<path '), motif === 'split');
   }
+});
+
+test('a rounded interactive preview preserves every canvas arc from the export', () => {
+  const recipe = { ...base, width: 3840, height: 2160 };
+  function arcs(size: { width: number; height: number }) {
+    const calls: number[][] = [];
+    const ctx = {
+      fillRect() {}, scale() {}, beginPath() {}, fill() {},
+      arc(...args: number[]) { calls.push(args); }
+    };
+    const canvas = { getContext: () => ctx } as unknown as HTMLCanvasElement;
+    renderPacking2DToCanvas(recipe, canvas, size);
+    assert.equal(canvas.width, size.width);
+    assert.equal(canvas.height, size.height);
+    assert.ok(calls.length > 0);
+    return calls;
+  }
+  assert.deepEqual(arcs({ width: 391, height: 220 }), arcs(recipe));
 });

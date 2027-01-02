@@ -44,14 +44,18 @@ function paintDisks(config: Packing2DConfig, paint: Paint) {
   });
 }
 
-export function renderPacking2DToCanvas(config: Packing2DConfig, canvas = document.createElement('canvas')) {
-  canvas.width = config.width;
-  canvas.height = config.height;
+export function renderPacking2DToCanvas(
+  config: Packing2DConfig, canvas = document.createElement('canvas'),
+  size: { width: number; height: number } = config
+) {
+  canvas.width = size.width;
+  canvas.height = size.height;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = config.backgroundColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const scale = Math.min(canvas.width, canvas.height) / 1000;
-  ctx.scale(scale, scale);
+  // Rounded preview pixels must never change which disks fit.
+  const { width, height } = layoutFor(config);
+  ctx.scale(canvas.width / width, canvas.height / height);
   paintDisks(config, (x, y, radius, fill, angle) => {
     ctx.fillStyle = fill;
     ctx.beginPath();
