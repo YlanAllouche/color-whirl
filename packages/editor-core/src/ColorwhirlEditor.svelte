@@ -125,10 +125,10 @@
 
 <svelte:window onkeydown={handleHistory} />
 <div class="editor-core-root" class:readonly>
+  <Gallery bind:this={gallery} apply={actions.applyLook} loadFile={actions.loadRecipe} />
   {#if state.linkError}
     <p role="alert">{state.linkError} <a href={window.location.pathname}>Open ColorWhirl</a></p>
   {:else}
-  <Gallery bind:this={gallery} apply={actions.applyLook} loadFile={actions.loadRecipe} />
   <EditorShell
     appTitle="ColorWhirl"
     {history}
