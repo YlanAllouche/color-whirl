@@ -264,41 +264,14 @@
         title={settingsMaximized ? 'Show controls' : 'Expand preview'}
         aria-pressed={settingsMaximized}
       >
-        {#if settingsMaximized}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m14 10 7-7" />
-            <path d="M20 10h-6V4" />
-            <path d="m3 21 7-7" />
-            <path d="M4 14h6v6" />
-          </svg>
-        {:else}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M15 3h6v6" />
-            <path d="m21 3-7 7" />
-            <path d="m3 21 7-7" />
-            <path d="M9 21H3v-6" />
-          </svg>
-        {/if}
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {#if settingsMaximized}
+            <path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" />
+          {:else}
+            <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
+          {/if}
+        </svg>
       </button>
     </div>
 

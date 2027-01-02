@@ -30,7 +30,7 @@
     <header>
       <h1><img src={base + '/favicon.svg'} alt="" width="34" height="34" />ColorWhirl</h1>
       {#if hasBook}
-        <a class="docs" href={base + '/book/'} aria-label="Documentation" title="Documentation" data-sveltekit-reload>
+        <a class="docs" href={base + '/book/index.html'} aria-label="Documentation" title="Documentation" data-sveltekit-reload>
           <DocumentationIcon /><span>Documentation</span>
         </a>
       {/if}
