@@ -1,3 +1,4 @@
+import { CURRENT_RENDER_VERSION } from '../../render-version.js';
 import type { BaseWallpaperConfig, TextureType, WallpaperType } from '../../types.js';
 
 import { DEFAULT_POPSICLE_CONFIG } from '../../defaults.js';
@@ -142,6 +143,7 @@ export function createRandomConfigContext(seed: number, type: WallpaperType, opt
     : DEFAULT_POPSICLE_CONFIG.camera.far;
 
   const base: BaseWallpaperConfig = {
+    renderVersion: CURRENT_RENDER_VERSION,
     type,
     seed,
     width: DEFAULT_POPSICLE_CONFIG.width,
