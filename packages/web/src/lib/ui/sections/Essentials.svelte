@@ -78,6 +78,10 @@
         <select aria-label="Form" value={config.sheets.form} onchange={formChanged}>
           <option value="radial">Radial</option><option value="wave">Wave</option><option value="cascade">Cascade</option>
         </select>
+      {:else if config.type === 'packing2d'}
+        <select aria-label="Motif" bind:value={config.packing.motif}>
+          <option value="solid">Solid</option><option value="split">Split</option><option value="orbit">Orbit</option>
+        </select>
       {:else if config.type === 'bands2d'}
         <select aria-label="Band shape" bind:value={config.bands.mode}>
           <option value="straight">Straight</option><option value="waves">Waves</option><option value="chevron">Chevron</option>

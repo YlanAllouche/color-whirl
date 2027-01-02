@@ -444,6 +444,7 @@ export type WallpaperType =
   | 'fluidink2d'
   | 'moire2d'
   | 'topography2d'
+  | 'packing2d'
   | 'svg2d'
   | 'svg3d';
 

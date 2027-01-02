@@ -126,6 +126,12 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     setAtPath(merged as any, path, cloneAny(curVal));
   }
 
+  // A locked radius may lie outside the generated range. Move only the free endpoint.
+  if (merged.type === 'packing2d' && merged.packing.minRadius > merged.packing.maxRadius) {
+    if (locks['packing.minRadius']) merged.packing.maxRadius = merged.packing.minRadius;
+    else merged.packing.minRadius = merged.packing.maxRadius;
+  }
+
   // Randomize-current special case: never randomize the SVG source.
   if ((current.type === 'svg2d' || current.type === 'svg3d') && merged.type === current.type) {
     try {

@@ -7,6 +7,7 @@ import puppeteer from 'puppeteer';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyTopography } from './topography.verify.mjs';
+import { verifyPacking } from './packing.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 import { verifyGradientEnvironment } from './gradient-environment.verify.mjs';
 
@@ -195,6 +196,7 @@ try {
     } else if (type.endsWith('2d')) {
       await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
       if (type === 'topography2d') await verifyTopography({ page, current, range, recipe });
+      if (type === 'packing2d') await verifyPacking({ page, current, range });
     }
     assert.equal(await page.$('.quick-side [role=alert]'),null);
     if (type === 'fluidink2d') {
