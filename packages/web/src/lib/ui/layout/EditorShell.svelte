@@ -2,6 +2,7 @@
   import { onMount, type Snippet } from 'svelte';
   import type { createHistory } from '$lib/app/editor/history.svelte';
   import type { OpenGallery } from '$lib/gallery/catalog';
+  import DocumentationIcon from '$lib/ui/icons/DocumentationIcon.svelte';
   import LucideIcon from '$lib/ui/icons/LucideIcon.svelte';
   import { readLocalStorageBool, writeLocalStorageBool, readLocalStorageNumber, writeLocalStorageNumber } from '$lib/ui/prefs/storage';
   import { installSearchShortcuts } from '$lib/ui/search/shortcuts';
@@ -168,9 +169,9 @@
 
       <div class="topbar-actions">
         {#if bookHref}
-          <a class="tool book" href={bookHref} target="_blank" rel="noopener noreferrer" aria-label="Book (opens in a new tab)">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>
-            <span>Book</span>
+          <a class="tool book" href={bookHref} target="_blank" rel="noopener noreferrer" aria-label="Documentation (opens in a new tab)" title="Documentation">
+            <DocumentationIcon />
+            <span>Documentation</span>
           </a>
         {/if}
         <button class="tool gallery-btn" type="button" onclick={() => openGallery()}>
@@ -280,7 +281,7 @@
   .tool:not(:disabled):hover { background:#ffffff13; }
   .tool.icon { width:32px; padding:0; }
   .book { text-decoration:none; padding-inline:5px; }
-  @media(max-width:980px){ .book span { display:none; } .topbar-search { min-width:0; } }
+  @media(max-width:1120px){ .book span { display:none; } .topbar-search { min-width:0; } }
   .gallery-btn { background:#292a2f; border-color:var(--stroke1); margin-left:10px; }
   .tool.export { color:#251405; background:#ff9249; padding-inline:19px; }
   .tool.export:not(:disabled):hover { background:#ffab75; }

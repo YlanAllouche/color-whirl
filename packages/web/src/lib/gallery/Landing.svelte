@@ -2,6 +2,7 @@
   import '@fontsource/geist-sans/latin-400.css';
   import '@fontsource/geist-sans/latin-600.css';
   import type { WallpaperType } from '@wallpaper-maker/core';
+  import DocumentationIcon from '$lib/ui/icons/DocumentationIcon.svelte';
   import { base } from '$app/paths';
   import { dimension, typeNames, wallpaperTypes } from './catalog';
   import { filterLooks, tabs } from './browse';
@@ -28,8 +29,12 @@
   <div class="wrap">
     <header>
       <h1><img src={base + '/favicon.svg'} alt="" width="34" height="34" />ColorWhirl</h1>
-      {#if hasBook}<a href={base + '/book/'} data-sveltekit-reload>Book</a>{/if}
-      <a class="editor" href="?editor">Open editor <span aria-hidden="true">↗</span></a>
+      {#if hasBook}
+        <a class="docs" href={base + '/book/'} aria-label="Documentation" title="Documentation" data-sveltekit-reload>
+          <DocumentationIcon /><span>Documentation</span>
+        </a>
+      {/if}
+      <a class="editor" href="?editor">Open editor</a>
     </header>
     <div class="filters">
       <div class="tabs">
@@ -83,7 +88,10 @@
     background: #1d1d21; border: 1px solid #36363a; border-radius: 9px;
     color: inherit; padding: 0 14px; height: 40px; font: inherit; cursor: pointer;
   }
-  .editor { display: flex; gap: 10px; align-items: center; color: #171719; background: #fafafa; font-weight: 600; }
+  .docs, .editor { display: flex; gap: 8px; align-items: center; }
+  .docs { min-height: 40px; color: #d2d2da; }
+  .docs:hover { color: white; }
+  .editor { color: #171719; background: #fafafa; font-weight: 600; }
   .filters { gap: 10px; padding: 22px 0; }
   .tabs { gap: 4px; margin-right: auto; }
   .tabs button { background: transparent; border: 0; color: #bcbcc4; }
@@ -112,7 +120,10 @@
     h1 { font-size: 19px; gap: 6px; }
     h1 img { width: 26px; height: 26px; }
     .editor { padding: 0 10px; }
-    .editor span { display: none; }
+  }
+  @media (max-width: 520px) {
+    .docs { width: 36px; justify-content: center; }
+    .docs span { display: none; }
   }
   @media (max-width: 660px) {
     .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }

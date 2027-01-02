@@ -134,7 +134,7 @@ export function comparison({ results }) {
     <main>
       <header>Preview sampler <span>Seed ${seeds[0]} · 384 × 240</span></header>${series('preview')}
       <header>PCG sampler <span>Same camera and lighting</span></header>${series('pcg')}
-      <header>Transmission and reflection <a href="${fullFile}">PCG · 48 spp · full PNG ↗</a></header>
+      <header>Transmission and reflection <a href="${fullFile}">PCG · 48 spp · full PNG</a></header>
       ${cell('glass', 'pcg', 48, 2, 'Glass · +2 bounces')}
       ${cell('glass', 'pcg', 48, 6, 'Glass · +6 bounces')}
       ${cell('mirror', 'pcg', 48, 2, 'Mirror · red side card')}

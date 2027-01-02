@@ -85,21 +85,21 @@ for (const [name, title] of chapters) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · ColorWhirl Book</title>
+<title>${title} · ColorWhirl Documentation</title>
 <link rel="stylesheet" href="book.css">
 <link rel="icon" href="../favicon.svg">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header><a href="./index.html"><img src="../favicon.svg" width="36" height="36" alt=""> ColorWhirl Book</a>
-<a href="../?editor" target="_blank" rel="noopener noreferrer">Open editor ↗</a></header>
+<header><a href="./index.html"><img src="../favicon.svg" width="36" height="36" alt=""> ColorWhirl Documentation</a>
+<a href="../?editor" target="_blank" rel="noopener noreferrer">Open editor</a></header>
 <div class="layout">
 <nav aria-label="Chapters"><strong>Chapters</strong>${nav}</nav>
 <main id="content">
 <p class="note">Editor links open in a new tab.</p>
 <details><summary>On this page</summary><nav aria-label="On this page">${toc}</nav></details>
 ${article}
-<a href="#content">Back to top ↑</a>
+<a href="#content">Back to top</a>
 </main>
 </div>
 </body>
