@@ -26,6 +26,10 @@ export function buildPackingLayout(seed: number, aspect: number, settings: Packi
   const { density, minRadius, maxRadius, gap } = settings;
   const width = 1000 * Math.max(1, aspect);
   const height = 1000 * Math.max(1, 1 / aspect);
+  // Cell indices must be finite and small enough that incrementing advances them.
+  if (!(aspect > 0) || !(Math.max(width, height) <= Number.MAX_SAFE_INTEGER)) {
+    throw new RangeError('Invalid Packing aspect ratio');
+  }
   const disks: PackingDisk[] = [];
   const neighbors: PackingNeighbor[] = [];
   if (!density) return { width, height, disks, neighbors };

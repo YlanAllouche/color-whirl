@@ -67,7 +67,8 @@ export function renderPacking2DToCanvas(
 
 export function generatePacking2DSVG(config: Packing2DConfig) {
   const { width, height } = layoutFor(config);
-  const color = (ink: string) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(ink) ? ink : '#000';
+  // Accept editor colors and common CSS paint values without allowing SVG references.
+  const color = (ink: string) => /^(#[0-9a-f]{3,8}|[a-z]+|(rgba?|hsla?)\([0-9.,% /+-]+\))$/i.test(ink) ? ink : '#000';
   const elements = [`<rect width="100%" height="100%" fill="${color(config.backgroundColor)}"/>`];
   paintDisks(config, (x, y, radius, fill, angle) => {
     if (angle === undefined) {
@@ -77,5 +78,5 @@ export function generatePacking2DSVG(config: Packing2DConfig) {
       elements.push(`<path d="M${x + dx} ${y + dy} A${radius} ${radius} 0 0 1 ${x - dx} ${y - dy}Z" fill="${color(fill)}"/>`);
     }
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${config.width}" height="${config.height}" viewBox="0 0 ${width} ${height}">${elements.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Number(config.width)}" height="${Number(config.height)}" viewBox="0 0 ${width} ${height}">${elements.join('')}</svg>`;
 }

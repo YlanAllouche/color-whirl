@@ -105,3 +105,12 @@ test('a rounded interactive preview preserves every canvas arc from the export',
   }
   assert.deepEqual(arcs({ width: 391, height: 220 }), arcs(recipe));
 });
+
+test('Packing rejects unbounded grids and keeps palette input inside SVG attributes', () => {
+  for (const aspect of [0, -1, Infinity, NaN, 1e30]) {
+    assert.throws(() => buildPackingLayout(1, aspect, base.packing), RangeError);
+  }
+  const svg = generatePacking2DSVG({ ...base, backgroundColor: 'navy', colors: ['"><image/>'] });
+  assert.match(svg, /fill="navy"/);
+  assert.doesNotMatch(svg, /<image/);
+});
