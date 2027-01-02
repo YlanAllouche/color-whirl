@@ -16,8 +16,6 @@ function recipe(filaments: Partial<Filaments3DConfig['filaments']>, quality = 0)
 const sparse = recipe({ density: 4, thickness: 0.01, bend: 0, taper: 1, stiffness: 1, bundles: 6 });
 const dense = recipe({ density: 500, thickness: 0.24, curl: 1, bend: 1, taper: 0, stiffness: 0, spread: 2 }, 1);
 assert.equal(dense.filaments.density, 112);
-const direct = createFilamentsGeometry({ ...dense, filaments: { ...dense.filaments, density: 1000 } });
-assert.equal(direct.index!.count, 223776 * 3);
 assert.equal(recipe({ bundles: 2.8, taper: -1 }).filaments.bundles, 3);
 assert.equal(recipe({ taper: -1 }).filaments.taper, 0);
 for (const c of [sparse, dense, recipe({ density: 29, bend: 0.51, bundles: 5 })]) {
@@ -52,6 +50,9 @@ for (const c of [sparse, dense, recipe({ density: 29, bend: 0.51, bundles: 5 })]
     assert.equal(position.count - edges.size / 2 + indices.length / 3, 2 * c.filaments.density);
   }
 }
+
+const direct = createFilamentsGeometry({ ...dense, filaments: { ...dense.filaments, density: 1000 } });
+assert.equal(direct.index!.count, 223776 * 3);
 
 const positions = (c: Filaments3DConfig) => createFilamentsGeometry(c).attributes.position.array;
 const base = recipe({ density: 12 });

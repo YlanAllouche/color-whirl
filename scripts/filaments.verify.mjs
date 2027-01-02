@@ -33,7 +33,13 @@ export async function verifyFilaments({ page, base, current, range, recipe }) {
   assert.notEqual((await current()).camera.azimuth, recipe.camera.azimuth);
 
   // Exercise a real PNG download at the size expected by the CLI comparison.
-  const c = { ...edited, width: 320, height: 180 };
+  const c = {
+    ...edited, width: 320, height: 180,
+    backgroundGradient: {
+      type: 'radial', angle: 90, centerX: 0.28, centerY: 0.65, size: 0.85,
+      stops: [{ position: 0, color: '#573154' }, { position: 1, color: '#100e20' }]
+    }
+  };
   const cfg = encodeAppStateToBase64Url({ v: 1, c, m: 'raster', f: 'png' });
   await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.canvas-host canvas');
