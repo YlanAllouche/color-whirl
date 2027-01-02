@@ -447,6 +447,7 @@ export type WallpaperType =
   | 'liquid3d'
   | 'sculpture3d'
   | 'relief3d'
+  | 'filaments3d'
   | 'papercut3d'
   | 'triangles3d'
   | 'hexgrid2d'
