@@ -56,7 +56,7 @@ async function worker() {
     try {
       const saved = JSON.parse(await readFile(source, 'utf8'));
       const current = pruneWallpaperConfigForType(normalizeWallpaperConfig(saved));
-      if (!isDeepStrictEqual(saved, JSON.parse(JSON.stringify(current)))) {
+      if (!isDeepStrictEqual({ renderVersion: 1, ...saved }, JSON.parse(JSON.stringify(current)))) {
         console.warn(name, 'normalization changed the saved fields');
       }
       await exec(process.execPath, ['packages/cli/dist/index.js','--config','@'+source,'--output',png], {

@@ -1,3 +1,4 @@
+import { CURRENT_RENDER_VERSION } from './render-version.js';
 import type {
   Bands2DConfig,
   Circles2DConfig,
@@ -25,6 +26,7 @@ import type {
 } from './types/index.js';
 
 export const DEFAULT_POPSICLE_CONFIG: PopsicleConfig = {
+  renderVersion: CURRENT_RENDER_VERSION,
   type: 'popsicle',
   seed: 1,
   width: 1920,

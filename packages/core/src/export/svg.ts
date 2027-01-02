@@ -1,3 +1,4 @@
+import { resolveRenderVersion } from '../config/render-version.js';
 import type { WallpaperConfig } from '../types.js';
 import type { ExportResult } from './export-types.js';
 import { generateBands2DSVG } from './svg/bands2d.js';
@@ -17,6 +18,7 @@ import { generateTriangles2DSVG } from './svg/triangles2d.js';
 import { generateTriangles3DSVG } from './svg/triangles3d.js';
 
 export async function exportToSVG(config: WallpaperConfig): Promise<ExportResult> {
+  resolveRenderVersion(config.renderVersion);
   const svgContent = generateSVGContent(config);
   return { data: svgContent, format: 'svg', mimeType: 'image/svg+xml' };
 }

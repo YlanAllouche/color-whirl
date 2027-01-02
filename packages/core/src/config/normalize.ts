@@ -1,3 +1,4 @@
+import { resolveRenderVersion } from './render-version.js';
 import { normalizeMoire } from './moire.js';
 import { normalizeTopography } from './topography.js';
 import { normalizePacking } from './packing.js';
@@ -42,12 +43,14 @@ function clamp(n: number, min: number, max: number): number {
 }
 
 export function normalizeWallpaperConfig(input: any): WallpaperConfig {
+  const renderVersion = resolveRenderVersion(input?.renderVersion);
   const rawType = typeof input?.type === 'string' ? String(input.type) : 'popsicle';
   const type = (rawType in DEFAULT_CONFIG_BY_TYPE ? rawType : 'popsicle') as WallpaperType;
 
   const base = cloneJson(DEFAULT_CONFIG_BY_TYPE[type]);
   const merged = deepMerge(base, input ?? {});
   merged.type = type;
+  merged.renderVersion = renderVersion;
   if (merged.texture === 'satin' || merged.textureParams.satin !== undefined) {
     merged.textureParams.satin = normalizeSatin(merged.textureParams.satin);
   }

@@ -1,3 +1,4 @@
+import { resolveRenderVersion } from '../config/render-version.js';
 import { createSculpture3DScene, renderSculpture3DToCanvas } from './sculpture3d/index.js';
 import { createLiquid3DScene, renderLiquid3DToCanvas } from './liquid3d/index.js';
 import { createPaperCut3DScene, renderPaperCut3DToCanvas } from './papercut3d/index.js';
@@ -56,6 +57,7 @@ export function createWallpaperScene(
   camera: THREE.Camera;
   renderer: THREE.WebGLRenderer;
 } {
+  resolveRenderVersion(config.renderVersion);
   switch (config.type) {
     case 'popsicle':
       return createPopsicleScene(config as PopsicleConfig, options);
@@ -79,6 +81,7 @@ export function createWallpaperScene(
 }
 
 export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCanvasElement): HTMLCanvasElement {
+  resolveRenderVersion(config.renderVersion);
   switch (config.type) {
     case 'popsicle':
       return renderPopsicleToCanvas(config as PopsicleConfig, canvas);

@@ -90,6 +90,7 @@ try {
   const [file] = await readdir(downloads);
   const savedPath = join(downloads, file);
   const edited = JSON.parse(await readFile(savedPath, 'utf8'));
+  assert.equal(edited.renderVersion, 1);
   assert.equal(edited.sheets.layers,7);
   await page.click('[aria-label=Undo]');
   assert.deepEqual(await current(),original);
@@ -224,6 +225,12 @@ try {
   await open();
   assert.ok(await page.$eval('dialog', el => el.scrollWidth <= el.clientWidth + 1));
   const input = await page.$('dialog input[type=file]');
+  const unsupported = { v: 1, c: { ...edited, renderVersion: 2 }, f: 'png', m: 'raster' };
+  const futurePath = join(downloads, 'unsupported.json');
+  await writeFile(futurePath, JSON.stringify(unsupported));
+  await input.uploadFile(futurePath);
+  await page.waitForSelector('dialog[open] [role=alert]');
+  assert.match(await page.$eval('dialog [role=alert]', el => el.textContent), /renderVersion 2/);
   await input.uploadFile(savedPath);
   await page.waitForSelector('dialog[open]',{hidden:true});
   assert.deepEqual(await current(),edited);
@@ -318,6 +325,11 @@ try {
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });
   await verifyHybridGlass(recipes);
+  const futureUrl = base + '/?cfg=' + Buffer.from(JSON.stringify(unsupported)).toString('base64url');
+  await page.goto(futureUrl);
+  await page.waitForSelector('[role=alert]');
+  assert.match(await page.$eval('[role=alert]', el => el.textContent), /renderVersion 2/);
+  assert.equal(page.url(), futureUrl);
   assert.deepEqual(errors, []);
   console.log('Editor gallery, history, palettes and mobile import verified.');
 } finally {

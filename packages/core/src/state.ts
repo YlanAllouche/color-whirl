@@ -1,3 +1,4 @@
+import { resolveRenderVersion } from './config/render-version.js';
 import type { WallpaperConfig } from './types.js';
 
 export type ExportFormat = 'png' | 'jpg' | 'webp' | 'svg';
@@ -40,7 +41,8 @@ function base64UrlToBase64(s: string): string {
 }
 
 export function encodeAppStateToBase64Url(state: WallpaperAppStateV1): string {
-  const json = JSON.stringify(state);
+  const c = { ...state.c, renderVersion: resolveRenderVersion(state.c.renderVersion) };
+  const json = JSON.stringify({ ...state, c });
   const bytes = new TextEncoder().encode(json);
   return base64ToBase64Url(toBase64(bytes));
 }
@@ -52,5 +54,6 @@ export function decodeAppStateFromBase64Url(encoded: string): WallpaperAppStateV
   if (!parsed || parsed.v !== 1 || !parsed.c) {
     throw new Error('Invalid cfg payload');
   }
+  parsed.c.renderVersion = resolveRenderVersion(parsed.c.renderVersion);
   return parsed;
 }
