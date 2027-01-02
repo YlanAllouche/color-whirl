@@ -1,6 +1,6 @@
 # <img src="packages/web/static/favicon.svg" align="left" width="88" alt=""> ColorWhirl
 
-**Wallpaper-as-code** &ensp; [Open&nbsp;the&nbsp;editor](https://ylanallouche.github.io/color-whirl/) · [Editing&nbsp;guide](docs/gallery.md)
+**Wallpaper-as-code** &ensp; [Open&nbsp;the&nbsp;editor](https://ylanallouche.github.io/color-whirl/) · [Book](https://ylanallouche.github.io/color-whirl/book/)
 
 Design a wallpaper in your browser and save it as a JSON recipe. The recipe keeps the seed, palette, and settings together so you can edit it later or render variations from the command line.
 
@@ -36,7 +36,7 @@ The `@` tells the CLI to read a file. You can also pass inline JSON or the `cfg`
 
 ## Working with ColorWhirl
 
-Run `pnpm dev` after the build above to start the [local editor](http://localhost:5173/).
+Run `pnpm dev` after the build above to start the editor locally. Open the address printed by Vite, or use the [live editor](https://ylanallouche.github.io/color-whirl/).
 
 [Gallery recipes](packages/web/src/lib/gallery/recipes) · [JSON schema](packages/core/schema/wallpaper-config.v1.schema.json) · [Embed the editor](docs/embedding.md) · [Recipe guide for LLMs](docs/llm_consumer.md)
 

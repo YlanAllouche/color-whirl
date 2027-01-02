@@ -1,3 +1,4 @@
+import { resolveRenderVersion } from './render-version.js';
 import type { WallpaperConfig, WallpaperType } from './types/index.js';
 
 const COMMON_KEYS = [
@@ -78,7 +79,7 @@ export function pruneWallpaperConfigForType(config: WallpaperConfig): WallpaperC
   const type = resolveType(input.type);
   const keepKeys = KEYS_BY_TYPE[type];
 
-  const pruned: Record<string, unknown> = { type };
+  const pruned: Record<string, unknown> = { type, renderVersion: resolveRenderVersion(input.renderVersion) };
   for (const key of keepKeys) {
     if (key === 'type') continue;
     if (!Object.prototype.hasOwnProperty.call(input, key)) continue;

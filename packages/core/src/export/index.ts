@@ -1,3 +1,4 @@
+import { resolveRenderVersion } from '../config/render-version.js';
 import type { ExportOptions, WallpaperConfig } from '../types.js';
 import type { ExportResult } from './export-types.js';
 
@@ -10,6 +11,7 @@ import { exportToJPG, exportToPNG, exportToWebP } from './raster.js';
 import { exportToSVG } from './svg.js';
 
 export async function exportWallpaper(canvas: HTMLCanvasElement, config: WallpaperConfig, options: ExportOptions): Promise<ExportResult> {
+  resolveRenderVersion(config.renderVersion);
   switch (options.format) {
     case 'png':
       return exportToPNG(canvas, options);
