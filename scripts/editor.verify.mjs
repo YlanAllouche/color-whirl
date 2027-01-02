@@ -127,6 +127,10 @@ try {
     const recipe = await current();
     assert.equal(recipe.type,type);
     await page.waitForSelector('.canvas-host canvas');
+    if (type === 'relief3d') {
+      const { verifyRelief } = await import('./relief.verify.mjs');
+      await verifyRelief({ page, current, range, recipe });
+    }
     if (type === 'sculpture3d') {
       const { verifySculpture } = await import('./sculpture.verify.mjs');
       await verifySculpture({ page, current, range, recipe });

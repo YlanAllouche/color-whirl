@@ -1,4 +1,5 @@
 import type { BaseWallpaperConfig, PaletteAssignMode } from './base.js';
+import type { TopographyField } from './generators-2d.js';
 
 export interface PopsicleConfig extends BaseWallpaperConfig {
   type: 'popsicle';
@@ -181,6 +182,18 @@ export interface Sculpture3DConfig extends BaseWallpaperConfig {
     bend: number;
     repeats: number;
     bands: number;
+    rotation: number;
+  };
+}
+
+export interface Relief3DConfig extends BaseWallpaperConfig {
+  type: 'relief3d';
+  relief: TopographyField & {
+    shape: 'panel' | 'disc';
+    height: number;
+    bevel: number;
+    repeats: number;
+    levels: number;
     rotation: number;
   };
 }
