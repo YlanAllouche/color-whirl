@@ -37,3 +37,4 @@ export * from './config/softbox.js';
 export * from './config/gradient-environment.js';
 export { updateSoftbox } from './generators/softbox.js';
 export { updateGradientEnvironment, disposeGradientEnvironment } from './generators/gradient-environment.js';
+export { createPathPreviewScene } from './generators/path-environment.js';
