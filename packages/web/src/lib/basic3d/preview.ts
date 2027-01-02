@@ -13,6 +13,7 @@ import {
   createLiquid3DScene,
   createSculpture3DScene,
   createPaperCut3DScene,
+  createPathPreviewScene,
   applySheetLight,
   updateSatin,
   updatePearlescent,
@@ -105,8 +106,7 @@ export class Basic3DPreview {
   private bvhWorker: any = null;
   private pathInitPromise: Promise<void> | null = null;
   private pathRenderToken = 0;
-  private pathScene: THREE.Scene | null = null;
-  private pathCamera: THREE.Camera | null = null;
+  private pathView: ReturnType<typeof createPathPreviewScene> | null = null;
   private lastPathKey: string | null = null;
   private lastPathQuality: PreviewQuality | null = null;
   private pathLoopId: number | null = null;
@@ -133,6 +133,7 @@ export class Basic3DPreview {
       this.lastSig = null;
     }
     if (next === 'raster') {
+      this.pathRenderToken++;
       this.stopPathTracingLoop();
     }
     // Reset accumulation on mode change.
@@ -187,8 +188,6 @@ export class Basic3DPreview {
     this.bvhWorker = null;
 
     this.pathInitPromise = null;
-    this.pathScene = null;
-    this.pathCamera = null;
     this.lastPathKey = null;
     this.lastPathQuality = null;
 
@@ -429,9 +428,10 @@ export class Basic3DPreview {
 
     if (changed) {
       this.lastPathKey = key;
-      this.pathScene = this.scene;
-      this.pathCamera = this.camera;
-      await this.pathTracer.setSceneAsync(this.pathScene, this.pathCamera);
+      // Legacy style and rotation changes rebuild the scene. Gradient
+      // edits update its borrowed environment in place.
+      this.pathView ??= createPathPreviewScene(this.scene, config.environment);
+      await this.pathTracer.setSceneAsync(this.pathView.scene, this.camera);
       if (token !== this.pathRenderToken) return;
       this.pathTracer.reset();
     } else if (qualityChanged) {
@@ -538,6 +538,9 @@ export class Basic3DPreview {
   }
 
   private disposeSceneAndRenderer(scene: THREE.Scene | null, renderer: THREE.WebGLRenderer | null): void {
+    this.pathRenderToken++;
+    this.pathView?.dispose();
+    this.pathView = null;
     if (scene) {
       try {
         (scene.userData as any).__wmDisposeCollisionMasking?.();
