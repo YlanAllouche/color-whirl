@@ -24,6 +24,7 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   import Moire2DPanel from './generator/Moire2DPanel.svelte';
   import Topography2DPanel from './generator/Topography2DPanel.svelte';
   import Packing2DPanel from './generator/Packing2DPanel.svelte';
+  import Weave2DPanel from './generator/Weave2DPanel.svelte';
   import FluidInk2DPanel from './generator/FluidInk2DPanel.svelte';
   import Ridges2DPanel from '$lib/ui/inspector/generator/Ridges2DPanel.svelte';
   import Triangles3DPanel from '$lib/ui/inspector/generator/Triangles3DPanel.svelte';
@@ -105,6 +106,8 @@ import Sheets3DPanel from '$lib/ui/inspector/generator/Sheets3DPanel.svelte';
   <Topography2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'packing2d'}
   <Packing2DPanel {config} {isLocked} {toggleLock} />
+{:else if config.type === 'weave2d'}
+  <Weave2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'fluidink2d'}
   <FluidInk2DPanel {config} {isLocked} {toggleLock} />
 {:else if config.type === 'ridges2d'}

@@ -13,6 +13,7 @@ import type {
   Moire2DConfig,
   Topography2DConfig,
   Packing2DConfig,
+  Weave2DConfig,
   Sheets3DConfig,
   Spheres3DConfig,
   Svg2DConfig,
@@ -453,6 +454,16 @@ export const DEFAULT_HEXGRID2D_CONFIG: HexGrid2DConfig = {
   }
 };
 
+export const DEFAULT_WEAVE2D_CONFIG: Weave2DConfig = {
+  ...DEFAULT_POPSICLE_CONFIG,
+  type: 'weave2d',
+  backgroundColor: '#141831',
+  colors: ['#ec7356', '#ffbe62', '#de3451', '#36b3ae', '#4180bf', '#eee3c6'],
+  weave: {
+    pattern: 'plain', width: 0.76, spacing: 150, angleDeg: 32, depth: 0.82, trim: 0.35, scatter: 0.35
+  }
+};
+
 export const DEFAULT_PACKING2D_CONFIG: Packing2DConfig = {
   ...DEFAULT_POPSICLE_CONFIG,
   type: 'packing2d',
@@ -712,6 +723,7 @@ export const DEFAULT_CONFIG_BY_TYPE: Record<WallpaperType, WallpaperConfig> = {
   moire2d: DEFAULT_MOIRE2D_CONFIG,
   topography2d: DEFAULT_TOPOGRAPHY2D_CONFIG,
   packing2d: DEFAULT_PACKING2D_CONFIG,
+  weave2d: DEFAULT_WEAVE2D_CONFIG,
   svg2d: DEFAULT_SVG2D_CONFIG,
   svg3d: DEFAULT_SVG3D_CONFIG
 };

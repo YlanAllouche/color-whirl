@@ -458,6 +458,7 @@ export type WallpaperType =
   | 'moire2d'
   | 'topography2d'
   | 'packing2d'
+  | 'weave2d'
   | 'svg2d'
   | 'svg3d';
 

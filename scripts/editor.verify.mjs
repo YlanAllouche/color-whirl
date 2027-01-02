@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyTopography } from './topography.verify.mjs';
 import { verifyPacking } from './packing.verify.mjs';
+import { verifyWeave } from './weave.verify.mjs';
 import { decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, STUDIO_PRESETS, applyStudioPreset } from '../packages/core/dist/index.js';
 import { verifyGradientEnvironment } from './gradient-environment.verify.mjs';
 import { verifyStudioFloor } from './studio-floor.verify.mjs';
@@ -214,6 +215,7 @@ try {
       await page.waitForFunction(() => document.querySelector('.canvas-host canvas')?.width === 1920);
       if (type === 'topography2d') await verifyTopography({ page, current, range, recipe });
       if (type === 'packing2d') await verifyPacking({ page, current, range });
+      if (type === 'weave2d') await verifyWeave({ page, current, range });
     }
     assert.equal(await page.$('.quick-side [role=alert]'),null);
     if (type === 'fluidink2d') {

@@ -11,6 +11,7 @@ import { generatePopsicleSVG } from './svg/popsicle.js';
 import { generateRidges2DSVG } from './svg/ridges2d.js';
 import { generateTopography2DSVG } from '../generators/topography2d/index.js';
 import { generatePacking2DSVG } from '../generators/packing2d/index.js';
+import { generateWeave2DSVG } from '../generators/weave2d/index.js';
 import { generateSpheres3DSVG } from './svg/spheres3d.js';
 import { generateSvg2DSVG } from './svg/svg2d.js';
 import { generateSvg3DSVG } from './svg/svg3d.js';
@@ -45,6 +46,8 @@ function generateSVGContent(config: WallpaperConfig): string {
       return generateTopography2DSVG(config);
     case 'packing2d':
       return generatePacking2DSVG(config);
+    case 'weave2d':
+      return generateWeave2DSVG(config);
     case 'flowlines2d':
       return generateFlowlines2DSVG(config);
     case 'hexgrid2d':

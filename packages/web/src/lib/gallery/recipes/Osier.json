@@ -1,0 +1,42 @@
+{
+  "type": "weave2d",
+  "renderVersion": 1,
+  "seed": 44,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#e58757",
+    "#edc79f",
+    "#c8a672",
+    "#418c86",
+    "#5bb4a0",
+    "#9cc291"
+  ],
+  "backgroundColor": "#132825",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "weave": {
+    "pattern": "basket",
+    "width": 0.63,
+    "spacing": 93,
+    "angleDeg": -16,
+    "depth": 0.98,
+    "trim": 0.18,
+    "scatter": 0.4
+  }
+}

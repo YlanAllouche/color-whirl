@@ -34,6 +34,7 @@ import { renderHexGrid2DToCanvas } from './hexgrid2d.js';
 import { renderMoire2DToCanvas } from './moire2d.js';
 import { renderTopography2DToCanvas } from './topography2d/index.js';
 import { renderPacking2DToCanvas } from './packing2d/index.js';
+import { renderWeave2DToCanvas } from './weave2d/index.js';
 import { renderFluidInk2DToCanvas } from './fluidink2d.js';
 import { renderRidges2DToCanvas } from './ridges2d.js';
 import { renderSvg2DToCanvas } from './svg2d.js';
@@ -127,6 +128,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderTopography2DToCanvas(config, canvas);
     case 'packing2d':
       return renderPacking2DToCanvas(config, canvas);
+    case 'weave2d':
+      return renderWeave2DToCanvas(config, canvas);
     case 'fluidink2d':
       return renderFluidInk2DToCanvas(config, canvas);
     case 'ridges2d':

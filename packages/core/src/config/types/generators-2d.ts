@@ -403,3 +403,18 @@ export interface Packing2DConfig extends BaseWallpaperConfig {
     variation: number;
   };
 }
+
+export interface Weave2DConfig extends BaseWallpaperConfig {
+  type: 'weave2d';
+  weave: {
+    pattern: 'plain' | 'basket' | 'twill' | 'chevron';
+    /** Fraction of the center-to-center spacing occupied by a ribbon. */
+    width: number;
+    /** Distance between ribbons in a 1000-unit short axis. */
+    spacing: number;
+    angleDeg: number;
+    depth: number;
+    trim: number;
+    scatter: number;
+  };
+}

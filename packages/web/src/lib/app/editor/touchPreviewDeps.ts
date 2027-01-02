@@ -265,6 +265,7 @@ export function touchPreviewDeps(config: WallpaperConfig, renderMode: unknown, e
   }
   if (config.type === 'topography2d') void Object.values(config.topography);
   if (config.type === 'packing2d') void Object.values(config.packing);
+  if (config.type === 'weave2d') void Object.values(config.weave);
   if (config.type === 'moire2d') {
     void config.moire.detail;
     for (const grid of [config.moire.a, config.moire.b]) {
