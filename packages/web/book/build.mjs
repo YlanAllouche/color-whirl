@@ -6,6 +6,8 @@ const output = new URL('../static/book/', import.meta.url);
 const editor = 'https://ylanallouche.github.io/color-whirl/';
 const chapters = new Map([
   ['gallery', 'Editing guide'],
+  ['packing', 'Packing'],
+  ['relief', 'Relief'],
   ['embedding', 'Embed the editor'],
   ['rendering', 'Reference scenes'],
   ['path-export', 'GPU export study'],
