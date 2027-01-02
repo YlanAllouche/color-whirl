@@ -17,7 +17,7 @@ export function generateTriangles3DSVG(config: Extract<WallpaperConfig, { type: 
 
   const n = Math.max(1, colors.length);
   const weightsNorm = normalizeWeights(config.prisms.colorWeights, n);
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
 
   const seed = config.seed >>> 0;
   const rand01 = (i: number, ch: number) => cellRand01(seed, i, 0, ch);

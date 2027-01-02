@@ -1,3 +1,4 @@
+import { backgroundPaint, svgBackground } from '../background.js';
 import type { Topography2DConfig } from '../../types.js';
 import { contourRings, type Point } from './contours.js';
 import { createTopographyField } from './field.js';
@@ -92,7 +93,7 @@ export function renderTopography2DToCanvas(config: Topography2DConfig, canvas = 
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, width, height);
   ctx.scale(scale, scale);
   const map = contours(config, draft);
@@ -122,7 +123,7 @@ export function generateTopography2DSVG(config: Topography2DConfig) {
   const lines = t.lineWidth && t.lineOpacity ? bands.map(({ stroke, width }, i) =>
     `<use href="#level${i}" stroke="${stroke}" stroke-width="${width}"/>`).join('') : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width / scale} ${height / scale}">
-<rect width="100%" height="100%" fill="${color(rgb(config.backgroundColor))}"/>
+${svgBackground(width / scale, height / scale, color(rgb(config.backgroundColor)), config.backgroundGradient)}
 <defs>${defs}</defs><g fill-rule="evenodd">${fills}</g>
 <g fill="none" stroke-linejoin="round" stroke-opacity="${t.lineOpacity}">${lines}</g></svg>`;
 }

@@ -47,7 +47,7 @@ export function generatePolygon2DSVG(config: Extract<WallpaperConfig, { type: 'p
       ? ` stroke="${config.polygons.stroke.color}" stroke-width="${strokeW}" stroke-opacity="${strokeOpacity}" stroke-linejoin="round"`
       : '';
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
 
   const buildPoints = (cx: number, cy: number, r: number, theta: number): string[] => {
     if (shape === 'star') {

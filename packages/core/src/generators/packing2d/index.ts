@@ -1,5 +1,6 @@
 import type { Packing2DConfig } from '../../types.js';
 import { createRng } from '../../config/randomize/rng.js';
+import { backgroundPaint, svgBackground } from '../background.js';
 import { buildPackingLayout } from './layout.js';
 
 export * from './layout.js';
@@ -51,7 +52,7 @@ export function renderPacking2DToCanvas(
   canvas.width = size.width;
   canvas.height = size.height;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   // Rounded preview pixels must never change which disks fit.
   const { width, height } = layoutFor(config);
@@ -69,7 +70,7 @@ export function generatePacking2DSVG(config: Packing2DConfig) {
   const { width, height } = layoutFor(config);
   // Accept editor colors and common CSS paint values without allowing SVG references.
   const color = (ink: string) => /^(#[0-9a-f]{3,8}|[a-z]+|(rgba?|hsla?)\([0-9.,% /+-]+\))$/i.test(ink) ? ink : '#000';
-  const elements = [`<rect width="100%" height="100%" fill="${color(config.backgroundColor)}"/>`];
+  const elements = [svgBackground(width, height, color(config.backgroundColor), config.backgroundGradient)];
   paintDisks(config, (x, y, radius, fill, angle) => {
     if (angle === undefined) {
       elements.push(`<circle cx="${x}" cy="${y}" r="${radius}" fill="${color(fill)}"/>`);

@@ -1,3 +1,4 @@
+import { backgroundPaint } from './background.js';
 import type { Svg2DConfig, PaletteAssignMode } from '../types.js';
 import { createRng } from '../types.js';
 import { inferSvgRenderMode, validateSvgSource } from '../svg-utils.js';
@@ -180,7 +181,7 @@ export function renderSvg2DToCanvas(config: Svg2DConfig, canvas?: HTMLCanvasElem
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, c.width, c.height);
 
   const modeRaw = String((config as any).svg?.renderMode ?? 'auto');

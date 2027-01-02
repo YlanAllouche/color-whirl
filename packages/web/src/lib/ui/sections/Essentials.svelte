@@ -5,6 +5,7 @@
   import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import { supportsSvgExport } from '$lib/app/config/config';
   import LightingControls from './LightingControls.svelte';
+  import BackgroundControls from './BackgroundControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
   import { supportsHybrid, DEFAULT_SHEETS3D_CONFIG, RESOLUTION_PRESETS, SHEET_SWEEP_CAMERAS, type ResolutionPreset, type WallpaperType } from '@wallpaper-maker/core';
   import type { PageState } from '$lib/app/pageState.svelte';
@@ -62,7 +63,7 @@
   <section>
     <div class="line"><h3>Palette</h3><button type="button" class="link" onclick={actions.generateRandomColorsOnly}>Shuffle colors</button></div>
     <div class="palette">
-      <input type="color" aria-label="Background" title="Background" bind:value={config.backgroundColor} />
+      <input type="color" aria-label="Background" title={config.backgroundGradient ? 'Solid fallback color' : 'Background'} bind:value={config.backgroundColor} />
       <div class="colors">
         {#each config.colors as color,i}
           <input type="color" aria-label={'Color ' + (i+1)} title={color} value={color} oninput={e => actions.updateColor(i,e.currentTarget.value)} />
@@ -70,6 +71,7 @@
       </div>
       <button class="add" type="button" onclick={actions.addColor} aria-label="Add color">+</button>
     </div>
+    <BackgroundControls {config} isLocked={actions.isLocked} toggleLock={actions.toggleLock} />
     <PaletteAdjustments {config} />
   </section>
   <section>

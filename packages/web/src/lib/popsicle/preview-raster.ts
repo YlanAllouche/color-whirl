@@ -1,4 +1,4 @@
-import { disposeGradientEnvironment } from '@wallpaper-maker/core';
+import { disposeGradientEnvironment, updateSceneBackground, disposeSceneBackground } from '@wallpaper-maker/core';
 import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -111,6 +111,7 @@ export class PopsicleRasterPipeline {
   }
 
   dispose(): void {
+    disposeSceneBackground(this.scene);
     disposeGradientEnvironment(this.scene);
     for (const g of this.stickGeometryCache.values()) g.dispose();
     this.stickGeometryCache.clear();
@@ -182,6 +183,7 @@ export class PopsicleRasterPipeline {
     }
 
     // Environment (reflections)
+    updateSceneBackground(this.scene, effective);
     this.envCache.apply(this.scene, this.renderer, effective.environment);
 
     // Geometry + instances
@@ -685,6 +687,7 @@ export async function renderRasterToCanvas(config: PopsicleConfig): Promise<HTML
   }
 
   // Environment
+  updateSceneBackground(scene, config);
   envCache.apply(scene, renderer, config.environment);
 
   // Geometry + sticks
@@ -802,6 +805,7 @@ export async function renderRasterToCanvas(config: PopsicleConfig): Promise<HTML
   }
 
   // Cleanup: keep canvas pixels intact.
+  disposeSceneBackground(scene);
   disposeGradientEnvironment(scene);
   envCache.dispose();
   renderer.dispose();

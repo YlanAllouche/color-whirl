@@ -113,7 +113,7 @@ export function generateBands2DSVG(config: Extract<WallpaperConfig, { type: 'ban
       ? Math.max(8, Math.round(period * 0.4))
       : Math.max(8, Math.round((mode === 'chevron' ? chevLen : waveLen) / 34));
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
 
   const groupTransform = `translate(${cx.toFixed(3)} ${cy.toFixed(3)}) rotate(${angleDeg.toFixed(3)}) translate(${(-cx).toFixed(3)} ${(-cy).toFixed(3)})`;
   const clipId = `wm-bands-panel-${(seed >>> 0).toString(16)}`;

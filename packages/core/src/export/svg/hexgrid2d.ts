@@ -24,7 +24,7 @@ export function generateHexGrid2DSVG(config: Extract<WallpaperConfig, { type: 'h
   const rMin = Math.floor((yMin - oy) / dy) - 2;
   const rMax = Math.ceil((yMax - oy) / dy) + 2;
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   const strokeAttr = config.hexgrid.stroke.enabled
     ? ` stroke="${config.hexgrid.stroke.color}" stroke-opacity="${Math.max(0, Math.min(1, config.hexgrid.stroke.opacity))}" stroke-width="${sw}" stroke-linejoin="${config.hexgrid.stroke.join}"`
     : '';

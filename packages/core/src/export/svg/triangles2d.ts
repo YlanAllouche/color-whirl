@@ -54,7 +54,7 @@ export function generateTriangles2DSVG(config: Extract<WallpaperConfig, { type: 
   const jitter = clamp01(Number(config.triangles.jitter) || 0);
   const mode = config.triangles.mode;
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
 
   const sqrt3 = 1.7320508075688772;
 

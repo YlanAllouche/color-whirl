@@ -43,7 +43,7 @@ export function generateSvg3DSVG(config: Extract<WallpaperConfig, { type: 'svg3d
     return sampleWeightedIndex01(rand01(i, 1), weightsNorm);
   };
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   svg += `  <defs><symbol id="wmSvgShape" viewBox="${vbMinX} ${vbMinY} ${vbW} ${vbH}">${cleanInner}</symbol></defs>\n`;
 
   for (let i = 0; i < count; i++) {

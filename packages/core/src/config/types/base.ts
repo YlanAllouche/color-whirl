@@ -1,3 +1,4 @@
+import type { BackgroundGradient } from '../background.js';
 import type { GradientEnvironment } from '../gradient-environment.js';
 import type { SoftboxSettings } from '../softbox.js';
 
@@ -472,6 +473,7 @@ export interface BaseWallpaperConfig {
   textureParams: TextureParams;
   voronoi: VoronoiConfig;
   backgroundColor: string;
+  backgroundGradient?: BackgroundGradient;
   facades: FacadesConfig;
   edge: EdgeConfig;
   bubbles: BubblesConfig;

@@ -1,3 +1,4 @@
+import { backgroundPaint } from './background.js';
 import type { Circles2DConfig } from '../types.js';
 import { createRng } from '../types.js';
 import { resolvePaletteConfig } from '../palette.js';
@@ -90,7 +91,7 @@ export function renderCircles2DToCanvas(config: Circles2DConfig, canvas?: HTMLCa
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, c.width, c.height);
 
   const collisionsEnabled = config.collisions.mode === 'carve' && Math.max(0, config.colors.length) <= 8;

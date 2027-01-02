@@ -18,7 +18,7 @@
   // Work from the original swatches on every frame to avoid rounding drift.
   // External actions (picker, gallery, history) establish a fresh starting point.
   $effect(() => {
-    const swatches = [...config.colors, config.backgroundColor];
+    const swatches = [...config.colors, config.backgroundColor, ...(config.backgroundGradient?.stops.map(s => s.color) ?? [])];
     const signature = swatches.join(',');
     untrack(() => {
       if (signature !== previous) {
@@ -39,10 +39,16 @@
   }
 
   function apply() {
-    const colors = original.slice(0,-1).map(transform);
-    const base = original[original.length-1];
+    const count = config.colors.length;
+    const colors = original.slice(0, count).map(transform);
+    const base = original[count];
     const bg = background ? transform(base) : base;
-    previous = [...colors, bg].join(',');
+    const stopColors = original.slice(count + 1).map(c => background ? transform(c) : c);
+    previous = [...colors, bg, ...stopColors].join(',');
+    const gradient = config.backgroundGradient;
+    if (gradient) config.backgroundGradient = {
+      ...gradient, stops: gradient.stops.map((s, i) => ({ ...s, color: stopColors[i] }))
+    };
     config.colors = colors;
     config.backgroundColor = bg;
   }
