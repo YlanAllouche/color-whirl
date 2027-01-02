@@ -1,4 +1,5 @@
 import { createSculpture3dConfig } from './sculpture3d.js';
+import { createRelief3dConfig } from './relief3d.js';
 import { createLiquid3dConfig } from './liquid3d.js';
 import { createPaperCut3dConfig } from './papercut3d.js';
 import type { Sheets3DConfig, WallpaperConfig, WallpaperType } from '../../types.js';
@@ -14,6 +15,7 @@ import { createPolygon2dConfig } from './polygon2d.js';
 import { createPopsicleConfig } from './popsicle.js';
 import { createMoire2dConfig } from './moire2d.js';
 import { createTopography2dConfig } from './topography2d.js';
+import { createPacking2dConfig } from './packing2d.js';
 import { createFluidInk2dConfig } from './fluidink2d.js';
 import { createRidges2dConfig } from './ridges2d.js';
 import { createSpheres3dConfig } from './spheres3d.js';
@@ -65,6 +67,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createTriangles2dConfig(context);
     case 'sculpture3d':
       return createSculpture3dConfig(context);
+    case 'relief3d':
+      return createRelief3dConfig(context);
     case 'liquid3d':
       return createLiquid3dConfig(context);
     case 'papercut3d':
@@ -81,6 +85,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createMoire2dConfig(context);
     case 'topography2d':
       return createTopography2dConfig(context);
+    case 'packing2d':
+      return createPacking2dConfig(context);
     case 'fluidink2d':
       return createFluidInk2dConfig(context);
     case 'ridges2d':

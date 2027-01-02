@@ -384,3 +384,22 @@ export interface Topography2DConfig extends BaseWallpaperConfig {
     fill: number;
   };
 }
+
+/** Distances in a frame whose short side is 1000 units. */
+export interface PackingSettings {
+  density: number;
+  minRadius: number;
+  maxRadius: number;
+  gap: number;
+}
+
+export interface Packing2DConfig extends BaseWallpaperConfig {
+  type: 'packing2d';
+  packing: PackingSettings & {
+    motif: 'solid' | 'split' | 'orbit';
+    rings: number;
+    eccentricity: number;
+    angleDeg: number;
+    variation: number;
+  };
+}

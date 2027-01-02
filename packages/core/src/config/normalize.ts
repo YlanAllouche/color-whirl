@@ -1,6 +1,7 @@
 import { resolveRenderVersion } from './render-version.js';
 import { normalizeMoire } from './moire.js';
 import { normalizeTopography } from './topography.js';
+import { normalizePacking } from './packing.js';
 import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin, normalizeVellum } from './materials.js';
 import { normalizeStudio } from './studio.js';
@@ -8,6 +9,7 @@ import { normalizeGradientEnvironment } from './gradient-environment.js';
 import { normalizeBackgroundGradient } from './background.js';
 import { normalizePaper } from './papercut.js';
 import { normalizeSculpture } from './sculpture.js';
+import { normalizeRelief } from './relief.js';
 import type { GrazingMode, WallpaperConfig, WallpaperType } from './types/index.js';
 import { DEFAULT_CONFIG_BY_TYPE } from './defaults.js';
 
@@ -67,9 +69,11 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   normalizeGradientEnvironment(merged.environment);
   if (base.type === 'liquid3d') merged.liquid = normalizeLiquid(merged.liquid, base.liquid);
   if (base.type === 'sculpture3d') merged.sculpture = normalizeSculpture(merged.sculpture, base.sculpture);
+  if (base.type === 'relief3d') merged.relief = normalizeRelief(merged.relief, base.relief);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
   if (base.type === 'moire2d') merged.moire = normalizeMoire(merged.moire, base.moire);
   if (base.type === 'topography2d') merged.topography = normalizeTopography(merged.topography, base.topography);
+  if (base.type === 'packing2d') merged.packing = normalizePacking(merged.packing, base.packing);
 
   // Back-compat: migrate historical `edges` -> `facades`.
   const legacyEdges = (merged as any).edges;

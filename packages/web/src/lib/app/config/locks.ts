@@ -92,6 +92,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     current.type === 'spheres3d' ||
     current.type === 'liquid3d' ||
     current.type === 'sculpture3d' ||
+    current.type === 'relief3d' ||
     current.type === 'papercut3d' ||
     current.type === 'sheets3d' ||
     current.type === 'triangles3d' ||
@@ -101,6 +102,7 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     merged.type === 'spheres3d' ||
     merged.type === 'liquid3d' ||
     merged.type === 'sculpture3d' ||
+    merged.type === 'relief3d' ||
     merged.type === 'papercut3d' ||
     merged.type === 'sheets3d' ||
     merged.type === 'triangles3d' ||
@@ -125,6 +127,12 @@ export function mergeWithLocks(current: WallpaperConfig, next: WallpaperConfig, 
     const nextVal = getAtPath(merged as any, path);
     if (typeof nextVal === 'undefined' && !(currentIs3D && nextIs3D && studioPaths.has(path))) continue;
     setAtPath(merged as any, path, cloneAny(curVal));
+  }
+
+  // A locked radius may lie outside the generated range. Move only the free endpoint.
+  if (merged.type === 'packing2d' && merged.packing.minRadius > merged.packing.maxRadius) {
+    if (locks['packing.minRadius']) merged.packing.maxRadius = merged.packing.minRadius;
+    else merged.packing.minRadius = merged.packing.maxRadius;
   }
 
   // Randomize-current special case: never randomize the SVG source.

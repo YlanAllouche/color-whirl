@@ -1,20 +1,24 @@
-// Exercise the built editor separately from the deterministic fixture.
-// Observe actual programs used by WebGL, without modifying shader code.
+// Observe programs actually used by the built editor. A selected mode or
+// visible canvas alone can also be the result of a silent Raster fallback.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import { encodeAppStateToBase64Url } from '@wallpaper-maker/core';
 
 const expected = process.argv[2];
 assert.ok(['default', 'pcg'].includes(expected), 'Pass default or pcg to match the build');
 const base = process.env.EDITOR_URL || 'http://127.0.0.1:5178';
+const capture = process.env.PATH_CAPTURE;
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-gpu'] });
 try {
-  for (const look of ['Candyfloss', 'Sorbet']) {
+  for (const [look, style] of [
+    ['Candyfloss', 'studio'], ['Candyfloss', 'off'], ['Candyfloss', 'gradient'], ['Sorbet', 'off']
+  ]) {
     const recipe = new URL('../src/lib/gallery/recipes/' + look + '.json', import.meta.url);
     const c = JSON.parse(await readFile(recipe, 'utf8'));
-    // Exclude PMREM environments, which the tracer cannot sample as equirectangular data.
-    c.environment = { ...c.environment, enabled: false };
+    if (style === 'off') c.environment.enabled = false;
+    if (style === 'gradient') c.environment.style = 'gradient';
     const cfg = encodeAppStateToBase64Url({ v: 1, c, m: 'path', f: 'png' });
     const page = await browser.newPage();
     await page.setViewport({ width: 860, height: 600 });
@@ -34,15 +38,49 @@ try {
           programs.set(program, source.match(/#define RANDOM_TYPE (\d+)/)?.[1]);
         }
         const sampler = programs.get(program);
-        if (sampler) window.pathPrograms.push(sampler);
+        if (sampler) {
+          window.pathPrograms.push(sampler);
+          window.pathContext = this;
+          window.pathProgram = program;
+        }
+      };
+      const log = console.error;
+      console.error = (...args) => {
+        window.previewError = args.map(a => a?.stack ?? String(a)).join(' ');
+        log(...args);
       };
     });
     await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.pathPrograms.length >= 12, { timeout: 90000 });
-    const programs = await page.evaluate(() => [...new Set(window.pathPrograms)]);
+    await page.waitForFunction(n => window.previewError || window.pathPrograms.length >= n,
+      { timeout: 120000 }, capture ? 48 * 9 : 12);
+    if (capture) {
+      // One low-resolution draw can precede the 3 × 3 tiles per sample.
+      // Wait for the last tile to be presented before taking a screenshot.
+      await page.evaluate(async () => {
+        let count = 0;
+        while (count !== window.pathPrograms.length) {
+          count = window.pathPrograms.length;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+        }
+      });
+    }
+    const info = await page.evaluate(() => {
+      const gl = window.pathContext ?? document.querySelector('.canvas-host canvas').getContext('webgl2');
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const backend = gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+      const program = window.pathProgram;
+      return {
+        backend, error: window.previewError, programs: [...new Set(window.pathPrograms)],
+        intensity: program && gl.getUniform(program, gl.getUniformLocation(program, 'environmentIntensity'))
+      };
+    });
+    console.log(look, style, expected, info);
+    if (capture) await (await page.$('.canvas-host canvas')).screenshot({ path: join(capture, look + '-' + style + '.png') });
+    assert.ifError(info.error);
     assert.deepEqual(errors, []);
-    assert.deepEqual(programs, [expected === 'pcg' ? '0' : '2']);
-    console.log(look, expected, 'path shader verified');
+    assert.deepEqual(info.programs, [expected === 'pcg' ? '0' : '2']);
+    assert.ok(Number.isFinite(info.intensity) && Math.abs(info.intensity - (style === 'off' ? 0 : c.environment.intensity)) < 1e-5);
     await page.close();
   }
 } finally {

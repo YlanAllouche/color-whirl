@@ -1,0 +1,44 @@
+{
+  "renderVersion": 1,
+  "type": "packing2d",
+  "seed": 281,
+  "width": 1920,
+  "height": 1080,
+  "colors": [
+    "#99e3c3",
+    "#1b6072",
+    "#357d8d",
+    "#ffc976",
+    "#f7e7c9",
+    "#58bcaa"
+  ],
+  "backgroundColor": "#092b3e",
+  "palette": {
+    "overrides": []
+  },
+  "texture": "glossy",
+  "textureParams": {
+    "drywall": {
+      "grainAmount": 0.65,
+      "grainScale": 2.5
+    },
+    "glass": {
+      "style": "simple"
+    },
+    "cel": {
+      "bands": 4,
+      "halftone": false
+    }
+  },
+  "packing": {
+    "motif": "solid",
+    "density": 1,
+    "minRadius": 5,
+    "maxRadius": 64,
+    "gap": 3,
+    "rings": 3,
+    "eccentricity": 0.5,
+    "angleDeg": 0,
+    "variation": 0
+  }
+}

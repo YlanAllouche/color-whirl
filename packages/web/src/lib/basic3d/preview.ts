@@ -8,12 +8,14 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-import type { Liquid3DConfig, Sculpture3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
+import type { Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
   applyPaperCutCamera,
   createLiquid3DScene,
   createSculpture3DScene,
+  createRelief3DScene,
   createPaperCut3DScene,
+  createPathPreviewScene,
   applySheetLight,
   updateSatin,
   updatePearlescent,
@@ -29,8 +31,8 @@ import {
   createSvg3DScene
 } from '@wallpaper-maker/core';
 
-export type Basic3DType = 'liquid3d' | 'sculpture3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
-export type Basic3DConfig = Liquid3DConfig | Sculpture3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
+export type Basic3DType = 'liquid3d' | 'sculpture3d' | 'relief3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
+export type Basic3DConfig = Liquid3DConfig | Sculpture3DConfig | Relief3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
 export type PreviewQuality = 'interactive' | 'final';
 export type RenderMode = 'raster' | 'path';
 
@@ -108,8 +110,7 @@ export class Basic3DPreview {
   private bvhWorker: any = null;
   private pathInitPromise: Promise<void> | null = null;
   private pathRenderToken = 0;
-  private pathScene: THREE.Scene | null = null;
-  private pathCamera: THREE.Camera | null = null;
+  private pathView: ReturnType<typeof createPathPreviewScene> | null = null;
   private lastPathKey: string | null = null;
   private lastPathQuality: PreviewQuality | null = null;
   private pathLoopId: number | null = null;
@@ -136,6 +137,7 @@ export class Basic3DPreview {
       this.lastSig = null;
     }
     if (next === 'raster') {
+      this.pathRenderToken++;
       this.stopPathTracingLoop();
     }
     // Reset accumulation on mode change.
@@ -190,8 +192,6 @@ export class Basic3DPreview {
     this.bvhWorker = null;
 
     this.pathInitPromise = null;
-    this.pathScene = null;
-    this.pathCamera = null;
     this.lastPathKey = null;
     this.lastPathQuality = null;
 
@@ -438,9 +438,10 @@ export class Basic3DPreview {
 
     if (changed) {
       this.lastPathKey = key;
-      this.pathScene = this.scene;
-      this.pathCamera = this.camera;
-      await this.pathTracer.setSceneAsync(traceScene(this.pathScene), this.pathCamera);
+      // Legacy style and rotation changes rebuild the scene. Gradient
+      // edits update its borrowed environment in place.
+      this.pathView ??= createPathPreviewScene(this.scene, config.environment);
+      await this.pathTracer.setSceneAsync(traceScene(this.pathView.scene), this.camera);
       if (token !== this.pathRenderToken) return;
       this.pathTracer.reset();
     } else if (qualityChanged) {
@@ -469,6 +470,8 @@ export class Basic3DPreview {
           ? createLiquid3DScene(config as Liquid3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sculpture3d'
           ? createSculpture3DScene(config as Sculpture3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
+        : this.type === 'relief3d'
+          ? createRelief3DScene(config as Relief3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'papercut3d'
           ? createPaperCut3DScene(config as PaperCut3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sheets3d'
@@ -550,6 +553,9 @@ export class Basic3DPreview {
   }
 
   private disposeSceneAndRenderer(scene: THREE.Scene | null, renderer: THREE.WebGLRenderer | null): void {
+    this.pathRenderToken++;
+    this.pathView?.dispose();
+    this.pathView = null;
     if (scene) {
       try {
         (scene.userData as any).__wmDisposeCollisionMasking?.();
