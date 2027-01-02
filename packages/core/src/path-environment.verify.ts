@@ -39,7 +39,8 @@ for (const style of ['studio', 'overcast', 'sunset'] as const) {
   assert.equal(view.scene.background, source.background);
   assert.equal(view.scene.children[0], mesh);
   assert.equal(mesh.parent, source);
-  assert.deepEqual(view.scene.position, source.position);
+  view.scene.updateMatrixWorld(true);
+  assert.deepEqual(mesh.matrixWorld.elements.slice(12, 15), [1, 2, 3]);
   assert.equal(Reflect.get(view.scene, 'environmentIntensity'), studio.intensity);
   const texture = view.scene.environment;
   assert.ok(texture instanceof DataTexture);

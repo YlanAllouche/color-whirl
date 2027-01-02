@@ -36,10 +36,10 @@ export function createPathPreviewScene(source: Scene, env: EnvironmentConfig) {
     return { scene: source, dispose() {} };
   }
 
+  // The generator may center its root after its last matrix update. Refresh
+  // the original parent before the tracer traverses the borrowed children.
+  source.updateMatrixWorld(true);
   const scene = new Scene();
-  scene.position.copy(source.position);
-  scene.quaternion.copy(source.quaternion);
-  scene.scale.copy(source.scale);
   scene.background = source.background;
   scene.children = source.children.slice();
   scene.environment = linearPanorama(env);

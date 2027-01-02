@@ -53,6 +53,18 @@ try {
     await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(n => window.previewError || window.pathPrograms.length >= n,
       { timeout: 120000 }, capture ? 48 * 9 : 12);
+    if (capture) {
+      // One low-resolution draw can precede the 3 × 3 tiles per sample.
+      // Wait for the last tile to be presented before taking a screenshot.
+      await page.evaluate(async () => {
+        let count = 0;
+        while (count !== window.pathPrograms.length) {
+          count = window.pathPrograms.length;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+        }
+      });
+    }
     const info = await page.evaluate(() => {
       const gl = window.pathContext ?? document.querySelector('.canvas-host canvas').getContext('webgl2');
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -68,7 +80,7 @@ try {
     assert.ifError(info.error);
     assert.deepEqual(errors, []);
     assert.deepEqual(info.programs, [expected === 'pcg' ? '0' : '2']);
-    assert.ok(Math.abs(info.intensity - (style === 'off' ? 0 : c.environment.intensity)) < 1e-5);
+    assert.ok(Number.isFinite(info.intensity) && Math.abs(info.intensity - (style === 'off' ? 0 : c.environment.intensity)) < 1e-5);
     await page.close();
   }
 } finally {
