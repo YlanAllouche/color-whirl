@@ -11,6 +11,7 @@ import { normalizeBackgroundGradient } from './background.js';
 import { normalizePaper } from './papercut.js';
 import { normalizeSculpture } from './sculpture.js';
 import { normalizeRelief } from './relief.js';
+import { normalizeFilaments } from './filaments.js';
 import type { GrazingMode, WallpaperConfig, WallpaperType } from './types/index.js';
 import { DEFAULT_CONFIG_BY_TYPE } from './defaults.js';
 
@@ -74,6 +75,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   if (base.type === 'liquid3d') merged.liquid = normalizeLiquid(merged.liquid, base.liquid);
   if (base.type === 'sculpture3d') merged.sculpture = normalizeSculpture(merged.sculpture, base.sculpture);
   if (base.type === 'relief3d') merged.relief = normalizeRelief(merged.relief, base.relief);
+  if (base.type === 'filaments3d') merged.filaments = normalizeFilaments(merged.filaments, base.filaments);
   if (base.type === 'papercut3d') merged.paper = normalizePaper(merged.paper, base.paper);
   if (base.type === 'moire2d') merged.moire = normalizeMoire(merged.moire, base.moire);
   if (base.type === 'topography2d') merged.topography = normalizeTopography(merged.topography, base.topography);

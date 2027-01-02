@@ -91,7 +91,9 @@ async function worker() {
       }
     } catch (error) {
       failures++;
-      console.error(name, error.killed ? `CLI exceeded ${cliTimeoutMs / 1000}s` : error.message.slice(-500));
+      // Keep the renderer's first error. A stack frame can include the entire recipe URL.
+      const detail = (error.stderr || error.message).replace(/\?cfg=[\w-]+/g, '?cfg=…').slice(0, 800);
+      console.error(name, error.killed ? `CLI exceeded ${cliTimeoutMs / 1000}s` : detail);
     }
   }
 }

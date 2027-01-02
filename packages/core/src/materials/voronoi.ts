@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { VoronoiConfig } from '../types.js';
-import { clamp, chainOnBeforeCompile } from './utils.js';
+import { addSurfaceWorldPosition, clamp, chainOnBeforeCompile } from './utils.js';
 
 export function applyVoronoi(material: THREE.Material, cfg: VoronoiConfig | undefined): void {
   if (!cfg?.enabled) return;
@@ -88,32 +88,11 @@ export function applyVoronoi(material: THREE.Material, cfg: VoronoiConfig | unde
       shader.uniforms.wmVorNucleusStrength = { value: nucleusStrength };
       shader.uniforms.wmVorNucleusColor = { value: nucleusColor };
 
-      const vtxHeader = `\nvarying vec3 wmVorWorldPos;\nvarying vec3 wmVorObjPos;\n`;
-      if (shader.vertexShader.includes('#include <common>')) {
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>${vtxHeader}`);
-      } else if (!shader.vertexShader.includes('varying vec3 wmVorWorldPos')) {
-        shader.vertexShader = vtxHeader + shader.vertexShader;
-      }
-
-      if (shader.vertexShader.includes('#include <begin_vertex>')) {
-        shader.vertexShader = shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>\nwmVorObjPos = position;`
-        );
-      }
-
-      if (shader.vertexShader.includes('#include <worldpos_vertex>')) {
-        shader.vertexShader = shader.vertexShader.replace(
-          '#include <worldpos_vertex>',
-          `#include <worldpos_vertex>\nwmVorWorldPos = worldPosition.xyz;`
-        );
-      } else if (!shader.vertexShader.includes('wmVorWorldPos')) {
-        // Fallback: approximate from model matrix.
-        shader.vertexShader = shader.vertexShader.replace(
-          'void main() {',
-          `void main() {\n#ifdef USE_INSTANCING\nvec4 wmVorWP = modelMatrix * instanceMatrix * vec4(position, 1.0);\n#else\nvec4 wmVorWP = modelMatrix * vec4(position, 1.0);\n#endif\nwmVorWorldPos = wmVorWP.xyz;\nwmVorObjPos = position;`
-        );
-      }
+      addSurfaceWorldPosition(shader);
+      shader.vertexShader = 'varying vec3 wmVorObjPos;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nwmVorObjPos = position;'
+      );
 
       const fragUniforms = `
  uniform int wmVorSpace;
@@ -137,7 +116,6 @@ export function applyVoronoi(material: THREE.Material, cfg: VoronoiConfig | unde
  uniform float wmVorNucleusSoftness;
  uniform float wmVorNucleusStrength;
  uniform vec3 wmVorNucleusColor;
- varying vec3 wmVorWorldPos;
  varying vec3 wmVorObjPos;
 
 float wmVorHash1(vec3 p) {
@@ -248,7 +226,7 @@ float wmVorMaskAtKind(vec3 coords, int kind) {
 }
 
 void wmApplyVoronoi(inout vec4 col) {
-  vec3 p3 = wmVorSpace == 0 ? wmVorWorldPos : wmVorObjPos;
+  vec3 p3 = wmVorSpace == 0 ? wmSurfaceWorldPos : wmVorObjPos;
   vec3 p = wmVorCoords(p3);
   float f1;
   float f2;
@@ -280,14 +258,14 @@ void wmApplyVoronoi(inout vec4 col) {
 }
 
 float wmVorMaterialMask() {
-  vec3 p3 = wmVorSpace == 0 ? wmVorWorldPos : wmVorObjPos;
+  vec3 p3 = wmVorSpace == 0 ? wmSurfaceWorldPos : wmVorObjPos;
   vec3 p = wmVorCoords(p3);
   int k = wmVorMatKind == 2 ? wmVorKind : wmVorMatKind;
   return clamp(wmVorAmount * wmVorMaskAtKind(p, k), 0.0, 1.0);
 }
 
 vec3 wmVorNormalPerturb(vec3 baseNormal) {
-  vec3 p3 = wmVorSpace == 0 ? wmVorWorldPos : wmVorObjPos;
+  vec3 p3 = wmVorSpace == 0 ? wmSurfaceWorldPos : wmVorObjPos;
   vec3 p = wmVorCoords(p3);
   float stepSize = max(0.00035, mix(0.0025, 0.055, wmVorNormalScale)) / max(wmVorScale, 0.35);
   int k = wmVorMatKind == 2 ? wmVorKind : wmVorMatKind;

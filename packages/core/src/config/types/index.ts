@@ -13,7 +13,7 @@ import type {
   Weave2DConfig,
   Triangles2DConfig
 } from './generators-2d.js';
-import type { PopsicleConfig, Spheres3DConfig, Sheets3DConfig, Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, PaperCut3DConfig, Triangles3DConfig } from './generators-3d.js';
+import type { PopsicleConfig, Spheres3DConfig, Sheets3DConfig, Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, Filaments3DConfig, PaperCut3DConfig, Triangles3DConfig } from './generators-3d.js';
 import type { Svg2DConfig, Svg3DConfig } from './svg.js';
 
 export * from './base.js';
@@ -34,6 +34,7 @@ export type WallpaperConfig =
   | Liquid3DConfig
   | Sculpture3DConfig
   | Relief3DConfig
+  | Filaments3DConfig
   | PaperCut3DConfig
   | Triangles3DConfig
   | HexGrid2DConfig

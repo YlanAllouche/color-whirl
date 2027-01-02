@@ -5,21 +5,28 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import { encodeAppStateToBase64Url } from '@wallpaper-maker/core';
+import { verifyInstances } from './instances.verify.mjs';
 
 const expected = process.argv[2];
-assert.ok(['default', 'pcg'].includes(expected), 'Pass default or pcg to match the build');
+const controls = expected === 'controls';
+assert.ok(controls || ['default', 'pcg'].includes(expected), 'Pass default, pcg or controls');
 const base = process.env.EDITOR_URL || 'http://127.0.0.1:5178';
 const capture = process.env.PATH_CAPTURE;
-const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-gpu'] });
+if (controls) assert.ok(capture, 'Set PATH_CAPTURE for the Raster and Hybrid comparisons');
+const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', controls ? '--enable-unsafe-swiftshader' : '--enable-gpu'] });
 try {
   for (const [look, style] of [
-    ['Candyfloss', 'studio'], ['Candyfloss', 'off'], ['Candyfloss', 'gradient'], ['Sorbet', 'off']
+    ['Candyfloss', 'studio'], ['Candyfloss', 'off'], ['Candyfloss', 'gradient'],
+    ['Candyfloss', 'backdrop'], ['Sorbet', 'off']
   ]) {
     const recipe = new URL('../src/lib/gallery/recipes/' + look + '.json', import.meta.url);
     const c = JSON.parse(await readFile(recipe, 'utf8'));
     if (style === 'off') c.environment.enabled = false;
     if (style === 'gradient') c.environment.style = 'gradient';
-    const cfg = encodeAppStateToBase64Url({ v: 1, c, m: 'path', f: 'png' });
+    if (style === 'backdrop') c.backgroundGradient = {
+      type: 'linear', angle: 90, stops: [{ position: 0, color: '#173961' }, { position: 1, color: '#49d6c4' }]
+    };
+    const cfg = encodeAppStateToBase64Url({ v: 1, c, m: controls ? 'raster' : 'path', f: 'png' });
     const page = await browser.newPage();
     await page.setViewport({ width: 860, height: 600 });
     const errors = [];
@@ -51,6 +58,11 @@ try {
       };
     });
     await page.goto(base + '/?cfg=' + cfg, { waitUntil: 'domcontentloaded' });
+    if (controls) {
+      await verifyInstances(page, base, c, capture, true);
+      assert.deepEqual(errors, []);
+      break;
+    }
     await page.waitForFunction(n => window.previewError || window.pathPrograms.length >= n,
       { timeout: 120000 }, capture ? 48 * 9 : 12);
     if (capture) {
@@ -76,7 +88,8 @@ try {
       };
     });
     console.log(look, style, expected, info);
-    if (capture) await (await page.$('.canvas-host canvas')).screenshot({ path: join(capture, look + '-' + style + '.png') });
+    if (capture && style === 'studio') await verifyInstances(page, base, c, capture, false);
+    else if (capture) await (await page.$('.canvas-host canvas')).screenshot({ path: join(capture, look + '-' + style + '.png') });
     assert.ifError(info.error);
     assert.deepEqual(errors, []);
     assert.deepEqual(info.programs, [expected === 'pcg' ? '0' : '2']);
