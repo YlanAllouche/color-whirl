@@ -30,6 +30,12 @@ export type PreviewRendererCtx = {
   refs: PreviewRefs;
 };
 
+// The legacy Popsicle preview uses a different light rig and bounds. Keep it
+// for existing finishes, but shade titanium with the same scene as export.
+export function usesPopsiclePreview(config: WallpaperConfig, mode: PreviewRenderMode) {
+  return config.type === 'popsicle' && mode !== 'hybrid' && !(mode === 'raster' && config.texture === 'titanium');
+}
+
 export function disposeBasic3DPreview(refs: PreviewRefs): void {
   refs.basic3dPreview?.dispose();
   refs.basic3dPreview = null;
@@ -228,7 +234,7 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
   ctx.refs.hybridPreview?.dispose();
   ctx.refs.hybridPreview = null;
 
-  if (config.type === 'popsicle') {
+  if (usesPopsiclePreview(config, ctx.getRenderMode())) {
     // Popsicle has its own persistent preview.
     if (quality === 'interactive') {
       if ((config as any).collisions?.mode === 'carve' && config.colors.length <= 8) {
@@ -249,7 +255,7 @@ export function renderCurrentOnce(ctx: PreviewRendererCtx, quality: FallbackQual
     return;
   }
 
-  if (config.type === 'liquid3d' || config.type === 'sculpture3d' || config.type === 'papercut3d' || config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
+  if (config.type === 'popsicle' || config.type === 'liquid3d' || config.type === 'sculpture3d' || config.type === 'papercut3d' || config.type === 'spheres3d' || config.type === 'sheets3d' || config.type === 'triangles3d' || config.type === 'svg3d') {
     ctx.refs.fallbackCanvas = null;
     renderBasic3DOnce(ctx, quality, opts);
     return;

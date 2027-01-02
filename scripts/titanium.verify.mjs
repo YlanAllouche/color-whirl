@@ -17,15 +17,19 @@ export async function verifyTitanium({ page, base, recipes, current, range }) {
   assert.deepEqual(titanium, { ...original, texture: 'titanium',
     textureParams: { ...original.textureParams, titanium: { angle: 0, grain: 0.75, detail: 0.55 } } });
 
-  // Popsicle discards the WebGL drawing buffer. Compare the visible canvas.
+  // Each slider must refresh the same preview canvas without rebuilding the scene.
   const canvas = await page.waitForSelector('.canvas-host canvas', { visible: true });
-  let before = await canvas.screenshot();
+  const pixels = async () => {
+    await page.waitForFunction(el => el.isConnected && el.width === el.clientWidth, {}, canvas);
+    return canvas.evaluate(el => el.toDataURL());
+  };
+  let before = await pixels();
   for (const [key, value] of [['angle', 90], ['grain', 0.95], ['detail', 0.12]]) {
     await range('Titanium ' + key, value);
     const edited = await current();
     assert.equal(edited.textureParams.titanium[key], value);
-    const after = await canvas.screenshot();
-    assert.ok(!before.equals(after), 'Stale titanium preview after changing ' + key);
+    const after = await pixels();
+    assert.ok(before !== after, 'Stale titanium preview after changing ' + key);
     before = after;
   }
   const edited = await current();
@@ -36,4 +40,9 @@ export async function verifyTitanium({ page, base, recipes, current, range }) {
   await page.click('[aria-label=Redo]');
   assert.deepEqual(await current(), edited);
   await compareExport(page, edited);
+  await page.select(picker, original.texture);
+  await page.waitForFunction(el => !el.isConnected, {}, canvas);
+  assert.equal((await current()).texture, original.texture);
+  await page.select(picker, 'titanium');
+  assert.deepEqual(await current(), edited);
 }
