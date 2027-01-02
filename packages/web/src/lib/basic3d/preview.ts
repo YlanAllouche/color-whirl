@@ -7,11 +7,12 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-import type { Liquid3DConfig, Sculpture3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
+import type { Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, PaperCut3DConfig, Spheres3DConfig, Sheets3DConfig, Triangles3DConfig, Svg3DConfig } from '@wallpaper-maker/core';
 import {
   applyPaperCutCamera,
   createLiquid3DScene,
   createSculpture3DScene,
+  createRelief3DScene,
   createPaperCut3DScene,
   applySheetLight,
   updateSatin,
@@ -27,8 +28,8 @@ import {
   createSvg3DScene
 } from '@wallpaper-maker/core';
 
-export type Basic3DType = 'liquid3d' | 'sculpture3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
-export type Basic3DConfig = Liquid3DConfig | Sculpture3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
+export type Basic3DType = 'liquid3d' | 'sculpture3d' | 'relief3d' | 'papercut3d' | 'spheres3d' | 'sheets3d' | 'triangles3d' | 'svg3d';
+export type Basic3DConfig = Liquid3DConfig | Sculpture3DConfig | Relief3DConfig | PaperCut3DConfig | Spheres3DConfig | Sheets3DConfig | Triangles3DConfig | Svg3DConfig;
 export type PreviewQuality = 'interactive' | 'final';
 export type RenderMode = 'raster' | 'path';
 
@@ -457,6 +458,8 @@ export class Basic3DPreview {
           ? createLiquid3DScene(config as Liquid3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sculpture3d'
           ? createSculpture3DScene(config as Sculpture3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
+        : this.type === 'relief3d'
+          ? createRelief3DScene(config as Relief3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'papercut3d'
           ? createPaperCut3DScene(config as PaperCut3DConfig, { preserveDrawingBuffer: true, pixelRatio: 1 })
         : this.type === 'sheets3d'

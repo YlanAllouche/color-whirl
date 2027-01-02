@@ -9,7 +9,7 @@ import { renderWithOptionalBloom } from './postprocessing.js';
 export type HybridConfig = Extract<WallpaperConfig, { type: 'liquid3d' | 'sculpture3d' | 'relief3d' | 'papercut3d' | 'popsicle' | 'spheres3d' | 'triangles3d' | 'svg3d' }>;
 
 export function supportsHybrid(config: WallpaperConfig): config is HybridConfig {
-  return config.type === 'liquid3d' || config.type === 'sculpture3d' | 'relief3d' || config.type === 'papercut3d' || config.type === 'popsicle' || config.type === 'spheres3d' || config.type === 'triangles3d' || config.type === 'svg3d';
+  return config.type === 'liquid3d' || config.type === 'sculpture3d' || config.type === 'relief3d' || config.type === 'papercut3d' || config.type === 'popsicle' || config.type === 'spheres3d' || config.type === 'triangles3d' || config.type === 'svg3d';
 }
 
 export function hybridSamples(config: HybridConfig) {
