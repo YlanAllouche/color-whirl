@@ -7,6 +7,7 @@ const COMMON_KEYS = [
   'height',
   'colors',
   'backgroundColor',
+  'backgroundGradient',
   'palette',
   'texture',
   'textureParams'
