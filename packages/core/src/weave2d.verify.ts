@@ -37,22 +37,19 @@ test('weaving drafts repeat on both sides of the origin and reverse at chevron t
   assert.equal(row('chevron', 1), '00110110');
 });
 
-test('each painted crossing has one shaded lower strand and one continuous upper span', () => {
+test('each crossing shades only the continuous upper span and leaves the lower strand covered', () => {
   for (const pattern of ['plain', 'basket', 'twill', 'chevron'] as const) {
     const { rectangles } = weaveLayout({ ...base, width: 500, height: 500, weave: { ...base.weave, pattern } });
     for (let y = -3; y <= 3; y++) {
       for (let x = -3; x <= 3; x++) {
         const layers = rectangles.filter(r => r.x < x && x < r.x + r.w && r.y < y && y < r.y + r.h);
-        const shadows = layers.filter(r => r.ink === 'shadow');
-        const crests = layers.filter(r => r.ink === 'crest');
-        assert.equal(shadows.length, 1);
+        const crests = layers.filter(r => 'span' in r);
         assert.equal(crests.length, 1);
-        const top = layers.filter(r => typeof r.ink === 'number').at(-1)!;
-        assert.notEqual(shadows[0].vertical, top.vertical);
+        const top = layers.filter(r => 'ink' in r).at(-1)!;
         assert.equal(layers.at(-1), crests[0]);
         assert.equal(top.vertical, crests[0].vertical);
-        const span = top.vertical ? crests[0].h : crests[0].w;
-        if (pattern !== 'chevron') assert.equal(span, pattern === 'plain' ? 1 : 2);
+        const span = (top.vertical ? crests[0].h : crests[0].w) - 1 + base.weave.width;
+        if (pattern !== 'chevron') assert.ok(Math.abs(span - (pattern === 'plain' ? 1 : 2)) < 1e-8);
       }
     }
   }

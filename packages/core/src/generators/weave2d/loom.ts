@@ -11,15 +11,14 @@ export function horizontalOver(pattern: Weave['pattern'], x: number, y: number) 
     case 'basket': return (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0;
     case 'twill': return mod(x - y, 4) < 2;
     case 'chevron': return mod(Math.abs(mod(x, 8) - 4) - y, 4) < 2;
+    default: throw new RangeError('Unknown Weave crossing pattern');
   }
 }
 
 export type Rectangle = {
   x: number; y: number; w: number; h: number;
   vertical: boolean;
-  /** Numeric inks run across the ribbon. Shading runs along it. */
-  ink: number | 'shadow' | 'crest';
-};
+} & ({ ink: number } | { span: number });
 
 export function weaveLayout({ width, height, seed, weave, colors }: Weave2DConfig) {
   if (![width, height].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid Weave dimensions');
@@ -48,41 +47,43 @@ export function weaveLayout({ width, height, seed, weave, colors }: Weave2DConfi
   const r = size / 2;
   const rectangles: Rectangle[] = [];
   const over = (x: number, y: number) => horizontalOver(weave.pattern, x + phase, y);
-  // Draw the two uninterrupted sets of ribbons. Each underpass receives
-  // a tapered shadow before the upper strand covers its center.
-  for (let y = -rows; y <= rows; y++) {
-    rectangles.push({ x: -cols - 1, y: y - r, w: 2 * cols + 2, h: size, vertical: false, ink: ink(y, false) });
-    for (let x = -cols; x <= cols; x++) {
-      if (weave.depth && !over(x, y)) {
-        rectangles.push({ x: x - 0.5, y: y - r, w: 1, h: size, vertical: false, ink: 'shadow' });
-      }
-    }
-  }
-  for (let x = -cols; x <= cols; x++) {
-    rectangles.push({ x: x - r, y: -rows - 1, w: size, h: 2 * rows + 2, vertical: true, ink: ink(x, true) });
-    for (let y = -rows; y <= rows; y++) {
-      if (!over(x, y)) continue;
-      if (weave.depth) rectangles.push({ x: x - r, y: y - 0.5, w: size, h: 1, vertical: true, ink: 'shadow' });
+  // Lay down both sets of ribbons, then restore the horizontal overpasses.
+  for (const vertical of [false, true]) {
+    const across = vertical ? cols : rows;
+    const along = vertical ? rows : cols;
+    for (let i = -across; i <= across; i++) {
+      const bounds = vertical
+        ? { x: i - r, y: -along - 1, w: size, h: 2 * along + 2 }
+        : { x: -along - 1, y: i - r, w: 2 * along + 2, h: size };
+      rectangles.push({ ...bounds, vertical, ink: ink(i, vertical) });
     }
   }
 
-  // A float is the uninterrupted span above one or more other ribbons.
-  // Shade it as one arch, including across the gaps in a basket pair.
+  // Start and finish each gradient at a physical ribbon edge. Separate
+  // gradients meeting in open space leave a hairline after antialiasing.
+  // A zero span is the narrow gap between two consecutive underpasses.
   for (const vertical of [false, true]) {
     const across = vertical ? cols : rows;
     const along = vertical ? rows : cols;
     for (let i = -across; i <= across; i++) {
       const above = (j: number) => vertical ? !over(i, j) : over(j, i);
-      for (let j = -along; j <= along; j++) {
-        if (!above(j)) continue;
-        const start = j;
-        while (j < along && above(j + 1)) j++;
-        const length = j - start + 1;
-        const bounds = vertical
-          ? { x: i - r, y: start - 0.5, w: size, h: length }
-          : { x: start - 0.5, y: i - r, w: length, h: size };
-        if (!vertical) rectangles.push({ ...bounds, vertical, ink: ink(i, false) });
-        if (weave.depth) rectangles.push({ ...bounds, vertical, ink: 'crest' });
+      let left = -along;
+      while (above(left)) left--;
+      while (left < along) {
+        let right = left + 1;
+        while (above(right)) right++;
+        const span = right - left - 1;
+        if (!vertical && span) {
+          rectangles.push({ x: left + 0.5, y: i - r, w: span, h: size, vertical, ink: ink(i, false) });
+        }
+        if (weave.depth) {
+          const length = right - left - size;
+          const bounds = vertical
+            ? { x: i - r, y: left + r, w: size, h: length }
+            : { x: left + r, y: i - r, w: length, h: size };
+          rectangles.push({ ...bounds, vertical, span });
+        }
+        left = right;
       }
     }
   }

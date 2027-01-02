@@ -26,24 +26,43 @@ function ribbon(ink: string, depth: number, trim: number): Stop[] {
   ];
 }
 
-function paints(config: Weave2DConfig) {
-  const { width, depth, trim } = config.weave;
+function shading(span: number, width: number, depth: number): Stop[] {
   const gap = (1 - width) / 2;
-  const bend = depth * 0.27;
-  const crest: Stop[] = [
-    [0, '#000', bend], [0.16, '#000', depth * 0.045], [0.3, '#000', 0],
-    [0.64, '#000', 0], [0.85, '#000', depth * 0.09], [1, '#000', bend]
-  ];
-  const shadow: Stop[] = [
-    [0, '#000', bend], [gap * 0.65, '#000', depth * 0.42], [gap, '#000', depth * 0.67],
-    [1 - gap, '#000', depth * 0.86], [1 - gap * 0.55, '#000', depth * 0.58], [1, '#000', bend]
-  ];
-  const palette = config.colors.length ? config.colors : [config.backgroundColor];
-  return [shadow, crest, ...palette.map(color => ribbon(color, depth, trim))];
+  const edge = gap / (span + 2 * gap);
+  const crest = 1 - 2 * edge;
+  const stops: Stop[] = [];
+  function shade(t: number, amount: number) {
+    stops.push([t, '#000', depth * amount]);
+  }
+  shade(0, 0.86);
+  shade(edge * 0.55, 0.58);
+  shade(edge, 0.27);
+  if (span) {
+    shade(edge + crest * 0.16, 0.045);
+    shade(edge + crest * 0.3, 0);
+    shade(edge + crest * 0.64, 0);
+    shade(edge + crest * 0.85, 0.09);
+    shade(1 - edge, 0.27);
+  }
+  shade(1 - edge * 0.65, 0.42);
+  shade(1, 0.67);
+  return stops;
 }
 
-const paintIndex = (rect: Rectangle) => typeof rect.ink === 'number' ? rect.ink + 2 : rect.ink === 'shadow' ? 0 : 1;
-const alongX = (rect: Rectangle) => rect.vertical !== (typeof rect.ink !== 'number');
+function paints(config: Weave2DConfig, rectangles: Rectangle[]) {
+  const { width, depth, trim } = config.weave;
+  const palette = config.colors.length ? config.colors : [config.backgroundColor];
+  const stops = new Map<string, Stop[]>();
+  for (const rect of rectangles) {
+    const id = paintId(rect);
+    if (stops.has(id)) continue;
+    stops.set(id, 'ink' in rect ? ribbon(palette[rect.ink], depth, trim) : shading(rect.span, width, depth));
+  }
+  return stops;
+}
+
+const paintId = (rect: Rectangle) => 'ink' in rect ? 'r' + rect.ink : 's' + rect.span;
+const alongX = (rect: Rectangle) => rect.vertical === ('ink' in rect);
 
 export function renderWeave2DToCanvas(
   config: Weave2DConfig, canvas = document.createElement('canvas'),
@@ -59,17 +78,17 @@ export function renderWeave2DToCanvas(
   ctx.translate(w / 2, h / 2);
   ctx.rotate(angle);
   ctx.translate(dx, dy);
-  const stops = paints(config);
+  const stops = paints(config, rectangles);
   const gradients = new Map<string, CanvasGradient>();
   for (const rect of rectangles) {
     const { x, y, w, h } = rect;
     const horizontal = alongX(rect);
-    const index = paintIndex(rect);
+    const index = paintId(rect);
     const key = index + (horizontal ? 'x' + x + '/' + w : 'y' + y + '/' + h);
     let gradient = gradients.get(key);
     if (!gradient) {
       gradient = ctx.createLinearGradient(x, y, horizontal ? x + w : x, horizontal ? y : y + h);
-      for (const [at, color, alpha] of stops[index]) {
+      for (const [at, color, alpha] of stops.get(index)!) {
         gradient.addColorStop(at, alpha === 1 ? color : 'rgba(0,0,0,' + alpha + ')');
       }
       gradients.set(key, gradient);
@@ -82,14 +101,14 @@ export function renderWeave2DToCanvas(
 
 export function generateWeave2DSVG(config: Weave2DConfig) {
   const { w, h, dx, dy, rectangles } = weaveLayout(config);
-  const defs = paints(config).map((list, index) => {
+  const defs = Array.from(paints(config, rectangles), ([index, list]) => {
     const stops = list.map(([at, color, alpha]) =>
       `<stop offset="${at}" stop-color="${color}" stop-opacity="${alpha}"/>`).join('');
     return `<linearGradient id="x${index}">${stops}</linearGradient><linearGradient id="y${index}" x2="0" y2="1">${stops}</linearGradient>`;
   }).join('');
   const body = rectangles.map(rect => {
     const { x, y, w, h } = rect;
-    const id = (alongX(rect) ? 'x' : 'y') + paintIndex(rect);
+    const id = (alongX(rect) ? 'x' : 'y') + paintId(rect);
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${config.width}" height="${config.height}" viewBox="0 0 ${w} ${h}">
