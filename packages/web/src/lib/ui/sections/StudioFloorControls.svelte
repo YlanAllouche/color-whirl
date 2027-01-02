@@ -39,7 +39,7 @@
         </label>
       {/each}
       <p>{config.camera.elevation <= 0
-        ? 'Raise camera elevation above 0° to see the floor. Try 25° and zoom out.'
+        ? 'Set Camera → Tilt above 0° to see the floor. Try 25° and zoom out.'
         : 'At 0% the floor touches the lowest point. Lower it to let the shape float.'}</p>
     {/if}
   </div>
