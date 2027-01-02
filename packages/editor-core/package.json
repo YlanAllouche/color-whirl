@@ -14,7 +14,7 @@
     }
   },
   "scripts": {
-    "build": "node build.mjs",
+    "build": "pnpm --dir ../web exec svelte-kit sync && node build.mjs",
     "dev": "node -e \"console.log('editor-core uses source exports')\""
   },
   "dependencies": {
