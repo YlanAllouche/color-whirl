@@ -47,7 +47,7 @@ export const examples = variations.map(([slug, title, look, label, path, value])
   const original = parent[key];
   if (typeof original !== typeof value || original === value) throw Error('Invalid example ' + look + ' ' + path);
   parent[key] = value;
-  const { originalCaption, also, name, caption, edits } = remixes[slug];
+  const { originalCaption, also, name, caption, tip, edits } = remixes[slug];
   const related = also.map(([name, caption]) => {
     if (readLook(name).type !== recipe.type) throw Error('Wrong wallpaper type for ' + name);
     return { name, caption };
@@ -55,7 +55,7 @@ export const examples = variations.map(([slug, title, look, label, path, value])
   if (related.length !== 2 || new Set([look, name, ...related.map(r => r.name)]).size !== 4)
     throw Error('Expected four different looks for ' + slug);
 
-  const remix = { name, caption, edits, recipe: remixRecipe(recipe, edits) };
+  const remix = { name, caption, tip, edits, recipe: remixRecipe(recipe, edits) };
   const normalized = pruneWallpaperConfigForType(normalizeWallpaperConfig(remix.recipe));
   if (!isDeepStrictEqual(normalized, remixRecipe(normalized, edits)))
     throw Error('Remix settings outside the supported range for ' + slug);
@@ -67,7 +67,7 @@ function remixRecipe(original, edits) {
   const result = structuredClone(original);
   function apply(target, patch) {
     for (const [key, value] of Object.entries(patch)) {
-      if (typeof value === 'object' && !Array.isArray(value)) {
+      if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
         apply(target[key] ??= {}, value);
       } else target[key] = value;
     }

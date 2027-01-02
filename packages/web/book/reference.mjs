@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { DEFAULT_CONFIG_BY_TYPE, encodeAppStateToBase64Url, normalizeWallpaperConfig } from '@wallpaper-maker/core';
 import { examples, gallery } from './examples.mjs';
 
@@ -59,43 +59,90 @@ export function navigation(name) {
   }).join('');
 }
 
-export function wallpaperIndex() {
+const thumbnail = name => new URL('thumbnails/' + encodeURIComponent(name) + '.webp', gallery);
+const artwork = name => new URL('artwork/' + encodeURIComponent(name) + '.webp', gallery);
+const lookQuery = name => 'look=' + encodeURIComponent(name);
+const configQuery = c => 'cfg=' + encodeAppStateToBase64Url({ v: 1, c, f: 'png', m: 'raster' });
+
+export function wallpaperIndex(output) {
+  mkdirSync(new URL('thumbs/', output));
   const grids = dimensions.map(({ label, entries }) => {
-    const cards = entries.map(({ slug, title, look }) =>
-      `<a href="${page(slug)}"><img src="images/${slug}/original.webp" alt="${escape(look)}" width="960" height="540">${escape(title)}</a>`);
+    const cards = entries.map(({ slug, title, look, related }) => {
+      const names = [look, ...related.map(r => r.name)];
+      const previews = names.map(name => {
+        const src = 'thumbs/' + encodeURIComponent(name) + '.webp';
+        copyFileSync(thumbnail(name), new URL(src, output));
+        return `<img src="${src}" alt="${escape(name)}" loading="lazy" width="320" height="180">`;
+      });
+      return `<a href="${page(slug)}"><span class="triptych">${previews.join('')}</span>${escape(title)}</a>`;
+    });
     return `<h2 id="${label.toLowerCase()}">${label} wallpapers</h2><div class="grid">${cards.join('')}</div>`;
   });
   return `<h1>Wallpaper types</h1>
-    <p>Pick a design to compare settings and open either version in the editor.</p>
+    <p>Choose a type, then open any of its four looks in the editor.</p>
     <nav aria-label="Shortcuts"><a href="#2d">2D wallpapers</a><a href="#3d">3D wallpapers</a>
     <a href="./editor.html">Editor basics</a></nav>${grids.join('')}`;
 }
 
-export function comparison(example, output) {
-  const { slug, look, label, recipe, changed, path, original, value } = example;
+function editorLink(src, query, alt, label) {
+  return `<a href="${editor}?${query}" target="_blank" rel="noopener noreferrer">
+    <img src="${src}" width="960" height="540" alt="${escape(alt)}">${label}</a>`;
+}
+
+export function showcase(example, output) {
+  const { slug, look, originalCaption, related, remix, label, recipe, changed, path, original, value } = example;
   const config = normalizeWallpaperConfig(changed);
   if (path.split('.').reduce((obj, key) => obj[key], config) !== value) {
     throw Error('Invalid example setting ' + path + ' for ' + look);
   }
+
   const dest = new URL('images/' + slug + '/', output);
   mkdirSync(dest, { recursive: true });
-  copyFileSync(new URL('artwork/' + encodeURIComponent(look) + '.webp', gallery), new URL('original.webp', dest));
-  copyFileSync(new URL('../../../docs/examples/' + slug + '.webp', import.meta.url), new URL('variant.webp', dest));
-  const cfg = encodeAppStateToBase64Url({ v: 1, c: changed, f: 'png', m: 'raster' });
-  const image = (file, setting, query) => {
-    const display = setting === true ? 'On' : setting === false ? 'Off' : String(setting);
-    const src = 'images/' + slug + '/' + file + '.webp';
-    return `<a href="${editor}?${query}" target="_blank" rel="noopener noreferrer">
-      <img src="${src}" width="960" height="540" alt="${escape(look)}">
-      ${escape(label)} <strong>${escape(display)}</strong></a>`;
+  const save = (source, file) => {
+    copyFileSync(source, new URL(file, dest));
+    return 'images/' + slug + '/' + file;
   };
-  return `<figure><div class="pair">${image('original', original, 'look=' + encodeURIComponent(look))}
-    ${image('variant', value, 'cfg=' + cfg)}</div>
-    <figcaption>${escape(look)} · Seed ${recipe.seed} · Open either image in the editor</figcaption></figure>`;
+  const base = save(artwork(look), 'original.webp');
+  const variant = save(new URL('../../../docs/examples/' + slug + '.webp', import.meta.url), 'variant.webp');
+  const custom = save(new URL('../../../docs/examples/remixes/' + slug + '.webp', import.meta.url), 'remix.webp');
+  const tile = (src, name, caption, query = lookQuery(name)) => editorLink(src, query, caption,
+    `<strong>${escape(name)}</strong> <span aria-hidden="true">${escape(caption)}</span>`);
+  const extra = related.map(({ name, caption }) => {
+    // Pages renders the whole gallery. A clean checkout only has the featured artwork.
+    const file = encodeURIComponent(name) + '.webp';
+    const src = existsSync(artwork(name)) ? save(artwork(name), file) : 'thumbs/' + file;
+    return tile(src, name, caption);
+  });
+  const display = setting => {
+    if (typeof setting === 'boolean') return setting ? 'On' : 'Off';
+    if (path.endsWith('Deg')) return setting + '°';
+    return escape(String(setting));
+  };
+  const settingLabel = v => `${escape(label)} <strong>${display(v)}</strong>`;
+
+  return `<figure class="showcase">
+    <div class="looks">
+      ${tile(base, look, originalCaption)}
+      ${tile(custom, remix.name, remix.caption, configQuery(remix.recipe))}
+      ${extra.join('')}
+    </div>
+    <figcaption><strong>From ${escape(look)} to ${escape(remix.name)}</strong> · ${escape(remix.tip)}</figcaption>
+  </figure>
+  <details class="compare">
+    <summary>Compare ${escape(label)} · ${display(original)} vs ${display(value)}</summary>
+    <div class="pair">
+      ${editorLink(base, lookQuery(look), look, settingLabel(original))}
+      ${editorLink(variant, configQuery(changed), look, settingLabel(value))}
+    </div>
+    <p>${escape(look)} · Seed ${recipe.seed} · All other settings stay fixed.</p>
+  </details>`;
 }
 
-export function recipeDetails({ look, recipe, path }) {
+export function recipeDetails({ look, recipe, path, remix }) {
   return `<details class="recipe"><summary>${escape(look)} recipe</summary>
     <p>The comparison changes <code>${escape(path)}</code>. Here are the original settings.</p>
-    <pre><code>${escape(JSON.stringify(recipe, null, 2))}</code></pre></details>`;
+    <pre><code>${escape(JSON.stringify(recipe, null, 2))}</code></pre></details>
+  <details class="recipe changes"><summary>Changes for ${escape(remix.name)}</summary>
+    <p>Apply these fields to ${escape(look)}. Keep the other settings unchanged.</p>
+    <pre><code>${escape(JSON.stringify(remix.edits, null, 2))}</code></pre></details>`;
 }

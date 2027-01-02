@@ -7,16 +7,18 @@ Add a Markdown file under `docs/`. Use one title and unique level-two headings. 
 ## Add a wallpaper type
 
 1. Add one entry to `variations` in `examples.mjs`. Choose a gallery look, a visible setting, its recipe path and one new value. The slug matches the Markdown filename. The index and navigation use the recipe type.
-2. Explain the change in a sentence. Group the other controls by what people can do with them. Link to shared controls instead of repeating them.
-3. Render both images at the same size from the repository root. For example, to update Sheets with ImageMagick 7.1.2-29 and Chromium installed, run
+2. In `remixes.mjs`, use the same slug to name two contrasting gallery looks and describe a fourth look. Change several shape, color or lighting settings together in `edits`. Nested fields override the original recipe and arrays replace whole arrays. Keep the seed fixed.
+3. Explain the change in a sentence. Group the other controls by what people can do with them. Link to shared controls instead of repeating them.
+4. Render the comparison and remix at the same size from the repository root. For example, to update Sheets with ImageMagick 7.1.2-29 and Chromium installed, run
 
 ```sh
 pnpm build:cli
 node scripts/gallery.mjs --artwork Cobalt
 node packages/web/book/render-examples.mjs sheets
+node packages/web/book/render-examples.mjs --remix sheets
 ```
 
-Inspect and commit the original under `packages/web/src/lib/gallery/artwork/` and the variant under `docs/examples/`. Leave the gallery thumbnails alone.
+Inspect and commit the original under `packages/web/src/lib/gallery/artwork/` and both variants under `docs/examples/` and `docs/examples/remixes/`. Leave gallery thumbnails alone. The index uses them for quick loading. Guides use large artwork when available and fall back to thumbnails for related looks in a clean checkout.
 
 ## Verify
 
