@@ -1,3 +1,4 @@
+import { backgroundSampler } from './background.js';
 import type { Moire2DConfig, MoireGrid } from '../types.js';
 import { createRng } from '../config/randomize/rng.js';
 
@@ -70,8 +71,9 @@ function sampler(config: Moire2DConfig, width: number, height: number) {
   const crossA = a.pattern === 'mesh' ? grating(a, bend, stepX, stepY, true) : null;
   const crossB = b.pattern === 'mesh' ? grating(b, bend, stepX, stepY, true) : null;
   const left = { phase: 0, dx: 0, dy: 0 }, right = { ...left };
-  const bg = rgb(config.backgroundColor);
-  const colors = config.colors.length ? config.colors.map(rgb) : [bg];
+  const solid = rgb(config.backgroundColor);
+  const gradient = config.backgroundGradient && backgroundSampler(config.backgroundGradient, width, height);
+  const colors = config.colors.length ? config.colors.map(rgb) : [solid];
 
   function sample(x: number, y: number) {
     first(x, y, left);
@@ -90,6 +92,7 @@ function sampler(config: Moire2DConfig, width: number, height: number) {
       for (let i = 0; i < width; i++) {
         const x = (i + 0.5 - width / 2) * stepX + originX;
         const value = sample(x, y);
+        const bg = gradient ? gradient(i + 0.5, j + 0.5) : solid;
         const t = Math.min(1, Math.max(0, 0.5 + x / 2300 + y / 2000)) * (colors.length - 1);
         const stop = Math.floor(t);
         const from = colors[stop], to = colors[stop + 1] ?? from;

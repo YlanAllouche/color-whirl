@@ -1,3 +1,4 @@
+import { updateSceneBackground, disposeSceneBackground } from '../scene-background.js';
 import { updateGradientEnvironment } from '../gradient-environment.js';
 import { addSceneLighting } from '../studio.js';
 import * as THREE from 'three';
@@ -62,6 +63,7 @@ export function createSpheres3DScene(
   (renderer as any).physicallyCorrectLights = true;
 
   renderer.setClearColor(new THREE.Color(config.backgroundColor), 1);
+  updateSceneBackground(scene, config);
   renderer.setSize(config.width, config.height);
 
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 1;
@@ -753,6 +755,7 @@ export function renderSpheres3DToCanvas(config: Spheres3DConfig, canvas?: HTMLCa
   const { scene, camera, renderer } = createSpheres3DScene(config, { canvas, preserveDrawingBuffer: true, pixelRatio: 1 });
   renderWithOptionalBloom({ renderer, scene, camera, width: config.width, height: config.height, bloom: config.bloom });
   (scene.userData as any).__wmDisposeCollisionMasking?.();
+  disposeSceneBackground(scene);
   (scene.userData as any).__wmDisposeProceduralEnvironment?.();
   delete (scene.userData as any).__wmDisposeProceduralEnvironment;
   return renderer.domElement;

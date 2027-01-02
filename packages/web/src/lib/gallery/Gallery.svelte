@@ -1,8 +1,9 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { PreviewMode, WallpaperConfig, WallpaperType } from '@wallpaper-maker/core';
-  import { readLocalStorageJson, writeLocalStorageJson } from '$lib/ui/prefs/storage';
-  import { dimension, looks, typeNames, wallpaperTypes, readRecipe, type ApplyMode } from './catalog';
+  import { filterLooks, readFavorites, tabs, toggleFavorite } from './browse';
+  import { readRecipe } from './readRecipe';
+  import { dimension, typeNames, wallpaperTypes, type ApplyMode } from './catalog';
 
   let { apply, loadFile }: {
     apply: (recipe: WallpaperConfig, mode: ApplyMode) => void;
@@ -17,18 +18,11 @@
   let type = $state<WallpaperType | ''>('');
   let filter = $state('All');
   let mode = $state<ApplyMode>('look');
-  const favoritesKey = 'ui.gallery.favorites';
   let favorites = $state<string[]>([]);
-  let results = $derived(looks.filter(({recipe:r, name}) =>
-    (!type || r.type === type) &&
-    (filter === 'All' || filter === dimension(r.type) || (filter === 'Favorites' && favorites.includes(name))) &&
-    [name, typeNames[r.type], r.type, dimension(r.type), r.type === 'sheets3d' ? r.sheets.form : '',
-      dimension(r.type) === '3D' ? r.texture : ''].join(' ').toLowerCase().includes(query.trim().toLowerCase())
-  ));
+  let results = $derived(filterLooks(type, filter, query, favorites));
 
   export async function open(current?: WallpaperType) {
-    const stored = readLocalStorageJson<string[]>(favoritesKey);
-    favorites = Array.isArray(stored) ? stored : [];
+    favorites = readFavorites();
     type = current ?? '';
     mode = 'look';
     filter = 'All';
@@ -36,11 +30,6 @@
     dialog.showModal();
     await tick();
     scroll.scrollTop = 0;
-  }
-
-  function star(name: string) {
-    favorites = favorites.includes(name) ? favorites.filter(n => n !== name) : [...favorites, name];
-    writeLocalStorageJson(favoritesKey, favorites);
   }
 
   async function importFile() {
@@ -69,7 +58,7 @@
   </div>
   <div class="filters">
     <div class="tabs">
-      {#each ['All', '2D', '3D', 'Favorites'] as tab}
+      {#each tabs as tab}
         <button type="button" aria-pressed={filter === tab} onclick={() => { filter = tab; type = ''; scroll.scrollTop = 0; }}>{tab}</button>
       {/each}
     </div>
@@ -90,7 +79,7 @@
           <strong>{look.name}</strong>
           <small>{typeNames[look.recipe.type]} · {dimension(look.recipe.type)}</small>
         </button>
-        <button type="button" class="star" aria-label={'Favorite ' + look.name} title="Favorite" aria-pressed={favorites.includes(look.name)} onclick={() => star(look.name)}>
+        <button type="button" class="star" aria-label={'Favorite ' + look.name} title="Favorite" aria-pressed={favorites.includes(look.name)} onclick={() => favorites = toggleFavorite(favorites, look.name)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.3.9-4.5 4.5 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.5 6.3-.9Z"/></svg>
         </button>
       </div>

@@ -2,7 +2,7 @@
 // baselines live together. Never replace a baseline during verification.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile, readdir, mkdir, mkdtemp, rm, copyFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, mkdtemp, rm, copyFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalizeWallpaperConfig, pruneWallpaperConfigForType } from '../packages/core/dist/index.js';
@@ -23,6 +23,9 @@ function imageCommand(command, args) {
 const base = 'packages/web/src/lib/gallery';
 const args = process.argv.slice(2);
 const update = args.includes('--update');
+const artwork = args.includes('--artwork');
+if (artwork && update) throw Error('Generate artwork separately from regression baselines.');
+if (artwork) await mkdir(base + '/artwork', { recursive: true });
 const selected = args.filter(a => !a.startsWith('--'));
 const destination = process.env.GALLERY_OUTPUT || await mkdtemp(join(tmpdir(), 'colorwhirl-'));
 await mkdir(destination, {recursive:true});
@@ -45,6 +48,7 @@ const total = jobs.length;
 const renderTimeoutMs = 5 * 60_000;
 const cliTimeoutMs = renderTimeoutMs + 60_000;
 let failures = 0;
+let artworkBytes = 0;
 async function worker() {
   while (jobs.length) {
     const file = jobs.shift();
@@ -63,6 +67,15 @@ async function worker() {
         env: { ...process.env, COLORWHIRL_RENDER_TIMEOUT_MS: String(renderTimeoutMs) },
         timeout: cliTimeoutMs
       });
+      if (artwork) {
+        const output = base + '/artwork/' + name + '.webp';
+        await imageCommand('convert', [png, '-resize', '960x540>', '-strip', '-quality', '82', output]);
+        const { size } = await stat(output);
+        artworkBytes += size;
+        console.log(name, size, 'bytes');
+        if (!process.env.GALLERY_OUTPUT) await rm(png);
+        continue;
+      }
       await imageCommand('convert', [png,'-resize','320x180','-strip','-quality','85',candidate]);
       if (update) {
         await copyFile(candidate, baseline);
@@ -83,7 +96,8 @@ async function worker() {
   }
 }
 await Promise.all([worker(), worker()]);
-console.log(total, 'renders,', failures, 'failed or above 1% error');
+if (artwork) console.log(total, 'wallpapers,', artworkBytes, 'bytes,', failures, 'failed');
+else console.log(total, 'renders,', failures, 'failed or above 1% error');
 if (process.env.GALLERY_OUTPUT || failures) console.log('Renders in', destination);
 else await rm(destination, {recursive:true, force:true});
 if (failures) process.exitCode = 1;

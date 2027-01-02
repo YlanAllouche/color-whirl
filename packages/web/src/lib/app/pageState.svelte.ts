@@ -1,5 +1,6 @@
 import { cloneTextureParams } from '$lib/app/config/materials';
-import { onMount, untrack } from 'svelte';
+import { urlWriterKey, type UrlWriter } from './url/writer';
+import { getContext, onMount, untrack } from 'svelte';
 import { HybridLighting } from '$lib/basic3d/hybrid-lighting';
 import { SheetLighting } from '$lib/basic3d/sheet-lighting';
 import { looks, type ApplyMode } from '$lib/gallery/catalog';
@@ -115,6 +116,7 @@ export type PageState = ReturnType<typeof createPageState>;
 export type EditorCoreMode = 'embedded' | 'standalone';
 
 export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?: WallpaperConfig | null } = {}) {
+  const write = getContext<UrlWriter | undefined>(urlWriterKey);
   const embedded = options.mode === 'embedded';
   const state = $state({
     config: options.initialRecipe ? normalizeWallpaperConfig(options.initialRecipe) : cloneDefaultConfig() as WallpaperConfig,
@@ -419,14 +421,15 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
   }
 
   function applyLook(recipe: WallpaperConfig, mode: ApplyMode) {
-    const { width, height, colors, backgroundColor } = state.config;
+    const { width, height, colors, backgroundColor, backgroundGradient } = state.config;
     if (mode === 'colors') {
       markNextUrlWriteAsPush();
       replaceColors([...recipe.colors]);
       state.config.backgroundColor = recipe.backgroundColor;
+      state.config.backgroundGradient = recipe.backgroundGradient;
       return;
     }
-    const palette = mode === 'shape' ? { colors: [...colors], backgroundColor } : {};
+    const palette = mode === 'shape' ? { colors: [...colors], backgroundColor, backgroundGradient } : {};
     loadRecipe({ ...recipe, ...palette, width, height }, savedMode());
   }
 
@@ -649,6 +652,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       (next as any).palette = { overrides: nextOverrides };
     }
     next.backgroundColor = current.backgroundColor;
+    if (current.backgroundGradient) next.backgroundGradient = current.backgroundGradient;
     next.texture = current.texture;
     next.textureParams = cloneTextureParams(current.textureParams);
     (next as any).voronoi = {
@@ -1107,13 +1111,15 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     if (!state.urlSyncEnabled) return;
     if (embedded || typeof window === 'undefined') return;
 
+    // Pruning skips absent optional keys. Track the first gradient edit as well.
+    void state.config.backgroundGradient;
     const cfg = encodeCfgParam(getAppState());
     const url = new URL(window.location.href);
     const mode = pendingUrlWriteMode;
     pendingUrlWriteMode = 'replace';
     if (shouldSkipUrlUpdate(url, cfg)) return;
 
-    return scheduleWriteCfgInUrl(cfg, { debounceMs: mode === 'push' ? 0 : 120, mode });
+    return scheduleWriteCfgInUrl(cfg, { debounceMs: mode === 'push' ? 0 : 120, mode, write });
   });
 
   $effect(() => {

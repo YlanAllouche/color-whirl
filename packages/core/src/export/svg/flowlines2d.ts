@@ -10,7 +10,7 @@ export function generateFlowlines2DSVG(config: Extract<WallpaperConfig, { type: 
   const strokeW = Math.max(0.05, Number(flow.stroke?.widthPx) || 1);
   const strokeOpacity = clamp01(Number(flow.stroke?.opacity) || 0);
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   if (!(strokeOpacity > 0) || !(strokeW > 0)) {
     svg += svgEnd();
     return svg;

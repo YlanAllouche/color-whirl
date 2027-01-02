@@ -36,7 +36,7 @@ export function generateCircles2DSVG(config: Extract<WallpaperConfig, { type: 'c
       ? ` stroke="${config.circles.stroke.color}" stroke-width="${strokeW}" stroke-opacity="${strokeOpacity}" stroke-linejoin="round"`
       : '';
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
 
   if (config.circles.mode === 'grid') {
     const grid = Math.max(1, Math.round(Math.sqrt(count)));

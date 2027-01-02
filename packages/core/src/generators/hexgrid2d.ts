@@ -1,3 +1,4 @@
+import { backgroundPaint } from './background.js';
 import type {
   HexGrid2DConfig,
   HexColorWeightsPreset,
@@ -343,7 +344,7 @@ export function renderHexGrid2DToCanvas(config: HexGrid2DConfig, canvas?: HTMLCa
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, c.width, c.height);
 
   const cells = enumerateCells(config);

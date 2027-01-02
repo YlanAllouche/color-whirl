@@ -82,7 +82,7 @@ export function generateDiamondGrid2DSVG(config: Extract<WallpaperConfig, { type
       ? ` stroke="${strokeColor}" stroke-opacity="${strokeOpacity.toFixed(3)}" stroke-width="${sw}" stroke-linejoin="${strokeJoin}"`
       : '';
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
 
   for (let v = v0; v <= v1; v++) {
     for (let u = u0; u <= u1; u++) {

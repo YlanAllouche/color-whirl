@@ -6,8 +6,10 @@ const output = new URL('../static/book/', import.meta.url);
 const editor = 'https://ylanallouche.github.io/color-whirl/';
 const chapters = new Map([
   ['gallery', 'Editing guide'],
+  ['render-version', 'Recipe compatibility'],
   ['packing', 'Packing'],
   ['relief', 'Relief'],
+  ['gradient-backgrounds', 'Gradient backgrounds'],
   ['embedding', 'Embed the editor'],
   ['brushed-titanium', 'Brushed titanium'],
   ['rendering', 'Reference scenes'],
@@ -85,7 +87,7 @@ for (const [name, title] of chapters) {
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header><a href="./index.html"><img src="../favicon.svg" width="36" height="36" alt=""> ColorWhirl Book</a>
-<a href="../" target="_blank" rel="noopener noreferrer">Open editor ↗</a></header>
+<a href="../?editor" target="_blank" rel="noopener noreferrer">Open editor ↗</a></header>
 <div class="layout">
 <nav aria-label="Chapters"><strong>Chapters</strong>${nav}</nav>
 <main id="content">
