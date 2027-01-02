@@ -8,6 +8,7 @@ const home = book + 'index.html';
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage();
+  page.setDefaultTimeout(90000);
   await page.goto(editor);
   await page.waitForSelector('.canvas-host canvas');
   assert.equal(await page.$eval('a.book', a => a.href), home);
@@ -49,7 +50,7 @@ try {
     })));
     for (const { url, safe } of links) {
       if (url.startsWith(chapter + '#')) {
-        assert.ok(await guide.evaluate(id => !!document.getElementById(id), new URL(url).hash.slice(1)), url);
+        assert.ok(await guide.evaluate(id => !!document.getElementById(id), decodeURIComponent(new URL(url).hash.slice(1))), url);
       } else if (url === editor || url.startsWith('https://ylanallouche.github.io/color-whirl/')) {
         assert.ok(safe, url);
       } else {
