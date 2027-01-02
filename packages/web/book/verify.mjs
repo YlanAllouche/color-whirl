@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import puppeteer from 'puppeteer';
 import {
   decodeAppStateFromBase64Url, DEFAULT_CONFIG_BY_TYPE, MATERIAL_PRESETS, normalizeWallpaperConfig, resolveRenderVersion
 } from '@wallpaper-maker/core';
 import { examples } from './examples.mjs';
+
+// A new palette counts as one setting, however many swatches change.
+function changedSettings(before, edits) {
+  let count = 0;
+  for (const [key, value] of Object.entries(edits)) {
+    if (value && typeof value === 'object' && !Array.isArray(value))
+      count += changedSettings(before?.[key], value);
+    else if (!isDeepStrictEqual(before?.[key], value)) count++;
+  }
+  return count;
+}
 
 assert.ok(process.env.EDITOR_URL, 'Set EDITOR_URL to the preview including its base path');
 const editor = process.env.EDITOR_URL.replace(/\/?$/, '/');
@@ -46,6 +58,9 @@ try {
   assert.deepEqual(cards, examples.map(e => book + e.slug + '.html'));
   assert.deepEqual(new Set(examples.map(e => e.recipe.type)), new Set(Object.keys(DEFAULT_CONFIG_BY_TYPE)));
   assert.ok(cards.every(url => chapters.includes(url)));
+  const previews = await guide.$$eval('.grid a', links =>
+    links.map(a => [...a.querySelectorAll('img')].map(img => img.alt)));
+  assert.deepEqual(previews, examples.map(e => [e.look, ...e.related.map(r => r.name)]));
   await guide.setJavaScriptEnabled(false);
   assert.equal((await guide.goto(book)).status(), 200);
   assert.ok(await guide.$('main h1'));
@@ -72,9 +87,25 @@ try {
     }
     const example = examples.find(e => chapter === book + e.slug + '.html');
     if (example) {
+      const { look, remix, related } = example;
+      const tiles = await guide.$$eval('.looks a', links => links.map(a => ({
+        url: a.href, label: a.querySelector('strong').textContent, src: a.querySelector('img').src
+      })));
+      assert.deepEqual(tiles.map(t => t.label), [look, remix.name, ...related.map(r => r.name)]);
+      assert.equal(new Set(tiles.map(t => t.src)).size, 4);
+      assert.deepEqual(tiles.map(t => new URL(t.url).searchParams.get('look')),
+        [look, null, ...related.map(r => r.name)]);
+      const edited = decodeAppStateFromBase64Url(new URL(tiles[1].url).searchParams.get('cfg'));
+      assert.deepEqual(edited.c, { ...remix.recipe, renderVersion: resolveRenderVersion(example.recipe.renderVersion) });
+      assert.equal(edited.c.seed, example.recipe.seed);
+      assert.equal(edited.c.type, example.recipe.type);
+      assert.equal(edited.m, 'raster');
+      assert.deepEqual(JSON.parse(await guide.$eval('.changes pre code', el => el.textContent)), remix.edits);
+      await guide.click('.compare summary');
+      assert.ok(await guide.$('.compare[open] .pair'));
       const pair = await guide.$$eval('.pair a', links => links.map(a => a.href));
       assert.equal(pair.length, 2);
-      assert.equal(new URL(pair[0]).searchParams.get('look'), example.look);
+      assert.equal(pair[0], tiles[0].url);
       const state = decodeAppStateFromBase64Url(new URL(pair[1]).searchParams.get('cfg'));
       const c = { ...example.changed, renderVersion: resolveRenderVersion(example.changed.renderVersion) };
       assert.deepEqual(state, { v: 1, c, f: 'png', m: 'raster' }, chapter);
@@ -88,10 +119,15 @@ try {
       assert.equal(parent[key], example.value);
       parent[key] = example.original;
       assert.deepEqual(restored, normalizeWallpaperConfig(saved), chapter);
+      assert.ok(changedSettings(restored, remix.edits) > 1, 'Expected multiple edits for ' + remix.name);
     }
     for (const width of [320, 1280]) {
       await guide.setViewport({ width, height: 800 });
       assert.ok(await guide.evaluate(() => document.documentElement.scrollWidth <= innerWidth), chapter);
+      if (example) {
+        assert.ok(await guide.$$eval('.looks img', images =>
+          images.every(img => img.offsetWidth > 0 && img.offsetTop + img.offsetHeight < innerHeight)), chapter);
+      }
     }
     const links = await guide.$$eval('a', items => items.map(a => ({
       url: a.href, safe: a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')

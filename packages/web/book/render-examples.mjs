@@ -6,16 +6,20 @@ import { generateWallpaper } from '../../cli/dist/generate.js';
 import { normalizeWallpaperConfig } from '@wallpaper-maker/core';
 import { examples } from './examples.mjs';
 
-const output = new URL('../../../docs/examples/', import.meta.url);
+const args = process.argv.slice(2);
+const remix = args[0] === '--remix';
+if (remix) args.shift();
+if (!args.length) throw Error('Specify the wallpaper slugs to render');
+const output = new URL(remix ? '../../../docs/examples/remixes/' : '../../../docs/examples/', import.meta.url);
 mkdirSync(output, { recursive: true });
-for (const slug of process.argv.slice(2)) {
+for (const slug of args) {
   const example = examples.find(entry => entry.slug === slug);
   if (!example) throw Error('Unknown wallpaper ' + slug);
-  const config = normalizeWallpaperConfig(example.changed);
+  const config = normalizeWallpaperConfig(remix ? example.remix.recipe : example.changed);
   const actual = example.path.split('.').reduce((obj, k) => obj[k], config);
-  if (actual !== example.value) throw Error('Setting outside the range for ' + slug);
+  if (!remix && actual !== example.value) throw Error('Setting outside the range for ' + slug);
   const { data } = await generateWallpaper(config, 'png');
   execFileSync('magick', ['png:-', '-resize', '960x540>', '-strip', '-quality', '82',
     fileURLToPath(new URL(slug + '.webp', output))], { input: Buffer.from(data) });
-  console.log(slug, example.label, example.original, example.value);
+  console.log(slug, remix ? example.remix.name : example.label);
 }

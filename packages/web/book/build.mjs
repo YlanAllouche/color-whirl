@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { examples } from './examples.mjs';
-import { chapters, comparison, editor, escape, navigation, page, recipeDetails, wallpaperIndex } from './reference.mjs';
+import { chapters, editor, escape, navigation, page, recipeDetails, showcase, wallpaperIndex } from './reference.mjs';
 import { Marked, Renderer } from 'marked';
 
 const docs = new URL('../../../docs/', import.meta.url);
@@ -21,7 +21,7 @@ for (const [name, title] of chapters) {
     const id = text.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
     if (!id || sections.has(id)) throw new Error('Invalid or duplicate heading in ' + name + ': ' + text);
     sections.set(id, { depth, text });
-    const spread = example && depth === 1 ? comparison(example, output) : '';
+    const spread = example && depth === 1 ? showcase(example, output) : '';
     return `<h${depth} id="${id}">${renderer.parser.parseInline(tokens)}</h${depth}>\n${spread}`;
   };
   renderer.link = token => {
@@ -57,7 +57,7 @@ for (const [name, title] of chapters) {
     return Renderer.prototype.image.call(renderer, token);
   };
   const md = new Marked().setOptions({ renderer });
-  const article = name === 'index' ? wallpaperIndex() : md.parse(readFileSync(new URL(name + '.md', docs), 'utf8'));
+  const article = name === 'index' ? wallpaperIndex(output) : md.parse(readFileSync(new URL(name + '.md', docs), 'utf8'));
   if (name !== 'index' && [...sections.values()].filter(s => s.depth === 1).length !== 1)
     throw Error('Expected one title in ' + name);
   const toc = Array.from(sections, ([id, { depth, text }]) =>
