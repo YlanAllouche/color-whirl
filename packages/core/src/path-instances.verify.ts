@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Color, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Scene, SphereGeometry, Texture } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Scene, SphereGeometry, Texture } from 'three';
 import { PathTracingSceneGenerator } from 'three-gpu-pathtracer';
 import { updateGradientEnvironment } from './generators/gradient-environment.js';
 import { createPathPreviewScene } from './generators/path-environment.js';
@@ -97,6 +97,26 @@ assert.equal((active.scene.children[0].children[0] as Mesh).material, material);
 active.dispose();
 const dense = new InstancedMesh(new SphereGeometry(1, 56, 56), material, 50);
 assert.throws(() => createPathPreviewScene(new Scene().add(dense), off), /300000 triangles/);
+const sparse = new BufferGeometry();
+sparse.setAttribute('position', new BufferAttribute(new Float32Array(3001 * 3), 3));
+sparse.setIndex([0, 1, 2]);
+const vertices = new InstancedMesh(sparse, material, 100);
+assert.throws(() => createPathPreviewScene(new Scene().add(vertices), off), /300000 vertices/);
+const grouped = new InstancedMesh(geometry, [material, material, material], 342);
+assert.throws(() => createPathPreviewScene(new Scene().add(grouped), off), /1024 materials/);
+grouped.count = 1;
+grouped.setColorAt(0, new Color(0.5, 1, 0.75));
+const groups = createPathPreviewScene(new Scene().add(grouped), off);
+const copies = (groups.scene.children[0].children[0] as Mesh).material;
+assert.ok(Array.isArray(copies));
+assert.equal(copies.length, 3);
+for (const copy of copies) {
+  assert.notEqual(copy, material);
+  assert.deepEqual((copy as MeshStandardMaterial).color, original.clone().multiply(new Color(0.5, 1, 0.75)));
+  copy.addEventListener('dispose', () => releases++);
+}
+groups.dispose();
+assert.equal(releases, 5);
 
 const gradient = { ...off, enabled: true, style: 'gradient' } as const;
 const owner = updateGradientEnvironment(source, gradient)!;
