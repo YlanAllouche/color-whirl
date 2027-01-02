@@ -16,6 +16,7 @@ import { createPopsicleConfig } from './popsicle.js';
 import { createMoire2dConfig } from './moire2d.js';
 import { createTopography2dConfig } from './topography2d.js';
 import { createPacking2dConfig } from './packing2d.js';
+import { createWeave2dConfig } from './weave2d.js';
 import { createFluidInk2dConfig } from './fluidink2d.js';
 import { createRidges2dConfig } from './ridges2d.js';
 import { createSpheres3dConfig } from './spheres3d.js';
@@ -87,6 +88,8 @@ export function generateRandomConfigNoPresetsFromSeed(
       return createTopography2dConfig(context);
     case 'packing2d':
       return createPacking2dConfig(context);
+    case 'weave2d':
+      return createWeave2dConfig(context);
     case 'fluidink2d':
       return createFluidInk2dConfig(context);
     case 'ridges2d':

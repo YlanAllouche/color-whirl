@@ -10,6 +10,7 @@ import type {
   Moire2DConfig,
   Topography2DConfig,
   Packing2DConfig,
+  Weave2DConfig,
   Triangles2DConfig
 } from './generators-2d.js';
 import type { PopsicleConfig, Spheres3DConfig, Sheets3DConfig, Liquid3DConfig, Sculpture3DConfig, Relief3DConfig, PaperCut3DConfig, Triangles3DConfig } from './generators-3d.js';
@@ -41,5 +42,6 @@ export type WallpaperConfig =
   | Moire2DConfig
   | Topography2DConfig
   | Packing2DConfig
+  | Weave2DConfig
   | Svg2DConfig
   | Svg3DConfig;

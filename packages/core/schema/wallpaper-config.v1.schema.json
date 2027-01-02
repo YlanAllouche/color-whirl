@@ -41,9 +41,22 @@
         "moire2d",
         "topography2d",
         "packing2d",
+        "weave2d",
         "svg2d",
         "svg3d"
       ]
+    },
+    "weave": {
+      "type": "object",
+      "properties": {
+        "pattern": { "enum": ["plain", "basket", "twill", "chevron"] },
+        "width": { "type": "number", "minimum": 0.2, "maximum": 0.95 },
+        "spacing": { "type": "number", "minimum": 36, "maximum": 320 },
+        "angleDeg": { "type": "number", "minimum": -90, "maximum": 90 },
+        "depth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "trim": { "type": "number", "minimum": 0, "maximum": 1 },
+        "scatter": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
     },
     "packing": {
       "type": "object",

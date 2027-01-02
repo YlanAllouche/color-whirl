@@ -115,6 +115,7 @@ const WIDGET_RANDOMIZE_MAP: Record<string, WidgetRandomizeConfig> = {
   moire2d: { paths: ['moire'], types: ['moire2d'] },
   topography2d: { paths: ['topography'], types: ['topography2d'] },
   packing2d: { paths: ['packing'], types: ['packing2d'] },
+  weave2d: { paths: ['weave'], types: ['weave2d'] },
   ridges2d: {
     paths: ['ridges'],
     types: ['ridges2d']

@@ -2,6 +2,7 @@ import { resolveRenderVersion } from './render-version.js';
 import { normalizeMoire } from './moire.js';
 import { normalizeTopography } from './topography.js';
 import { normalizePacking } from './packing.js';
+import { normalizeWeave } from './weave.js';
 import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin, normalizeTitanium, normalizeVellum } from './materials.js';
 import { normalizeStudio } from './studio.js';
@@ -73,6 +74,7 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   if (base.type === 'moire2d') merged.moire = normalizeMoire(merged.moire, base.moire);
   if (base.type === 'topography2d') merged.topography = normalizeTopography(merged.topography, base.topography);
   if (base.type === 'packing2d') merged.packing = normalizePacking(merged.packing, base.packing);
+  if (base.type === 'weave2d') merged.weave = normalizeWeave(merged.weave, base.weave);
 
   // Back-compat: migrate historical `edges` -> `facades`.
   const legacyEdges = (merged as any).edges;
