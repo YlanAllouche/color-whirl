@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { BubblesConfig, WallpaperConfig } from '../types.js';
-import { clamp, chainOnBeforeCompile } from './utils.js';
+import { addSurfaceWorldPosition, clamp, chainOnBeforeCompile } from './utils.js';
 
 export function applyBubbles(
   material: THREE.Material,
@@ -66,24 +66,7 @@ export function applyBubbles(
       shader.uniforms.wmBubblesSeed = { value: seedBase };
       shader.uniforms.wmBubblesScale = { value: scaleVec };
 
-      const vtxHeader = `\nvarying vec3 wmBubblesWorldPos;\n`;
-      if (shader.vertexShader.includes('#include <common>')) {
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>${vtxHeader}`);
-      } else if (!shader.vertexShader.includes('varying vec3 wmBubblesWorldPos')) {
-        shader.vertexShader = vtxHeader + shader.vertexShader;
-      }
-
-      if (shader.vertexShader.includes('#include <worldpos_vertex>')) {
-        shader.vertexShader = shader.vertexShader.replace(
-          '#include <worldpos_vertex>',
-          `#include <worldpos_vertex>\nwmBubblesWorldPos = worldPosition.xyz;`
-        );
-      } else if (shader.vertexShader.includes('#include <begin_vertex>')) {
-        shader.vertexShader = shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec4 wmWP = modelMatrix * instanceMatrix * vec4(position, 1.0);\n#else\nvec4 wmWP = modelMatrix * vec4(position, 1.0);\n#endif\nwmBubblesWorldPos = wmWP.xyz;`
-        );
-      }
+      addSurfaceWorldPosition(shader);
 
       const fragHeader = `
  uniform int wmBubblesEnabled;
@@ -97,7 +80,6 @@ export function applyBubbles(
  uniform float wmBubblesWallThickness;
  uniform float wmBubblesSeed;
  uniform vec3 wmBubblesScale;
- varying vec3 wmBubblesWorldPos;
 
 float wmHash1(vec3 p) {
   return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123);
@@ -152,7 +134,7 @@ vec3 wmHash3(vec3 p) {
  void wmApplyBubbles(inout vec4 col) {
    if (wmBubblesEnabled == 0) return;
 
-   vec3 p = wmBubblesWorldPos / max(wmBubblesScale, vec3(1e-6));
+   vec3 p = wmSurfaceWorldPos / max(wmBubblesScale, vec3(1e-6));
 
    float sdf = wmBubblesMinSdf(p);
   if (sdf >= 0.0) return;
@@ -191,9 +173,9 @@ vec3 wmHash3(vec3 p) {
     float rim = 1.0 - smoothstep(0.0, t * 0.22, depth);
 
     // Estimate a stable normal from worldpos derivatives (works across materials).
-    vec3 n = normalize(cross(dFdx(wmBubblesWorldPos), dFdy(wmBubblesWorldPos)));
+    vec3 n = normalize(cross(dFdx(wmSurfaceWorldPos), dFdy(wmSurfaceWorldPos)));
     if (!gl_FrontFacing) n = -n;
-    vec3 v = normalize(cameraPosition - wmBubblesWorldPos);
+    vec3 v = normalize(cameraPosition - wmSurfaceWorldPos);
     float ndv = clamp(dot(n, v), 0.0, 1.0);
     float fres = pow(1.0 - ndv, 3.0);
 
