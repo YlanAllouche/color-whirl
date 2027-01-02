@@ -8,6 +8,7 @@ const chapters = new Map([
   ['gallery', 'Editing guide'],
   ['render-version', 'Recipe compatibility'],
   ['packing', 'Packing'],
+  ['weave', 'Weave'],
   ['relief', 'Relief'],
   ['gradient-backgrounds', 'Gradient backgrounds'],
   ['embedding', 'Embed the editor'],
