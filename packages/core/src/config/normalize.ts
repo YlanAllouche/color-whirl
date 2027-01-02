@@ -7,6 +7,7 @@ import { normalizeLiquid } from './liquid.js';
 import { normalizePearlescent, normalizeSatin, normalizeTitanium, normalizeVellum } from './materials.js';
 import { normalizeStudio } from './studio.js';
 import { normalizeGradientEnvironment } from './gradient-environment.js';
+import { normalizeBackgroundGradient } from './background.js';
 import { normalizePaper } from './papercut.js';
 import { normalizeSculpture } from './sculpture.js';
 import { normalizeRelief } from './relief.js';
@@ -52,6 +53,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   const base = cloneJson(DEFAULT_CONFIG_BY_TYPE[type]);
   const merged = deepMerge(base, input ?? {});
   merged.type = type;
+  const background = normalizeBackgroundGradient(merged.backgroundGradient);
+  if (background) merged.backgroundGradient = background;
+  else delete merged.backgroundGradient;
   merged.renderVersion = renderVersion;
   if (merged.texture === 'satin' || merged.textureParams.satin !== undefined) {
     merged.textureParams.satin = normalizeSatin(merged.textureParams.satin);

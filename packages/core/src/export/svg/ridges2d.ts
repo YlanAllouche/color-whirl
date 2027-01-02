@@ -197,7 +197,7 @@ export function generateRidges2DSVG(config: Extract<WallpaperConfig, { type: 'ri
     return clamp01((t - a) / d);
   };
 
-  let svg = svgStart(width, height, backgroundColor);
+  let svg = svgStart(width, height, backgroundColor, config.backgroundGradient);
   if (!(lineOpacity > 0) || !(lineWidth > 0)) {
     svg += svgEnd();
     return svg;

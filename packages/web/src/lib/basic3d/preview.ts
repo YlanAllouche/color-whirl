@@ -1,6 +1,7 @@
 import { createPreviewTracer } from '../preview-tracer';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
+import { drawOverBackground, traceScene } from './path-background';
 import { sceneEnvironment } from './environment-key';
 import type { SheetLighting } from './sheet-lighting';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -23,6 +24,7 @@ import {
   updateVellum,
   updateSoftbox,
   updateGradientEnvironment,
+  updateSceneBackground,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -84,6 +86,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
     textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined, titanium: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
+    backgroundGradient: !!config.backgroundGradient,
     camera: {}
   };
   if (normalized.bloom) {
@@ -239,6 +242,7 @@ export class Basic3DPreview {
     if (!this.renderer || !this.scene || !this.camera) return;
 
     if (!needsBuild && shouldComputeSig) {
+      updateSceneBackground(this.scene, config);
       updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
       const { satin, pearlescent, vellum, titanium } = config.textureParams;
@@ -355,8 +359,8 @@ export class Basic3DPreview {
   }
 
   private getPathKey(config: Basic3DConfig): string {
-    // Stable + cheap enough.
-    return JSON.stringify(config);
+    // The screen-space paint is composited after sampling.
+    return JSON.stringify({ ...config, backgroundGradient: !!config.backgroundGradient });
   }
 
   private async initPathTracer(): Promise<void> {
@@ -383,6 +387,11 @@ export class Basic3DPreview {
     }
 
     configurePathPreview(this.pathTracer);
+    const present = this.pathTracer.renderToCanvasCallback;
+    this.pathTracer.renderToCanvasCallback = (target: THREE.WebGLRenderTarget, renderer: THREE.WebGLRenderer,
+      quad: Parameters<typeof drawOverBackground>[2]) => {
+      if (!drawOverBackground(renderer, this.scene, quad)) present(target, renderer, quad);
+    };
   }
 
   private stopPathTracingLoop(): void {
@@ -435,11 +444,14 @@ export class Basic3DPreview {
       // Legacy style and rotation changes rebuild the scene. Gradient
       // edits update its borrowed environment in place.
       this.pathView ??= createPathPreviewScene(this.scene, config.environment);
-      await this.pathTracer.setSceneAsync(this.pathView.scene, this.camera);
+      await this.pathTracer.setSceneAsync(traceScene(this.pathView.scene), this.camera);
       if (token !== this.pathRenderToken) return;
       this.pathTracer.reset();
     } else if (qualityChanged) {
       this.pathTracer.reset();
+    } else if (config.backgroundGradient && this.pathTracer.samples >= finalPathSamples) {
+      // Present a changed backdrop even after the animation loop has settled.
+      this.pathTracer.renderSample();
     }
 
     if (quality === 'interactive') {

@@ -1,3 +1,4 @@
+import { updateSceneBackground, disposeSceneBackground } from './scene-background.js';
 import { updateGradientEnvironment } from './gradient-environment.js';
 import { updateSoftbox } from './softbox.js';
 import * as THREE from 'three';
@@ -209,6 +210,7 @@ export function createHybridView(
   return {
     canvas: renderer.domElement,
     input: () => createHybridInput(config, scene, camera),
+    updateBackground: (current: HybridConfig) => updateSceneBackground(scene, current),
     updateSoftbox: (lighting: HybridConfig['lighting']) => updateSoftbox(scene, lighting),
     updateGradientEnvironment: (env: HybridConfig['environment']) => updateGradientEnvironment(scene, env),
     draw(width: number, height: number, frame?: HybridFrame) {
@@ -225,6 +227,7 @@ export function createHybridView(
     dispose() {
       maps?.dispose();
       scene.userData.__wmDisposeCollisionMasking?.();
+      disposeSceneBackground(scene);
       scene.userData.__wmDisposeProceduralEnvironment?.();
       scene.traverse(obj => {
         const mesh = obj as THREE.Mesh;

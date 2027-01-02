@@ -4,6 +4,7 @@ import { createSurfaceMaterial } from '../materials.js';
 import { applyOrthographicCameraFromConfig, autoFitOrthographicCameraToBox } from './camera-fit.js';
 import { renderWithOptionalBloom } from './postprocessing.js';
 import { addStudioLights } from './studio.js';
+import { updateSceneBackground, disposeSceneBackground } from './scene-background.js';
 import { updateGradientEnvironment } from './gradient-environment.js';
 import { createProceduralEnvironment } from './triangles3d/utils.js';
 
@@ -28,6 +29,7 @@ export function createMeshScene(
   renderer.setPixelRatio(options?.pixelRatio ?? 1);
   renderer.setSize(config.width, config.height);
   renderer.setClearColor(config.backgroundColor);
+  updateSceneBackground(scene, config);
   renderer.toneMapping = rendering.toneMapping === 'none' ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = rendering.exposure;
   renderer.shadowMap.enabled = shadows.enabled;
@@ -67,6 +69,7 @@ export function createMeshScene(
 
 export function renderMeshScene(config: WallpaperConfig, view: ReturnType<typeof createMeshScene>) {
   renderWithOptionalBloom({ ...view, width: config.width, height: config.height, bloom: config.bloom });
+  disposeSceneBackground(view.scene);
   view.scene.userData.__wmDisposeProceduralEnvironment?.();
   return view.renderer.domElement;
 }

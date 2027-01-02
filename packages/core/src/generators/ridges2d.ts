@@ -1,3 +1,4 @@
+import { backgroundPaint } from './background.js';
 import type { PaletteAssignMode, Ridges2DConfig } from '../types.js';
 
 type Vec2 = { x: number; y: number };
@@ -463,7 +464,7 @@ export function renderRidges2DToCanvas(config: Ridges2DConfig, canvas?: HTMLCanv
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = config.backgroundColor;
+  ctx.fillStyle = backgroundPaint(ctx, config);
   ctx.fillRect(0, 0, c.width, c.height);
 
   const ridges = config.ridges;

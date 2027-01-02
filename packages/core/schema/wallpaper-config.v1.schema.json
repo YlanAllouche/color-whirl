@@ -133,6 +133,27 @@
         }
       }
     },
+    "backgroundGradient": {
+      "type": "object",
+      "required": ["type", "stops"],
+      "properties": {
+        "type": { "enum": ["linear", "radial"] },
+        "angle": { "type": "number", "minimum": 0, "maximum": 360 },
+        "centerX": { "type": "number", "minimum": 0, "maximum": 1 },
+        "centerY": { "type": "number", "minimum": 0, "maximum": 1 },
+        "size": { "type": "number", "minimum": 0.05, "maximum": 2 },
+        "stops": {
+          "type": "array", "minItems": 2, "maxItems": 8,
+          "items": {
+            "type": "object", "required": ["position", "color"],
+            "properties": {
+              "position": { "type": "number", "minimum": 0, "maximum": 1 },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          }
+        }
+      }
+    },
     "backgroundColor": { "type": "string" },
     "texture": { "type": "string", "examples": ["matte", "satin", "pearlescent", "vellum", "titanium", "glossy"] },
     "textureParams": {
