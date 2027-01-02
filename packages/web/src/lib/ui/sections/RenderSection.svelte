@@ -1,5 +1,6 @@
 <script lang="ts">
   import GradientControls from './GradientControls.svelte';
+  import StudioFloorControls from './StudioFloorControls.svelte';
   import LightingControls from './LightingControls.svelte';
   import { GRADIENT_PRESETS, supportsHybrid, type WallpaperConfig } from '@wallpaper-maker/core';
   import type { PreviewRenderMode } from '$lib/popsicle/preview';
@@ -38,7 +39,7 @@
   );
 </script>
 
-<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="environment gradient reflections renderer tone mapping exposure bloom hybrid path traced lighting thickness roughness translucency samples">
+<CollapsiblePanel id="render" title="Render" icon="sparkles" defaultOpen={true} searchKeys="studio floor contact shadow environment gradient reflections renderer tone mapping exposure bloom hybrid path traced lighting thickness roughness translucency samples">
 
   {#if is3DType}
     <label class="control-row slider">
@@ -92,6 +93,7 @@
   {#if (config.type === 'sheets3d' && renderMode === 'path') || (supportsHybrid(config) && renderMode === 'hybrid')}
     <LightingControls {config} />
   {/if}
+  <StudioFloorControls {config} {isLocked} {toggleLock} />
   {#if supportsBloom}
     <details class="control-details">
       <summary class="control-details-summary">Bloom</summary>

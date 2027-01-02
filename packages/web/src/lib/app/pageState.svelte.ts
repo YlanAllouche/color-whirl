@@ -7,6 +7,7 @@ import { looks, type ApplyMode } from '$lib/gallery/catalog';
 import { readLocalStorageBool, writeLocalStorageBool } from '$lib/ui/prefs/storage';
 import {
   DEFAULT_CONFIG_BY_TYPE,
+  supportsStudioFloor,
   UnsupportedRenderVersionError,
   type WallpaperConfig,
   type WallpaperType,
@@ -670,6 +671,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     next.bloom = { ...current.bloom };
     next.collisions = { ...current.collisions, carve: { ...current.collisions.carve } };
     next.lighting = { ...current.lighting, position: { ...current.lighting.position } };
+    if (current.studioFloor && supportsStudioFloor(nextType)) next.studioFloor = { ...current.studioFloor };
     // A 2D recipe carries unused generic camera values. Use the incoming
     // generator's camera when those values would override its opening view.
     if (!current.type.endsWith('2d') && nextType !== 'sheets3d' && nextType !== 'papercut3d' && nextType !== 'liquid3d' && nextType !== 'sculpture3d' && nextType !== 'relief3d' && current.type !== 'sheets3d') {
@@ -1113,6 +1115,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
 
     // Pruning skips absent optional keys. Track the first gradient edit as well.
     void state.config.backgroundGradient;
+    void state.config.studioFloor;
     const cfg = encodeCfgParam(getAppState());
     const url = new URL(window.location.href);
     const mode = pendingUrlWriteMode;

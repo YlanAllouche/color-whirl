@@ -4,6 +4,7 @@
   import { sculptureChoices } from '../inspector/generator/sculptureControls';
   import MaterialPicker from '$lib/ui/sections/MaterialPicker.svelte';
   import { supportsSvgExport } from '$lib/app/config/config';
+  import StudioFloorControls from './StudioFloorControls.svelte';
   import LightingControls from './LightingControls.svelte';
   import BackgroundControls from './BackgroundControls.svelte';
   import PaletteAdjustments from './PaletteAdjustments.svelte';
@@ -58,6 +59,7 @@
       {#if editor.state.renderMode === 'hybrid' || (config.type === 'sheets3d' && editor.state.renderMode === 'path')}
         <LightingControls {config} />
       {/if}
+      <StudioFloorControls {config} isLocked={actions.isLocked} toggleLock={actions.toggleLock} />
     </section>
   {/if}
   <section>
