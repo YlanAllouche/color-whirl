@@ -259,6 +259,7 @@ export const DEFAULT_FILAMENTS3D_CONFIG: Filaments3DConfig = {
   colors: ['#ff855c', '#ffc287', '#db3867', '#683ca9'],
   backgroundColor: '#170d29',
   ...materialPreset('satin', DEFAULT_POPSICLE_CONFIG.textureParams),
+  shadows: { ...DEFAULT_POPSICLE_CONFIG.shadows, enabled: false },
   camera: { ...DEFAULT_POPSICLE_CONFIG.camera, mode: 'manual', azimuth: 0, elevation: 0, zoom: 1.16 },
   lighting: { enabled: true, position: { x: -4, y: 6, z: 5 }, intensity: 3, ambientIntensity: 0.48 },
   environment: { ...DEFAULT_POPSICLE_CONFIG.environment, intensity: 0.6 },
