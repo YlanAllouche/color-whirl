@@ -1,6 +1,7 @@
 import { createPreviewTracer } from '../preview-tracer';
 import { configurePathPreview, finalPathSamples } from './path-settings';
 import * as THREE from 'three';
+import { drawOverBackground, traceScene } from './path-background';
 import { sceneEnvironment } from './environment-key';
 import type { SheetLighting } from './sheet-lighting';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -19,6 +20,7 @@ import {
   updateVellum,
   updateSoftbox,
   updateGradientEnvironment,
+  updateSceneBackground,
   applyOrthographicCameraFromConfig,
   autoFitOrthographicCameraToBox,
   createSpheres3DScene,
@@ -80,6 +82,7 @@ function signatureWithoutCameraAndBloom(config: Basic3DConfig): string {
     textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
     lighting: { ...config.lighting, softbox: undefined },
     environment: sceneEnvironment(config.environment, config.type === 'sheets3d'),
+    backgroundGradient: !!config.backgroundGradient,
     camera: {}
   };
   if (normalized.bloom) {
@@ -237,6 +240,7 @@ export class Basic3DPreview {
     if (!this.renderer || !this.scene || !this.camera) return;
 
     if (!needsBuild && shouldComputeSig) {
+      updateSceneBackground(this.scene, config);
       updateGradientEnvironment(this.scene, config.environment);
       updateSoftbox(this.scene, config.lighting);
       const { satin, pearlescent, vellum } = config.textureParams;
@@ -380,6 +384,11 @@ export class Basic3DPreview {
     }
 
     configurePathPreview(this.pathTracer);
+    const present = this.pathTracer.renderToCanvasCallback;
+    this.pathTracer.renderToCanvasCallback = (target: THREE.WebGLRenderTarget, renderer: THREE.WebGLRenderer,
+      quad: Parameters<typeof drawOverBackground>[2]) => {
+      if (!drawOverBackground(renderer, this.pathScene, quad)) present(target, renderer, quad);
+    };
   }
 
   private stopPathTracingLoop(): void {
@@ -431,7 +440,7 @@ export class Basic3DPreview {
       this.lastPathKey = key;
       this.pathScene = this.scene;
       this.pathCamera = this.camera;
-      await this.pathTracer.setSceneAsync(this.pathScene, this.pathCamera);
+      await this.pathTracer.setSceneAsync(traceScene(this.pathScene), this.pathCamera);
       if (token !== this.pathRenderToken) return;
       this.pathTracer.reset();
     } else if (qualityChanged) {

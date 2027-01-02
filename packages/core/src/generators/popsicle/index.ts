@@ -1,3 +1,4 @@
+import { updateSceneBackground, disposeSceneBackground } from '../scene-background.js';
 import { updateGradientEnvironment } from '../gradient-environment.js';
 import { addSceneLighting } from '../studio.js';
 import * as THREE from 'three';
@@ -368,6 +369,7 @@ export function createPopsicleScene(
   (renderer as any).physicallyCorrectLights = true;
 
   renderer.setClearColor(new THREE.Color(backgroundColor), 1);
+  updateSceneBackground(scene, config);
   renderer.setSize(width, height);
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 1;
   const pr = Number.isFinite(Number(options?.pixelRatio)) ? Number(options?.pixelRatio) : Math.min(dpr, 2);
@@ -724,6 +726,7 @@ export function renderPopsicleToCanvas(config: PopsicleConfig, canvas?: HTMLCanv
     bloom: config.bloom
   });
   (scene.userData as any).__wmDisposeCollisionMasking?.();
+  disposeSceneBackground(scene);
   (scene.userData as any).__wmDisposeProceduralEnvironment?.();
   delete (scene.userData as any).__wmDisposeProceduralEnvironment;
   return renderer.domElement;

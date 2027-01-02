@@ -1,3 +1,4 @@
+import { updateSceneBackground } from './scene-background.js';
 import { updateGradientEnvironment } from './gradient-environment.js';
 import { addSceneLighting } from './studio.js';
 import * as THREE from 'three';
@@ -159,7 +160,8 @@ export function createSheets3DScene(
   }
 ): { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer } {
   const scene = new THREE.Scene();
-  if (config.sheets.halo > 0) scene.background = createBackdrop(config);
+  if (config.backgroundGradient) updateSceneBackground(scene, config);
+  else if (config.sheets.halo > 0) scene.background = createBackdrop(config);
 
   const aspect = config.width / config.height;
   const frustumSize = 10;

@@ -1,7 +1,8 @@
 import { createPreviewTracer } from '../preview-tracer';
 import { cloneTextureParams } from '$lib/app/config/materials';
 import * as THREE from 'three';
-import { disposeGradientEnvironment } from '@wallpaper-maker/core';
+import { drawOverBackground, traceScene } from '../basic3d/path-background';
+import { disposeSceneBackground, updateSceneBackground, disposeGradientEnvironment } from '@wallpaper-maker/core';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { addStudioLights, buildBubbles, buildBubblesSeed, resolvePaletteConfig } from '@wallpaper-maker/core';
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
@@ -71,6 +72,7 @@ export class PopsiclePathTracer {
     }
     this.bvhWorker = null;
 
+    if (this.pathScene) disposeSceneBackground(this.pathScene);
     if (this.pathScene) disposeGradientEnvironment(this.pathScene);
     this.pathScene = null;
     this.pathCamera = null;
@@ -136,6 +138,7 @@ export class PopsiclePathTracer {
 
       this.lastPathSceneKey = sceneKey;
       this.lastPathCameraKey = cameraKey;
+      if (this.pathScene) disposeSceneBackground(this.pathScene);
       if (this.pathScene) disposeGradientEnvironment(this.pathScene);
       this.pathScene?.traverse((obj) => {
         const mesh = obj as any;
@@ -165,7 +168,7 @@ export class PopsiclePathTracer {
         // Ignore.
       }
       try {
-        await this.pathTracer.setSceneAsync(this.pathScene, this.pathCamera);
+        await this.pathTracer.setSceneAsync(traceScene(this.pathScene), this.pathCamera);
         if (token !== this.pathRenderToken) return;
         this.pathTracer.reset();
       } finally {
@@ -328,6 +331,7 @@ export class PopsiclePathTracer {
       palette: (config as any).palette?.overrides ?? [],
       tex: config.texture,
       bg: config.backgroundColor,
+      backgroundGradient: config.backgroundGradient,
       count: config.stickCount,
       overhang: config.stickOverhang,
       rotx: config.rotationCenterOffsetX,
@@ -533,13 +537,13 @@ export class PopsiclePathTracer {
 
     const prevToneMapping = renderer.toneMapping;
     renderer.toneMapping = this.pathToneMappingMode === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-    quad.render(renderer);
+    if (!drawOverBackground(renderer, this.pathScene, quad)) quad.render(renderer);
     renderer.toneMapping = prevToneMapping;
   }
 
   private buildPathScene(config: PopsicleConfig, camera: THREE.PerspectiveCamera): THREE.Scene {
     const scene = new THREE.Scene();
-    scene.background = null;
+    updateSceneBackground(scene, config);
 
     // Lights
     if (config.lighting.enabled) {

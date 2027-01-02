@@ -13,7 +13,7 @@ export class HybridLighting extends LightingCache<HybridFrame> {
     const key = JSON.stringify({
       ...config, lighting, textureParams: { ...config.textureParams, satin: undefined, pearlescent: undefined, vellum: undefined },
       environment: tracedEnvironment(config.environment),
-      shadows: null, bloom: null, rendering: null, backgroundColor: null
+      shadows: null, bloom: null, rendering: null, backgroundColor: null, backgroundGradient: null
     });
     return this.run(key, hybridSamples(config), signal, update, () => {
       const input = view.input();
@@ -47,6 +47,7 @@ export class HybridPreview {
     onSamples: (count: number) => void, onError: (message: string | null) => void) {
     const key = JSON.stringify({
       ...config, lighting: { ...config.lighting, softbox: undefined },
+      backgroundGradient: undefined,
       environment: sceneEnvironment(config.environment, true)
     });
     if (this.key !== key || !this.view) {
@@ -60,6 +61,7 @@ export class HybridPreview {
       onError(null);
     }
     const view = this.view;
+    view.updateBackground(config);
     view.updateSoftbox(config.lighting);
     view.updateGradientEnvironment(config.environment);
     this.width = size.previewWidth;
