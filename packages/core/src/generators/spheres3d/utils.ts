@@ -43,11 +43,7 @@ export function makeSolidRedTexture01(): THREE.DataTexture {
   return tex;
 }
 
-export function createProceduralEnvironment(
-  renderer: THREE.WebGLRenderer,
-  style: EnvironmentStyle,
-  rotationDeg: number
-): { texture: THREE.Texture; dispose: () => void } {
+export function proceduralPanorama(style: EnvironmentStyle, rotationDeg: number) {
   const width = 256;
   const height = 128;
   const data = new Uint8Array(width * height * 4);
@@ -117,6 +113,15 @@ export function createProceduralEnvironment(
     }
   }
 
+  return { data, width, height };
+}
+
+export function createProceduralEnvironment(
+  renderer: THREE.WebGLRenderer,
+  style: EnvironmentStyle,
+  rotationDeg: number
+): { texture: THREE.Texture; dispose: () => void } {
+  const { data, width, height } = proceduralPanorama(style, rotationDeg);
   const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;

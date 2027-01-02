@@ -53,7 +53,7 @@ EDITOR_URL=http://127.0.0.1:5178 PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
   node packages/web/benchmark/preview.verify.mjs pcg
 ```
 
-Stop the server, build again without the flag and repeat with `default` in place of `pcg`. The smoke test observes WebGL programs used by Basic 3D and Popsicle, using Candyfloss and Sorbet with procedural environments disabled. On this host Chromium needed GPU access via `--enable-gpu --use-angle=gl --ozone-platform=x11` for the editor checks. With its saved studio environment enabled, Candyfloss failed inside the tracer’s `updateEnvironment` on **both** builds. Investigate that texture input separately.
+Stop the server, build again without the flag and repeat with `default` in place of `pcg`. The smoke test observes the WebGL programs and environment intensity used by Candyfloss with Studio, Off and Gradient, plus Sorbet with its environment disabled. On this host Chromium needed GPU access via `--enable-gpu --use-angle=gl --ozone-platform=x11` for the editor checks. The original study hit an `updateEnvironment` exception with Candyfloss’s studio environment on both builds. See the [environment fix and remaining geometry limitation](path-environment.md).
 
 The [adapter](../packages/web/src/lib/path-sampler.js) only selects PCG on three-gpu-pathtracer 0.0.24 with the expected fresh material. Missing or changed internals leave the default in place. A failed mutation discards the tracer and creates a clean default. This guard covers setup, not later driver or compilation errors. No JSON fields, UI controls, gallery files, Sheets tracing, Hybrid shading or export routes change.
 

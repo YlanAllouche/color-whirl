@@ -10,6 +10,7 @@ const chapters = new Map([
   ['rendering', 'Reference scenes'],
   ['path-export', 'GPU export study'],
   ['preview-sampling', 'Preview sampling'],
+  ['path-environment', 'Path preview environments'],
 ]);
 const page = name => name === 'gallery' ? './index.html' : './' + name + '.html';
 const ids = new Map();
