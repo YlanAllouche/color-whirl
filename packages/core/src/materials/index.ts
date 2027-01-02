@@ -1,3 +1,4 @@
+import { applyTitanium } from './titanium.js';
 import { applyVellum } from './vellum.js';
 import { applyPearlescent } from './pearlescent.js';
 import { alignSatin, createSatin } from './satin.js';
@@ -12,6 +13,7 @@ import { applyHalftone, getToonGradientMap } from './halftone.js';
 import { clamp } from './utils.js';
 import { applyVoronoi } from './voronoi.js';
 
+export { updateTitanium } from './titanium.js';
 export { updateVellum } from './vellum.js';
 export { updatePearlescent } from './pearlescent.js';
 export { updateSatin } from './satin.js';
@@ -102,6 +104,9 @@ export function createStickMeshMaterial(
   }
 
   const side = face.clone();
+  if (resolved.texture === 'titanium' && side instanceof THREE.MeshPhysicalMaterial) {
+    applyTitanium(side, config.seed, resolved.textureParams.titanium);
+  }
   if (resolved.texture === 'vellum') applyVellum(side, config.seed, resolved.textureParams.vellum);
   if (resolved.texture === 'satin') alignSatin(side);
   if (resolved.texture === 'pearlescent') applyPearlescent(side, resolved.textureParams.pearlescent);
@@ -284,6 +289,13 @@ export function createStickMaterial(options: {
   }
 
   switch (texture) {
+    case 'titanium': {
+      const material = new THREE.MeshPhysicalMaterial({
+        ...basePhysical, metalness: 0.93, roughness: 0.34, envMapIntensity: envIntensity
+      });
+      applyTitanium(material, seed, textureParams.titanium);
+      return withEmission(material);
+    }
     case 'vellum': {
       const material = new THREE.MeshPhysicalMaterial({
         ...basePhysical, roughness: 0.94, reflectivity: 0.14, envMapIntensity: envIntensity * 0.42
