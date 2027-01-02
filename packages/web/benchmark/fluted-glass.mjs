@@ -1,5 +1,6 @@
 // Run against a local production preview. Only these disposable tabs see the
 // prototype. The recipe, application bundles and Three installation stay clean.
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir, cpus } from 'node:os';
@@ -63,13 +64,14 @@ async function capture(browser, mode, angle) {
       const backend = gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
       const start = window.glassPrograms.length;
       const preview = canvas.toDataURL();
-      const download = new Promise(resolve => {
-        document.addEventListener('click', async event => {
+      const download = new Promise((resolve, reject) => {
+        document.addEventListener('click', event => {
           if (!event.target.matches('a[download$=".png"]')) return;
           event.preventDefault();
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(await (await fetch(event.target.href)).blob());
+          reader.onerror = () => reject(reader.error);
+          fetch(event.target.href).then(r => r.blob()).then(blob => reader.readAsDataURL(blob)).catch(reject);
         });
       });
       const t = performance.now();
@@ -96,9 +98,9 @@ async function capture(browser, mode, angle) {
   }
 }
 
+const rows = [];
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
 try {
-  const rows = [];
   for (const mode of ['raster', 'hybrid']) {
     for (const angle of [null, 0, 35]) {
       const row = await capture(browser, mode, angle);
@@ -106,7 +108,41 @@ try {
       console.log(row);
     }
   }
-  await writeFile(join(output, 'report.json'), JSON.stringify({ browser: await browser.version(), cpu: cpus()[0].model, rows }, null, 2));
+  const report = { browser: await browser.version(), cpu: cpus()[0].model, rows };
+  measure(rows);
+  await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2));
+  console.table(rows.map(({ backend, ...row }) => row));
 } finally {
   await browser.close();
+}
+
+// Compare decoded RGB, excluding alpha and compression metadata. Measure the
+// smaller preview against a single reduction of the full export.
+function measure(rows) {
+  const magick = (...args) => execFileSync('magick', args, { cwd: output, encoding: 'utf8' }).trim();
+  function difference(reference, other, small = false) {
+    const value = magick(reference, ...(small ? ['-resize', '640x360'] : []), other,
+      '-alpha', 'off', '-compose', 'difference', '-composite', '-format', '%[fx:mean*100]', 'info:');
+    assert.ok(value && Number.isFinite(Number(value)));
+    return Number(value);
+  }
+  for (const row of rows) {
+    const { name } = row;
+    const file = name + '.png';
+    const sizes = magick('identify', '-format', '%wx%h ', file, name + '-preview.png', name + '-small.png');
+    assert.equal(sizes, '960x540 960x540 640x360');
+    row.previewMAEPercent = difference(file, name + '-preview.png');
+    row.smallMAEPercent = difference(file, name + '-small.png', true);
+    const [mode, variant] = name.split('-');
+    if (variant !== 'clear') {
+      row.changeFromClearPercent = difference(file, mode + '-clear.png');
+      assert.ok(row.changeFromClearPercent > 0, 'No visible distortion');
+    }
+    if (variant === '35') assert.ok(difference(file, mode + '-0.png') > 0, 'Rotation had no effect');
+  }
+  const images = rows.map(r => r.name + '.png');
+  magick('montage', ...images, '-tile', '3x2', '-geometry', '576x324+2+2',
+    '-background', '#16161b', '-quality', '94', 'comparison.webp');
+  magick('montage', ...images, '-crop', '280x235+275+168', '-tile', '3x2', '-geometry', '+2+2',
+    '-background', '#16161b', '-quality', '96', 'overlap.webp');
 }
