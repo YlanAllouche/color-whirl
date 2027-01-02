@@ -3,7 +3,7 @@ import { normalizeMoire } from './moire.js';
 import { normalizeTopography } from './topography.js';
 import { normalizePacking } from './packing.js';
 import { normalizeLiquid } from './liquid.js';
-import { normalizePearlescent, normalizeSatin, normalizeVellum } from './materials.js';
+import { normalizePearlescent, normalizeSatin, normalizeTitanium, normalizeVellum } from './materials.js';
 import { normalizeStudio } from './studio.js';
 import { normalizeGradientEnvironment } from './gradient-environment.js';
 import { normalizePaper } from './papercut.js';
@@ -57,6 +57,9 @@ export function normalizeWallpaperConfig(input: any): WallpaperConfig {
   }
   if (merged.texture === 'pearlescent' || merged.textureParams.pearlescent !== undefined) {
     merged.textureParams.pearlescent = normalizePearlescent(merged.textureParams.pearlescent);
+  }
+  if (merged.texture === 'titanium' || merged.textureParams.titanium !== undefined) {
+    merged.textureParams.titanium = normalizeTitanium(merged.textureParams.titanium);
   }
   if (merged.texture === 'vellum' || merged.textureParams.vellum !== undefined) {
     merged.textureParams.vellum = normalizeVellum(merged.textureParams.vellum);

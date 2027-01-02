@@ -1,7 +1,7 @@
 import type { GradientEnvironment } from '../gradient-environment.js';
 import type { SoftboxSettings } from '../softbox.js';
 
-export type TextureType = 'vellum' | 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
+export type TextureType = 'titanium' | 'vellum' | 'pearlescent' | 'satin' | 'glossy' | 'matte' | 'metallic' | 'drywall' | 'glass' | 'mirror' | 'cel';
 
 export type GlassStyle = 'simple' | 'frosted' | 'thick' | 'stylized';
 
@@ -28,7 +28,17 @@ export interface VellumSettings {
   fibers: number;
 }
 
+export interface TitaniumSettings {
+  /** Brush angle in degrees, 0..180. */
+  angle: number;
+  /** Directional roughness and scratch contrast, 0..1. */
+  grain: number;
+  /** From broad passes to fine hairlines, 0..1. */
+  detail: number;
+}
+
 export interface TextureParams {
+  titanium?: TitaniumSettings;
   vellum?: VellumSettings;
   pearlescent?: PearlescentSettings;
   satin?: SatinSettings;

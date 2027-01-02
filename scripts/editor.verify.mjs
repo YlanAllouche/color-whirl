@@ -1,6 +1,7 @@
 import { verifyHybridGlass } from './hybrid-glass.verify.mjs';
 import { verifySoftbox } from './softbox.verify.mjs';
 import { verifyPearlescent, verifySatin, verifyVellum } from './materials.verify.mjs';
+import { verifyTitanium } from './titanium.verify.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
@@ -325,6 +326,7 @@ try {
   await page.click('.tool.switch');
   await page.waitForSelector('.quick-side select[aria-label="Material"]');
   await page.setViewport({ width: 1360, height: 820, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  await verifyTitanium({ page, base, recipes, current, range });
   await verifyVellum({ page, base, recipes, current, range });
   await verifySatin({ page, base, recipes, current, range });
   await verifyPearlescent({ page, base, recipes, current, range });
