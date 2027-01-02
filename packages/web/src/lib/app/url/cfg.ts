@@ -1,3 +1,4 @@
+import type { UrlWriter } from './writer';
 import {
   decodeAppStateFromBase64Url,
   encodeAppStateToBase64Url,
@@ -42,7 +43,7 @@ export function shouldSkipUrlUpdate(url: URL, cfg: string): boolean {
 
 export function scheduleWriteCfgInUrl(
   cfg: string,
-  opts?: { debounceMs?: number; mode?: UrlWriteMode }
+  opts?: { debounceMs?: number; mode?: UrlWriteMode; write?: UrlWriter }
 ): () => void {
   if (typeof window === 'undefined') return () => {};
 
@@ -52,6 +53,7 @@ export function scheduleWriteCfgInUrl(
     const u = new URL(window.location.href);
     u.search = '';
     u.searchParams.set('cfg', cfg);
+    if (opts?.write) return opts.write(u, mode);
     const href = u.toString();
     if (mode === 'push') {
       window.history.pushState({}, '', href);

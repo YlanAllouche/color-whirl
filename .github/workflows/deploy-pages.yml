@@ -38,8 +38,36 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Build core package
-        run: pnpm -F @wallpaper-maker/core build
+      - name: Build renderer
+        run: pnpm build:cli
+
+      - name: Restore rendered gallery
+        id: artwork
+        uses: actions/cache@v4
+        with:
+          path: packages/web/src/lib/gallery/artwork
+          key: artwork-v1-${{ hashFiles('packages/web/src/lib/gallery/recipes/*.json', 'packages/web/src/lib/gallery/thumbnails/*.webp', 'packages/core/src/**', 'packages/cli/src/**', 'scripts/gallery.mjs', 'pnpm-lock.yaml') }}
+
+      - name: Install ImageMagick for gallery artwork
+        if: steps.artwork.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir gallery-tools
+          cd gallery-tools
+          curl -fsSL --retry 3 -o magick.AppImage \
+            https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-29/ImageMagick-7.1.2-29-gcc-x86_64.AppImage
+          echo 'd43978debd8c25b12c26e368f93de827a8dc45fd13396126ae9b758cd3570485  magick.AppImage' | sha256sum --check
+          chmod +x magick.AppImage
+          ./magick.AppImage --appimage-extract > /dev/null
+          ln -s squashfs-root/AppRun magick
+          ./magick -version
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Render static wallpaper previews
+        if: steps.artwork.outputs.cache-hit != 'true'
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: node scripts/gallery.mjs --artwork
 
       - name: Build static web app
         run: BASE_PATH=/${{ github.event.repository.name }} pnpm -F @wallpaper-maker/web build

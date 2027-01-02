@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG_BY_TYPE, normalizeWallpaperConfig, type WallpaperConfig, type WallpaperType } from '@wallpaper-maker/core';
+import type { WallpaperConfig, WallpaperType } from '@wallpaper-maker/core';
 
 export const typeNames: Record<WallpaperType, string> = {
   sheets3d: 'Sheets', papercut3d: 'Paper Cut', liquid3d: 'Liquid', sculpture3d: 'Sculpture', relief3d: 'Relief', popsicle: 'Popsicle', spheres3d: 'Spheres', triangles3d: 'Prisms', svg3d: 'Extruded SVG',
@@ -28,19 +28,3 @@ export const looks: Look[] = Object.entries(recipes).map(([path, recipe]) => {
   const rank = (name: string) => featured.includes(name) ? featured.indexOf(name) : featured.length;
   return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
 });
-
-export function readRecipe(raw: unknown): WallpaperConfig {
-  if (!raw || typeof raw !== 'object') throw Error('Choose a ColorWhirl JSON recipe.');
-  const candidate = 'v' in raw && raw.v === 1 && 'c' in raw ? raw.c : raw;
-  if (!candidate || typeof candidate !== 'object' || !('type' in candidate) ||
-      typeof candidate.type !== 'string' || !Object.hasOwn(DEFAULT_CONFIG_BY_TYPE, candidate.type)) {
-    throw Error('Unknown wallpaper type. Choose a ColorWhirl JSON recipe.');
-  }
-  const result = normalizeWallpaperConfig(candidate);
-  if (![result.width, result.height].every(n => Number.isInteger(n) && n > 0 && n <= 16384) ||
-      result.width * result.height > 67108864 || !result.colors.length ||
-      result.colors.some(color => typeof color !== 'string')) {
-    throw Error('Check the recipe dimensions and color palette.');
-  }
-  return result;
-}

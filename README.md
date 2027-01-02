@@ -1,6 +1,6 @@
 # <img src="packages/web/static/favicon.svg" align="left" width="88" alt=""> ColorWhirl
 
-**Wallpaper-as-code** &ensp; [Open&nbsp;the&nbsp;editor](https://ylanallouche.github.io/color-whirl/) · [Book](https://ylanallouche.github.io/color-whirl/book/)
+**Wallpaper-as-code** &ensp; [Gallery](https://ylanallouche.github.io/color-whirl/) · [Open&nbsp;the&nbsp;editor](https://ylanallouche.github.io/color-whirl/?editor) · [Book](https://ylanallouche.github.io/color-whirl/book/)
 
 Design a wallpaper in your browser and save it as a JSON recipe. The recipe keeps the seed, palette, and settings together so you can edit it later or render variations from the command line.
 
