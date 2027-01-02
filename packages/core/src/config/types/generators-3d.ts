@@ -197,3 +197,18 @@ export interface Relief3DConfig extends BaseWallpaperConfig {
     rotation: number;
   };
 }
+
+export interface Filaments3DConfig extends BaseWallpaperConfig {
+  type: 'filaments3d';
+  filaments: {
+    density: number;
+    bundles: number;
+    curl: number;
+    taper: number;
+    stiffness: number;
+    spread: number;
+    thickness: number;
+    bend: number;
+    rotation: number;
+  };
+}

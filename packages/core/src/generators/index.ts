@@ -1,6 +1,7 @@
 import { resolveRenderVersion } from '../config/render-version.js';
 import { createSculpture3DScene, renderSculpture3DToCanvas } from './sculpture3d/index.js';
 import { createRelief3DScene, renderRelief3DToCanvas } from './relief3d/index.js';
+import { createFilaments3DScene, renderFilaments3DToCanvas } from './filaments3d/index.js';
 import { createLiquid3DScene, renderLiquid3DToCanvas } from './liquid3d/index.js';
 import { createPaperCut3DScene, renderPaperCut3DToCanvas } from './papercut3d/index.js';
 import * as THREE from 'three';
@@ -70,6 +71,8 @@ export function createWallpaperScene(
       return createSculpture3DScene(config, options);
     case 'relief3d':
       return createRelief3DScene(config, options);
+    case 'filaments3d':
+      return createFilaments3DScene(config, options);
     case 'spheres3d':
       return createSpheres3DScene(config as Spheres3DConfig, options);
     case 'sheets3d':
@@ -96,6 +99,8 @@ export function renderWallpaperToCanvas(config: WallpaperConfig, canvas?: HTMLCa
       return renderSculpture3DToCanvas(config, canvas);
     case 'relief3d':
       return renderRelief3DToCanvas(config, canvas);
+    case 'filaments3d':
+      return renderFilaments3DToCanvas(config, canvas);
     case 'spheres3d':
       return renderSpheres3DToCanvas(config as Spheres3DConfig, canvas);
     case 'sheets3d':
