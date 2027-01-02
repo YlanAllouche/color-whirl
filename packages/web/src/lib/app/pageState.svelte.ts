@@ -6,6 +6,7 @@ import { looks, type ApplyMode } from '$lib/gallery/catalog';
 import { readLocalStorageBool, writeLocalStorageBool } from '$lib/ui/prefs/storage';
 import {
   DEFAULT_CONFIG_BY_TYPE,
+  UnsupportedRenderVersionError,
   type WallpaperConfig,
   type WallpaperType,
   RESOLUTION_PRESETS,
@@ -131,6 +132,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
     lightSamples: 0,
     exportProgress: '',
     urlSyncEnabled: false,
+    linkError: null as string | null,
     cliCommand: '',
     cliViewMode: 'bash' as 'bash' | 'json',
     locks: {
@@ -361,7 +363,11 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
       state.exportFormat = stateFromUrl.f;
       state.renderMode = stateFromUrl.m;
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof UnsupportedRenderVersionError) {
+        if (state.urlSyncEnabled) alert(error.message);
+        else state.linkError = error.message;
+      }
       return false;
     }
   }
@@ -1214,6 +1220,7 @@ export function createPageState(options: { mode?: EditorCoreMode; initialRecipe?
         if (state.config.type === 'sheets3d' && mode === 'path') state.renderMode = 'path';
         if (supportsHybrid(state.config) && mode === 'hybrid') state.renderMode = 'hybrid';
       } else if (!cfg || !restoreStateFromCfgParam(cfg)) {
+        if (state.linkError) return;
         state.config = generateRandomConfigNoPresets({ profile: state.randomizationProfile });
       }
     }

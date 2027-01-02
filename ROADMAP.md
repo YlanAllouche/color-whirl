@@ -1,10 +1,10 @@
 # ColorWhirl roadmap
 
-The starting point is [PR #1](https://github.com/YlanAllouche/color-whirl/pull/1) with 14 generators, 63 saved looks, progressive Sheets lighting and Hybrid lighting on four other 3D types. Twenty additional generators with three looks each would bring the gallery to at least 123 looks across 34 generators.
+The [gallery expansion](https://github.com/YlanAllouche/color-whirl/pull/22) brought ColorWhirl to 140 saved looks across 20 generators. Open the [gallery guide](docs/gallery.md) to try them. The long-term plan covers 34 generators, starting from the 14 in [the first release](https://github.com/YlanAllouche/color-whirl/pull/1).
 
 ## How work fits together
 
-Four product tracks can build in parallel. Rendering research tests the expensive ideas separately. Merge small, usable changes into `main` as they pass review. The five milestones below are integration checkpoints, so a delay in one track need not hold up another.
+The five milestones below are integration checkpoints. Each track can ship independently in small pull requests. The editor, gallery and documentation share the same recipes, so a new feature should include a working example and an explanation of its controls.
 
 | Milestone | 3D | 2D | Materials and surfaces | Studio and optics |
 | --- | --- | --- | --- | --- |
@@ -14,21 +14,30 @@ Four product tracks can build in parallel. Rendering research tests the expensiv
 | 4 · Growth and glass | Crystals, Architecture | Growth, Diffusion | Iridescent film, holographic foil, acrylic | Scene reflections, refraction, dispersion, colored shadows |
 | 5 · Fabric and light | Silk, Inflatables | Aurora, Caustics | Wax, opal, thickness and seams | Subsurface scattering and projected caustics |
 
-## Round 3
+## Round 4
 
-The first two rounds shipped 76 gallery looks across 18 generators. The [gallery guide](docs/gallery.md) covers the controls. See [AGENTS.md](AGENTS.md) for track ports and verification.
-
-| Track | Round 1 · merged | Round 2 · merged | Round 3 |
-| --- | --- | --- | --- |
-| 3D | [Paper Cut #4](https://github.com/YlanAllouche/color-whirl/pull/4) | [Liquid #12](https://github.com/YlanAllouche/color-whirl/pull/12) | Sweep profiles around loops and knots in Sculpture. Check the closing seam under twist and taper. |
-| 2D | [Fluid Ink #3](https://github.com/YlanAllouche/color-whirl/pull/3) | [Moiré #9](https://github.com/YlanAllouche/color-whirl/pull/9) | Trace Topography contours through saddles and around islands. Check legibility at thumbnail and export sizes. |
-| Materials | [Satin #5](https://github.com/YlanAllouche/color-whirl/pull/5) | [Pearlescent #10](https://github.com/YlanAllouche/color-whirl/pull/10) | Test Vellum on overlapping surfaces in Petals. Look for missing layers and hard edges at intersections. |
-| Studio | [Colored lights #6](https://github.com/YlanAllouche/color-whirl/pull/6) | [Softboxes #13](https://github.com/YlanAllouche/color-whirl/pull/13) | Rotate a gradient environment on Candyfloss and Citadel while keeping the visible background fixed. |
-| Rendering | [Reference scenes #7](https://github.com/YlanAllouche/color-whirl/pull/7) | [Export study #11](https://github.com/YlanAllouche/color-whirl/pull/11) | Fix Hybrid glass compilation and rerun the [reference scenes](docs/rendering.md). Separately test GPU preview noise at 1, 8 and 48 samples. |
+| Track | Merged in rounds 1–3 | Next integration check |
+| --- | --- | --- |
+| 3D | [Paper Cut #4](https://github.com/YlanAllouche/color-whirl/pull/4), [Liquid #12](https://github.com/YlanAllouche/color-whirl/pull/12), [Sculpture #16](https://github.com/YlanAllouche/color-whirl/pull/16) | Displace a Relief mesh with Topography’s height field. Check bevels and the silhouette at a low camera angle. |
+| 2D | [Fluid Ink #3](https://github.com/YlanAllouche/color-whirl/pull/3), [Moiré #9](https://github.com/YlanAllouche/color-whirl/pull/9), [Topography #19](https://github.com/YlanAllouche/color-whirl/pull/19) | Test Packing at high density and large size differences. Keep contact information for Inflatables. |
+| Materials | [Satin #5](https://github.com/YlanAllouche/color-whirl/pull/5), [Pearlescent #10](https://github.com/YlanAllouche/color-whirl/pull/10), [Vellum #18](https://github.com/YlanAllouche/color-whirl/pull/18) | Rotate brushed titanium grain on [Domino](https://ylanallouche.github.io/color-whirl/?look=Domino) under fixed lighting. Follow with a fluted glass study. |
+| Studio | [Colored lights #6](https://github.com/YlanAllouche/color-whirl/pull/6), [Softboxes #13](https://github.com/YlanAllouche/color-whirl/pull/13), [Gradient environments #20](https://github.com/YlanAllouche/color-whirl/pull/20) | Change a visible gradient background independently of the environment that lights a 3D scene. Compare the same gradient behind a 2D design. |
+| Rendering | [Reference scenes #7](https://github.com/YlanAllouche/color-whirl/pull/7), [Export study #11](https://github.com/YlanAllouche/color-whirl/pull/11), [Hybrid glass #15](https://github.com/YlanAllouche/color-whirl/pull/15), [Preview sampling #17](https://github.com/YlanAllouche/color-whirl/pull/17) | Reopen [Candyfloss](https://ylanallouche.github.io/color-whirl/?look=Candyfloss) in GPU path preview with the studio environment enabled. Exercise both samplers. |
 
 **Round 2 findings.** On Ion Bloom, widening the softbox from 2 to 20 broadened the central highlight while keeping the pearlescent color shift visible. The editor and CLI produced identical 1920 × 1080 pixels after reopening the saved recipe. The [GPU study](docs/path-export.md) found that better sampling can reduce noise. Full path-traced export remains deferred pending reliable output, cancellation and acceptable render times.
 
-**Round 3 integration check.** Hold the Sculpture seed, camera, palette and resolution fixed. Render a matte loop, switch to Vellum and then rotate the gradient environment. Inspect the seam and overlapping curves. Reopen the final JSON and compare editor and CLI output. Check that changing the environment leaves the backdrop unchanged.
+The [preview study](docs/preview-sampling.md) found that PCG reduced noise but changed brightness. Keep it experimental.
+
+**Cross-feature check.** Hold the Sculpture seed, camera, palette and resolution fixed. Render a matte loop, switch to Vellum and then rotate the gradient environment. Inspect the seam and overlapping curves. Reopen the final JSON and compare editor and CLI output. Check that changing the environment leaves the backdrop unchanged.
+
+## Library, gallery and documentation
+
+- [ ] Open the static gallery on first visit. Show sharp, responsive artwork and open a selected look in the editor in one click without reloading. Back should restore the gallery position and filters. Existing `?look=` and `?cfg=` links should still open the editor directly.
+- [ ] Test the [editor package](docs/embedding.md) in an independent SvelteKit project. Keep every control accessible and let the host own navigation, styling and save actions.
+- [ ] Build a reference book from Markdown and images on GitHub Pages. Link it from the gallery and editor. Open live examples in new tabs. Cover every generator and control, check coverage as new settings land and review the full reference before release.
+- [ ] Show how to supply a palette, seed and output size to the CLI. Include reproducible examples using pywal, Matugen and Ansible.
+- [ ] Record `renderVersion` on new saves. Read missing values as rendering major 1. Keep this independent of the editor state envelope and schema version. Introduce a new major only for changes that risk materially different output from old recipes.
+- [ ] Keep pinned rendering available. Compare the old and proposed render side by side with a fixed seed, camera and resolution. Upgrade only on request and retain the original recipe. Explain unsupported versions explicitly.
 
 ## Shared editor and recipe work
 
@@ -48,12 +57,17 @@ The first two rounds shipped 76 gallery looks across 18 generators. The [gallery
 - [ ] Add micrograin, paper fibers, fine scratches and imperfections. Keep image-space film grain independent of surface textures. Compare satin on Cobalt, pearl on Candyfloss, vellum on Petals, directional brushed metal on Domino and ribbed distortion on Citadel.
 - [x] **Pearlescent** varies the tint with the viewing angle and provides controls for color shift, strength and softness.
 - [x] **Softboxes** control the size, shape, placement and spread of direct highlights.
-- [ ] Separate environment lighting from the visible backdrop. Check colored key, fill and rim contributions in both preview and export.
+- [x] **Vellum** softens backlighting and adds fine paper fibers.
+- [x] **Gradient environments** rotate the lighting and reflections independently of the visible backdrop.
+- [ ] Add **linear and radial backgrounds** with multiple color stops. Keep solid colors unchanged for old recipes. Check angle, center, size, the Sheets halo and output in supported export formats.
 
 ## 2 · Contours and relief
 
-- [ ] **Sculpture** sweeps profiles along loops and knots. Close the seam before sharing twist, bend, taper, symmetry and repetition with existing types. **Relief** displaces a real 3D surface using height, bevel and repetition.
-- [ ] **Topography** shares contours with Paper Cut and height maps with Relief. Handle closed islands and saddles. **Packing** controls density, gaps and size range and produces contacts for later soft bodies.
+- [x] **Sculpture** sweeps profiles along loops and knots with twist and taper.
+- [ ] **Relief** displaces a real 3D surface using height, bevel and repetition.
+- [x] **Topography** traces contours through saddles and around islands and exposes a continuous height field.
+- [ ] Reuse contours in Paper Cut and the height field in Relief.
+- [ ] **Packing** controls density, gaps and size range and produces contacts for later soft bodies.
 - [ ] Build a separate optional **2D relief effect** on masks from Bands, Hexagons, Polygons and Ridges. Try stacked paper with soft shadows, laser-cut acrylic, embossed stationery, ceramic tile and grout, topographic cardboard, raised metal and letterpress ink.
 - [ ] Add orange-peel paint, embossing, wood grain, mineral veins, chips and contour lines. Test material continuity across faces. Add studio ground planes with contact shadows and optional reflections, plus light cookies for blinds and window frames.
 
